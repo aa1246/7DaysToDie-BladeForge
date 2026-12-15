@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "mode": "disabled-unverified",
+  "enabled": false,
+  "identityScope": "one-host-world-save",
+  "secretSource": "private-persistent-host-save",
+  "recipientContract": "atomic-all-three-credits-and-idempotent-receipt",
+  "onUnmappedCorpse": "skip",
+  "onUnavailableRecipientTransaction": "defer"
+}
