@@ -11,6 +11,7 @@ READ = "onSelfPrimaryActionEnd"
 STOCK_ITEM = "bookBarBrawling1BasicMoves"
 STOCK_PERK = "perkBarBrawling1BasicMoves"
 STOCK_COMPLETE = "perkBarBrawling8Complete"
+STOCK_SERIES = "skillBarBrawling"
 
 def unique(nodes):
     seq = list(nodes)
@@ -54,14 +55,30 @@ def build(items, progression):
     node = named(progression, STOCK_PERK)
     complete = named(progression, STOCK_COMPLETE)
     path = ancestry(progression, node)
-    parent = path[-2]
     action, action_source = inherited_actions(items, book)
     if unique(action.findall("property[@name='Class']")).get("value") != "Eat":
         raise ValueError("Unrecognized native read action class")
-    native_effects = [e for e in book.iter("triggered_effect")
-                      if e.get("trigger") == READ and e.get("action") == "SetProgressionLevel"]
-    native = unique(native_effects)
-    reference_field = unique(k for k, v in native.attrib.items() if v == STOCK_PERK)
+    if path[-1].tag != "book" or path[-2].tag != "perks" or node.get("parent") != STOCK_SERIES:
+        raise ValueError("Unexpected native progression book shape")
+    series = named(progression, STOCK_SERIES)
+    series_path = ancestry(progression,series)
+    if series.tag != "skill":
+        raise ValueError("Expected separate native book skill")
+    def native_read(perk):
+        return unique(e for e in book.iter("triggered_effect") if
+                      e.get("trigger") == READ and e.get("action") == "SetProgressionLevel"
+                      and e.get("progression_name") == perk)
+    native = native_read(STOCK_PERK)
+    native_collection = native_read(STOCK_COMPLETE)
+    guard = unique(native.findall("requirement"))
+    expected_guard = {"name":"ProgressionLevel","progression_name":STOCK_PERK,"operation":"Equals","value":"0"}
+    if guard.attrib != expected_guard or len(guard) or native.get("level") != "-1":
+        raise ValueError("Single-volume action guard diverged")
+    if not any(e.get("name") == "PerksUnlocked" and e.get("skill_name")==STOCK_SERIES
+               and e.get("operation") == "GTE" and e.get("value")=="7"
+               for e in native_collection.iter("requirement")):
+        raise ValueError("Series completion guard not confirmed")
+    reference_field = "progression_name"
     # Never inherit stock book actions, built-in XP, collection requirements or sound.
     item = X.Element("item", name=ITEM)
     X.SubElement(item, "property", name="Stacknumber", value="1")
@@ -69,19 +86,20 @@ def build(items, progression):
     X.SubElement(use, "property", name="Class", value="Eat")
     group = X.SubElement(item, "effect_group")
     event = X.SubElement(group, "triggered_effect", {**native.attrib, reference_field:PERK})
-    if len(native) or set(event.attrib) - {"trigger","action",reference_field,"level","level_offset","operation","value","target"}:
+    X.SubElement(event, "requirement", {**expected_guard, "progression_name":PERK})
+    if set(event.attrib) - {"trigger","action",reference_field,"level","level_offset","operation","value","target"}:
         raise ValueError("Unreviewed stock read-effect field")
     if event.get("target","self").lower() != "self":
         raise ValueError("Read action targets someone else")
     # Research only: standalone progression element using the same stock leaf and ancestor kind.
     # Preserve only schema keys that are relevant to an independent one-level perk, no original effects.
     clone = X.Element(node.tag, name=PERK)
-    for field in ("max_level","base_skill_point_cost","description_key","name_key","desc_key","type","icon"):
+    for field in ("max_level","base_skill_point_cost","description_key","name_key","desc_key","long_desc_key"):
         if field in node.attrib:
             clone.set(field, node.get(field))
-    for field in ("description_key","name_key","desc_key"):
+    for field in ("description_key","name_key","desc_key","long_desc_key"):
         if field in clone.attrib:
-            clone.set(field, PERK + ("Desc" if field!="name_key" else ""))
+            clone.set(field, PERK + {"name_key":"","long_desc_key":"LongDesc"}.get(field,"Desc"))
     if "parent" in node.attrib:
         clone.set("parent", SERIES)
     if clone.get("max_level") != "1":
@@ -100,7 +118,8 @@ def build(items, progression):
         "read_effect":dict(event.attrib),
         "stock_read_guard":[{k:v for k,v in e.attrib.items() if k in {"name","operation","value","progression_name","level"}}
                             for e in book.iter("requirement")],
-        "stock_series_fields":sorted(parent.attrib),
+        "stock_series_xpath":xp(series_path),
+        "stock_series_fields":sorted(series.attrib),
         "stock_progression_fields":sorted(node.attrib),
         "stock_completion_requirements":gate_shapes,
         "sample_item":X.tostring(item, encoding="unicode"),
@@ -123,6 +142,8 @@ def read(config, output):
         "stock_completion_xpath":xp(ancestry(prog,complete)),
         "stock_progression_fields":sorted(perk.keys()),
         "stock_series_fields":sorted(series_parent.keys()),
+        "stock_skill_xpath":xp(ancestry(prog,named(prog,STOCK_SERIES))),
+        "stock_skill_field_names":sorted(named(prog,STOCK_SERIES).keys()),
         "stock_progression_max_level":perk.get("max_level"),
         "stock_progression_parent_id":perk.get("parent"),
         "stock_action_source":action_source,

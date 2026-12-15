@@ -62,7 +62,7 @@ internal static class NativeScan {
         if(m.RelativeVirtualAddress==0)continue;
         byte[] body=pe.GetMethodBody(m.RelativeVirtualAddress).GetILBytes();
         object[] relevant;
-        try {relevant=Calls(r,body).Where(x=>Match(x.type+"."+x.name,@"Harvest|Butcher|Corpse|Killed|Death|DamageEntity|Hit$|PlayerData|Inventory|AddItem|ItemDrop|DropItem|Save|World|IsRemote|IsDedicated|Progression|Loot|ItemStack|AddLevel"))
+        try {relevant=Calls(r,body)
                 .Take(100).Select(x=>(object)new {offset=x.pos,type=x.type,method=x.name}).ToArray();parsed++;}
         catch(Exception err) when(err is KeyNotFoundException||err is BadImageFormatException||err is ArgumentException||err is InvalidDataException){errors++;continue;}
         

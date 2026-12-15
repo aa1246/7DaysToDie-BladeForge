@@ -6,11 +6,11 @@ from reading_probe import *
 ITEMS = """<items>
 <item name="bookBarBrawling1BasicMoves">
 <property name="Extends" value="bookTemplate"/>
-<effect_group><triggered_effect trigger="onSelfPrimaryActionEnd" action="SetProgressionLevel" progression_name="perkBarBrawling1BasicMoves" level="1"/><triggered_effect trigger="onSelfPrimaryActionEnd" action="GiveExp" exp="50"/></effect_group>
+<effect_group><triggered_effect trigger="onSelfPrimaryActionEnd" action="SetProgressionLevel" progression_name="perkBarBrawling1BasicMoves" level="-1"><requirement name="ProgressionLevel" progression_name="perkBarBrawling1BasicMoves" operation="Equals" value="0"/></triggered_effect><triggered_effect trigger="onSelfPrimaryActionEnd" action="SetProgressionLevel" progression_name="perkBarBrawling8Complete" level="-1"><requirement name="PerksUnlocked" skill_name="skillBarBrawling" operation="GTE" value="7"/></triggered_effect><triggered_effect trigger="onSelfPrimaryActionEnd" action="GiveExp" exp="50"/></effect_group>
 </item>
 <item name="bookTemplate"><property class="Action0"><property name="Class" value="Eat"/></property></item>
 </items>"""
-PROGRESSION = """<progression><perks><perk name="perkBarBrawling1BasicMoves" parent="stockSeries" max_level="1" name_key="stock"/><perk name="perkBarBrawling8Complete" parent="stockSeries" max_level="1"/></perks></progression>"""
+PROGRESSION = """<progression><skills><skill name="skillBarBrawling"/></skills><perks><book name="perkBarBrawling1BasicMoves" parent="skillBarBrawling" max_level="1" desc_key="stock"/><book name="perkBarBrawling8Complete" parent="skillBarBrawling" max_level="1"/></perks></progression>"""
 
 class Probe(unittest.TestCase):
     def fresh(self):
@@ -25,6 +25,10 @@ class Probe(unittest.TestCase):
         for old in (STOCK_ITEM,STOCK_PERK,"GiveExp","Extends","PlaySound"):
             self.assertNotIn(old,report["sample_item"])
         self.assertEqual(report["stock_action_source"], "bookTemplate")
+        self.assertNotIn(STOCK_COMPLETE,report["sample_item"])
+        e=X.fromstring(report["sample_item"]).find("effect_group/triggered_effect")
+        self.assertEqual(e.get("level"),"-1")
+        self.assertEqual(e.find("requirement").attrib,{"name":"ProgressionLevel","progression_name":PERK,"operation":"Equals","value":"0"})
     def test_ambiguity_stops(self):
         a,b=self.fresh()
         group=a.find("item/effect_group")
