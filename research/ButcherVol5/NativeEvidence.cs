@@ -64,7 +64,7 @@ internal static class NativeScan {
                 .Take(45).Select(x=>(object)new {offset=x.pos,type=x.type,method=x.name}).ToArray();parsed++;}
         catch(Exception err) when(err is KeyNotFoundException||err is BadImageFormatException||err is ArgumentException||err is InvalidDataException){errors++;continue;}
         if(relevant.Length==0&&!Match(name,"Death|Kill|Stamina|Damage"))continue;
-        list.Add(new {type,method=name,parameters=m.GetParameters().Select(h=>r.GetParameter(h)).Where(p=>p.SequenceNumber>0).Select(p=>r.GetString(p.Name)).ToArray(), methodToken=MetadataTokens.GetToken(mh),ilSha256=Convert.ToHexString(SHA256.HashData(body)).ToLowerInvariant(),calls=relevant});
+        list.Add(new {type,method=name,parameters=m.GetParameters().Select(ph=>r.GetParameter(ph)).Where(p=>p.SequenceNumber>0).Select(p=>r.GetString(p.Name)).ToArray(), methodToken=MetadataTokens.GetToken(mh),ilSha256=Convert.ToHexString(SHA256.HashData(body)).ToLowerInvariant(),calls=relevant});
       }
     }
     if(parsed<10||errors!=0||list.Count<4)throw new Exception($"unexpected metadata collection: parsed={parsed}, errors={errors}, rows={list.Count}");
