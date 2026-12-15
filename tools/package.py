@@ -19,6 +19,8 @@ client_entries={
     'BladeForge/Config/Localization.csv',
     'BladeForge/Resources/Seax.mse',
     'BladeForge/Resources/Tanto.mse',
+    'BladeForge/Resources/ClearingMachete.mse',
+    'BladeForge/UIAtlases/ItemIconAtlas/maryBladeClearingMachete.png',
     'BladeForge/UIAtlases/ItemIconAtlas/maryBladeSeax.png',
     'BladeForge/UIAtlases/ItemIconAtlas/maryBladeTanto.png',
 }

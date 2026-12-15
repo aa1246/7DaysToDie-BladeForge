@@ -30,15 +30,24 @@ namespace MaryBladeForge
             new Key(.76, 1.1, -.35), new Key(1, 0, 0)
         };
 
-        internal static double Duration(bool heavy, bool tanto = false)
-            => tanto ? (heavy ? .43 : .22) : (heavy ? .54 : .29);
+        private static readonly Key[] ClearingLight = {
+            new Key(0, 0, 0), new Key(.24, -2.0, .9), new Key(.46, 4.1, -1.4),
+            new Key(.77, 1.0, -.4), new Key(1, 0, 0)
+        };
+        private static readonly Key[] ClearingHeavy = {
+            new Key(0, 0, 0), new Key(.41, -4.8, 2.1), new Key(.64, 6.5, -2.4),
+            new Key(.84, 2.0, -.6), new Key(1, 0, 0)
+        };
 
-        internal static Key Evaluate(bool heavy, double elapsedSeconds, bool tanto = false)
+        internal static double Duration(bool heavy, bool tanto = false, bool clearing = false)
+            => clearing ? (heavy ? .65 : .34) : tanto ? (heavy ? .43 : .22) : (heavy ? .54 : .29);
+
+        internal static Key Evaluate(bool heavy, double elapsedSeconds, bool tanto = false, bool clearing = false)
         {
             if (elapsedSeconds <= 0 || double.IsNaN(elapsedSeconds)) return new Key(0, 0, 0);
-            double t = elapsedSeconds / Duration(heavy, tanto);
+            double t = elapsedSeconds / Duration(heavy, tanto, clearing);
             if (t >= 1) return new Key(1, 0, 0);
-            var keys = tanto ? (heavy ? TantoHeavy : TantoLight) : (heavy ? Heavy : Light);
+            var keys = clearing ? (heavy ? ClearingHeavy : ClearingLight) : tanto ? (heavy ? TantoHeavy : TantoLight) : (heavy ? Heavy : Light);
             for (int i = 1; i < keys.Length; i++)
             {
                 var b = keys[i];

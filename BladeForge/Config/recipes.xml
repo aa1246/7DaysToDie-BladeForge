@@ -23,5 +23,22 @@
         <passive_effect name="CraftingIngredientCount" level="6" operation="base_add" value="1" tags="resourceLegendaryParts"/>
       </effect_group>
     </recipe>
+    <recipe name="maryBladeClearingBlank" count="1" craft_area="workbench" craft_time="30" tags="packMuleCrafting">
+      <ingredient name="resourceForgedIron" count="6"/>
+      <ingredient name="resourceScrapIron" count="12"/>
+      <ingredient name="resourceMechanicalParts" count="1"/>
+    </recipe>
+    <recipe name="maryBladeClearingMachete" count="1" craft_area="workbench" craft_time="85" tags="learnable,perkDeepCuts,packMuleCrafting">
+      <ingredient name="resourceForgedIron" count="16"/>
+      <ingredient name="resourceLeather" count="4"/>
+      <ingredient name="resourceMechanicalParts" count="3"/>
+      <ingredient name="resourceDuctTape" count="2"/>
+      <ingredient name="maryBladeClearingBlank" count="1"/>
+      <ingredient name="resourceLegendaryParts" count="0"/>
+      <effect_group>
+        <passive_effect name="CraftingIngredientCount" level="2,6" operation="perc_add" value=".5,2.5" tags="resourceForgedIron,resourceLeather,resourceMechanicalParts,resourceDuctTape"/>
+        <passive_effect name="CraftingIngredientCount" level="6" operation="base_add" value="1" tags="resourceLegendaryParts"/>
+      </effect_group>
+    </recipe>
   </append>
 </configs>
