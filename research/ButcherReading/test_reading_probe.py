@@ -1,0 +1,66 @@
+import json, unittest
+from xml.etree import ElementTree as X
+from itertools import product
+from reading_probe import *
+
+ITEMS = """<items>
+<item name="bookBarBrawling1BasicMoves">
+<property name="Extends" value="bookTemplate"/>
+<effect_group><triggered_effect trigger="onSelfPrimaryActionEnd" action="SetProgressionLevel" progression_name="perkBarBrawling1BasicMoves" level="1"/><triggered_effect trigger="onSelfPrimaryActionEnd" action="GiveExp" exp="50"/></effect_group>
+</item>
+<item name="bookTemplate"><property class="Action0"><property name="Class" value="Eat"/></property></item>
+</items>"""
+PROGRESSION = """<progression><perks><perk name="perkBarBrawling1BasicMoves" parent="stockSeries" max_level="1" name_key="stock"/><perk name="perkBarBrawling8Complete" parent="stockSeries" max_level="1"/></perks></progression>"""
+
+class Probe(unittest.TestCase):
+    def fresh(self):
+        return X.fromstring(ITEMS), X.fromstring(PROGRESSION)
+    def test_isolated(self):
+        a,b=self.fresh()
+        before=X.tostring(a),X.tostring(b)
+        report=build(a,b)
+        self.assertEqual((X.tostring(a),X.tostring(b)),before)
+        self.assertIn(SERIES,report["sample_perk_leaf"])
+        self.assertNotIn("Stock",report["sample_item"])
+        for old in (STOCK_ITEM,STOCK_PERK,"GiveExp","Extends","PlaySound"):
+            self.assertNotIn(old,report["sample_item"])
+        self.assertEqual(report["stock_action_source"], "bookTemplate")
+    def test_ambiguity_stops(self):
+        a,b=self.fresh()
+        group=a.find("item/effect_group")
+        group.append(X.fromstring(X.tostring(group[0])))
+        with self.assertRaises(ValueError):build(a,b)
+    def test_cycle_stops(self):
+        a,b=self.fresh()
+        child=named(a,"bookTemplate")
+        child.remove(child[0])
+        X.SubElement(child,"property",name="Extends",value=STOCK_ITEM)
+        with self.assertRaisesRegex(ValueError,"cyclic"):build(a,b)
+    def test_target_stops(self):
+        a,b=self.fresh()
+        a.find("item/effect_group/triggered_effect").set("target","other")
+        with self.assertRaises(ValueError):build(a,b)
+    def test_conflict_stops(self):
+        a,b=self.fresh()
+        X.SubElement(b,"perk",name=PERK)
+        with self.assertRaises(ValueError):build(a,b)
+    def test_progression_permutations(self):
+        for level,same,right,committed in product([0,1],repeat=4):
+            with self.subTest(level=level,same=same,right=right,committed=committed):
+                original={STOCK_PERK:1,STOCK_COMPLETE:0,"perkDeepCuts":5,PERK:level}
+                reader="local" if same else "remote"
+                item=ITEM if right else STOCK_ITEM
+                updated=model_read(original,reader,"local",item,committed)
+                self.assertEqual(updated[PERK],int(level or (same and right and committed)))
+                self.assertEqual({k:v for k,v in updated.items() if k!=PERK},
+                                 {k:v for k,v in original.items() if k!=PERK})
+                restored=model_restore(json.loads(json.dumps(updated)))
+                self.assertEqual(restored,updated)
+                self.assertEqual(model_read(restored,reader,"local",item,committed),updated)
+                self.assertEqual(original[PERK],level)
+    def test_invalid_state_stops(self):
+        for v in (-1,2,True,None,"1"):
+            with self.subTest(v=v),self.assertRaises(ValueError):model_restore({PERK:v})
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
