@@ -2,8 +2,10 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 import hashlib
+from release_gate import verify as verify_build
 
 root=Path(__file__).resolve().parents[1]
+verify_build(root)
 module=root/'BladeForge'
 version=ET.parse(module/'ModInfo.xml').find('Version').get('value')
 module_paths={p.relative_to(root).as_posix():p.read_bytes() for p in module.rglob('*') if p.is_file()}

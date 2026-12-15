@@ -10,4 +10,6 @@ for f in "$DOTNET_SDK_ROOT"/packs/NETStandard.Library.Ref/*/ref/netstandard2.1/*
     [[ -f "$f" ]] || { printf 'Missing reference: %s\n' "$f" >&2; exit 1; }
     refs+=("-r:$f")
 done
+rm -f qa/verified-build.json
 "$DOTNET_SDK_ROOT/dotnet" "$csc" -nologo -nostdlib+ -target:library -deterministic+ -optimize+ "${refs[@]}" -out:BladeForge/BladeForge.dll src/*.cs
+python3 tools/release_gate.py stamp "$GAME_MANAGED/Assembly-CSharp.dll" "$GAME_MANAGED/UnityEngine.CoreModule.dll" "$HARMONY_DLL"
