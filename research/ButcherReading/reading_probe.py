@@ -20,7 +20,10 @@ def unique(nodes):
     return seq[0]
 
 def named(root, name):
-    return unique(e for e in root.iter() if e.get("name") == name)
+    try:
+        return unique(e for e in root.iter() if e.get("name") == name)
+    except ValueError as err:
+        raise ValueError(f"{root.tag} named({name}): {err}") from err
 
 def ancestry(root, node):
     parents = {child: parent for parent in root.iter() for child in parent}
@@ -79,13 +82,18 @@ def build(items, progression):
                       and e.get("progression_name") == perk)
     native = native_read(STOCK_PERK)
     native_collection = native_read(STOCK_COMPLETE)
-    guard = unique(native.findall("requirement"))
+    def guards(effect):
+        effect_parent=ancestry(book,effect)[-2]
+        return [(g,scope) for root,scope in ((effect,"effect"), (effect_parent,"group"))
+                for g in root.findall("requirement")]
+    guard,scope = unique((g,s) for g,s in guards(native) if g.get("name")=="ProgressionLevel"
+                         and g.get("progression_name")==STOCK_PERK)
     expected_guard = {"name":"ProgressionLevel","progression_name":STOCK_PERK,"operation":"Equals","value":"0"}
     if guard.attrib != expected_guard or len(guard) or native.get("level") != "-1":
         raise ValueError("Single-volume action guard diverged")
     if not any(e.get("name") == "PerksUnlocked" and e.get("skill_name")==STOCK_SERIES
                and e.get("operation") == "GTE" and e.get("value")=="7"
-               for e in native_collection.iter("requirement")):
+               for e,_ in guards(native_collection)):
         raise ValueError("Series completion guard not confirmed")
     reference_field = "progression_name"
     # Never inherit stock book actions, built-in XP, collection requirements or sound.
@@ -95,7 +103,7 @@ def build(items, progression):
     X.SubElement(use, "property", name="Class", value="Eat")
     group = X.SubElement(item, "effect_group")
     event = X.SubElement(group, "triggered_effect", {**native.attrib, reference_field:PERK})
-    X.SubElement(event, "requirement", {**expected_guard, "progression_name":PERK})
+    X.SubElement(event if scope=="effect" else group, "requirement", {**expected_guard, "progression_name":PERK})
     if set(event.attrib) - {"trigger","action",reference_field,"level","level_offset","operation","value","target"}:
         raise ValueError("Unreviewed stock read-effect field")
     if event.get("target","self").lower() != "self":
@@ -160,6 +168,12 @@ def read(config, output):
         "stock_series_fields":sorted(series_parent.keys()),
         "stock_skill_xpath":xp(ancestry(prog,named(prog,STOCK_SERIES))),
         "stock_skill_field_names":sorted(named(prog,STOCK_SERIES).keys()),
+        "stock_skill_parent":named(prog,STOCK_SERIES).get("parent"),
+        "stock_read_scopes":[{"parent_tag":ancestry(book,e)[-2].tag,
+                              "target":e.get("progression_name"),
+                              "effect_guard_names":[g.get("name") for g in e.findall("requirement")],
+                              "group_guard_names":[g.get("name") for g in ancestry(book,e)[-2].findall("requirement")]}
+                             for e in book.iter("triggered_effect") if e.get("action")=="SetProgressionLevel"],
         "stock_progression_max_level":perk.get("max_level"),
         "stock_progression_parent_id":perk.get("parent"),
         "stock_action_source":action_source,

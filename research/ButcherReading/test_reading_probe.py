@@ -59,6 +59,16 @@ class Probe(unittest.TestCase):
         child.remove(child[0])
         X.SubElement(child,"property",name="Extends",value=STOCK_ITEM)
         with self.assertRaisesRegex(ValueError,"cyclic"):build(a,b)
+    def test_native_guard_group_scope(self):
+        a,b=self.fresh()
+        group=a.find("item/effect_group")
+        own=group.find("triggered_effect")
+        guard=own.find("requirement")
+        own.remove(guard)
+        group.insert(0,guard)
+        result=X.fromstring(build(a,b)["sample_item"])
+        self.assertEqual(result.find("effect_group/requirement").get("progression_name"),PERK)
+        self.assertIsNone(result.find("effect_group/triggered_effect/requirement"))
     def test_target_stops(self):
         a,b=self.fresh()
         a.find("item/effect_group/triggered_effect").set("target","other")
