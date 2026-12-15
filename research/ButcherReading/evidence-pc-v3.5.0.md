@@ -9,3 +9,7 @@ GitHub Windows 验证 [49630718338](https://github.com/aa1246/7DaysToDie-BladeFo
 第二次 Windows [核验](https://github.com/aa1246/7DaysToDie-BladeForge/actions/runs/49631247167) 确认独立书系应使用 `/progression/skills/book_group`，卷本身在 `/progression/perks/book`。新增验证样本只向这两处追加自有 ID，再另向 /items 追加自有书物品；不复制整套达成动作。八组测试含增量合并验证和两级状态的 16 种组合。只是静态结构与本地模型，实际界面、物品扣减、存读档不以此判定。
 
 放宽过滤后，回收迭代器的 MoveNext 只有通用的 Action.Invoke 调用；回调发生并不等于库存成功到账。不能以迭代器结束作为第 4 卷发奖条件。
+
+## 已通过的验证
+
+[Windows run 49632147149](https://github.com/aa1246/7DaysToDie-BladeForge/actions/runs/49632147149) 对照 Valve V3.5.0 正式文件通过，验证源码 `52d1e269c1a4916d453fdb95813e246f77b9d27d`。九项测试通过，含读完 / 取消、重读、不同操作者、恢复本地模型、加法补丁不改原版节点。原版单卷防重读条件实际放在效果组，收集奖励另有动作内七卷完成条件。隔离样本保留前者的层级，但将目标及检查均改为自有 ID；不生成原版达成奖励、经验或物品。已验证的报告 ZIP SHA-256：`ed08fd2bef863354d3c1e276e75b5a00060fecc36a5ae646ac078771ce8d2a8e`。这不是最终的游戏模组：没有进入游戏验证 UI、使用消耗、存档、多人及奖励。本轮不发行 ZIP。
