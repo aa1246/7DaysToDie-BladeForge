@@ -1,0 +1,7 @@
+# 第 5 卷原版证据（非发布）
+
+[第一次 Windows 运行 49649358105](https://github.com/aa1246/7DaysToDie-BladeForge/actions/runs/49649358105) 对照 Valve V3.5.0：1600 组来源/效果矩阵及五组边界通过。报告 SHA-256: 9e9a7e89c7b96022165bd69f1440cbfef950026ebacc04bfb230babf489e8a07。
+
+- 原版数据确有 onSelfKilledOther + ModifyStats，但不能仅用触发名假定直接近战或服务器权限。
+- 原版 EntityAlive.DamageEntity 有 WorldBase.IsRemote 检查和网络包；伤害回放亦可走 ProcessDamageResponse，ClientKill 会设置死亡并处理服务器击杀经验和队友共享。不能把通用死亡/客户端回调当成独立可信的击杀事件。
+- GetMaxStamina 和 Stamina 属性有原版接点；新增独立连接样本只针对游戏主机的本地主玩家，并以原版上限约束，不对专服远端玩家写状态。从未启动实际游戏，未证明客户端体力同步或完成击杀来源接入。这是原型，未启用。

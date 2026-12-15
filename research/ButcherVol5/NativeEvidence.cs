@@ -53,7 +53,7 @@ internal static class NativeScan {
     var list=new List<object>();var parsed=0;var errors=0;
     foreach(var h in r.TypeDefinitions) {
       var t=r.GetTypeDefinition(h);string type=r.GetString(t.Name);
-      if(!Match(type,@"^ItemAction|^Damage(?:Source|Response)|^Entity(?:Alive|Player|Zombie|Animal|Stats)|^World|^GameManager$|^NetPackage(?:Damage|Entity|Player)|^Progression|^MinEventAction.*(?:Stamina|Modify|Buff|Stat)|^MinEventParams|^Stat$"))continue;
+      if(!Match(type,@"^ItemAction|^Damage(?:Source|Response)|^Entity(?:Alive|Player|Zombie|Animal|Stats)|^World|^GameManager$|^NetPackage(?:Damage|RangeCheckDamage|Entity|Player)|^Progression|^MinEventAction.*(?:Stamina|Modify|Buff|Stat)|^MinEventParams|^Stat$"))continue;
       foreach(var mh in t.GetMethods()) {
         var m=r.GetMethodDefinition(mh);var name=r.GetString(m.Name);
         if(!Match(name,@"Dead|Death|Kill|Hit$|HitTarget|Damage|Stamina|Source|GetLevel|EntityTag|ProcessPackage|ExecuteAction|^Execute$|Pawn")) continue;
@@ -61,7 +61,7 @@ internal static class NativeScan {
         byte[] body=pe.GetMethodBody(m.RelativeVirtualAddress).GetILBytes();
         object[] relevant;
         try {relevant=Calls(r,body).Where(x=>Match(x.type+"."+x.name,@"Dead|Death|Kill|MinEvent|Damage|Hit$|Owner|EntityAlive|GetEntity|World|IsRemote|IsDedicated|IsServer|Progression|Stamina|Stat|Health|Source|DamageType|ItemValue|Tag"))
-                .Take(45).Select(x=>(object)new {offset=x.pos,type=x.type,method=x.name}).ToArray();parsed++;}
+                .Take(110).Select(x=>(object)new {offset=x.pos,type=x.type,method=x.name}).ToArray();parsed++;}
         catch(Exception err) when(err is KeyNotFoundException||err is BadImageFormatException||err is ArgumentException||err is InvalidDataException){errors++;continue;}
         if(relevant.Length==0&&!Match(name,"Death|Kill|Stamina|Damage"))continue;
         list.Add(new {type,method=name,parameters=m.GetParameters().Select(ph=>r.GetParameter(ph)).Where(p=>p.SequenceNumber>0).Select(p=>r.GetString(p.Name)).ToArray(), methodToken=MetadataTokens.GetToken(mh),ilSha256=Convert.ToHexString(SHA256.HashData(body)).ToLowerInvariant(),calls=relevant});

@@ -92,6 +92,15 @@ internal static class BreathChecks
             Eq(Outcome.Duplicate,p.Confirm(bad,at+6001),"unknown commit adapter may not replay");
             Eq(Outcome.Cooldown,p.Confirm(Good(now:at+6001),at+6001),"fail closed after unknown grant");
         }
-        Console.WriteLine($"Passed {count} authority/damage permutations and five scenario groups.");
+        for(int i=0;i<3600;i++){
+            var current=i/16f;
+            var max=current + (i%90)/24f;
+            var result=StaminaMath.Target(current,max,12f);
+            Must(result>=current && result<=max && (double)result-current<=12f,"native target bounds");
+        }
+        Must(StaminaMath.Target(80,100,float.NaN)==80,"reject nonfinite grant");
+        Must(StaminaMath.Target(80,100,13)==80,"reject excessive grant");
+        Must(StaminaMath.Target(95,100,12)==100,"clamp at max");
+        Console.WriteLine($"Passed {count} authority/damage permutations, five scenario groups and 3603 stamina-bound checks.");
     }
 }
