@@ -18,5 +18,11 @@
       <passive_effect name="RecipeTagUnlocked" operation="base_set" level="32,75" value="1" tags="maryBladeClearingMachete"/>
       <passive_effect name="CraftingTier" operation="base_add" level="37,42,47,52,57,75" value="1,2,3,4,5,5" tags="maryBladeClearingMachete"/>
     </effect_group>
+    <display_entry item="maryBladeBowie" unlock_level="44,49,54,59,64,69"/>
+    <effect_group name="Mary Bowie / knife perk requirements">
+      <requirement name="ProgressionLevel" progression_name="perkDeepCuts" operation="GTE" value="3"/>
+      <passive_effect name="RecipeTagUnlocked" operation="base_set" level="44,75" value="1" tags="maryBladeBowie"/>
+      <passive_effect name="CraftingTier" operation="base_add" level="49,54,59,64,69,75" value="1,2,3,4,5,5" tags="maryBladeBowie"/>
+    </effect_group>
   </append>
 </configs>

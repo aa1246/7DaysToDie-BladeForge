@@ -7,3 +7,7 @@ maryBladeClearingMachete,Clearing Machete,开山刀,開山刀
 maryBladeClearingMacheteDesc,"A sturdy blade: more reach and damage than the short knife, but slower and more tiring. Workbench; blade crafting 32 and knife perk rank 2.",比日式短刀打得更远也更疼，但动作更慢、更耗体力。工作台制作需要刀刃制作杂志32级和刀剑客2级。,比日式短刀打得更遠也更疼，但動作更慢、更耗體力。工作站製作需要刀刃製作雜誌32級和刀劍客2級。
 maryBladeClearingBlank,Rough Blade Blank,开山刀粗坯,開山刀粗坯
 maryBladeClearingBlankDesc,Workbench component for the Clearing Machete. Not a weapon.,工作台可制的开山刀组件，不可当作武器使用。,工作站可製的開山刀組件，不可當作武器使用。
+maryBladeBowie,Bowie Knife,鲍伊刀,鮑伊刀
+maryBladeBowieDesc,"A durable single-target knife, heavier on stamina and shorter-reaching than the Clearing Machete. Workbench; blade crafting 44 and knife perk rank 3.",偏单体的耐用刀，比开山刀更费体力、距离更短。工作台制作需要刀刃制作杂志44级和刀剑客3级。,偏單體的耐用刀，比開山刀更費體力、距離更短。工作站製作需要刀刃製作雜誌44級和刀劍客3級。
+maryBladeBowieAssembly,Hunter Fitting Kit,猎刀组件,獵刀組件
+maryBladeBowieAssemblyDesc,Workbench component used for the Bowie Knife. Not a weapon.,工作台可制的鲍伊刀组件，不可当作武器。,工作站可製的鮑伊刀組件，不可當作武器。

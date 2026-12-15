@@ -8,6 +8,8 @@ namespace MaryBladeForge {
  // prefab, game-generated hand attachment, animator, collider, or item data.
  internal static class SeaxAppearance {
   internal const string ItemName="maryBladeSeax";
+  internal const string BowieName="maryBladeBowie";
+  internal const string BowieMarker="MaryBowieVisual";
   internal const string ClearingName="maryBladeClearingMachete";
   internal const string ClearingMarker="MaryClearingMacheteVisual";
   internal const string TantoName="maryBladeTanto";
@@ -28,19 +30,21 @@ namespace MaryBladeForge {
   static readonly Profile Seax=new Profile(ItemName,"Seax.mse",Marker,1f);
   static readonly Profile Tanto=new Profile(TantoName,"Tanto.mse",TantoMarker,.87f);
   static readonly Profile Clearing=new Profile(ClearingName,"ClearingMachete.mse",ClearingMarker,1.13f);
+  static readonly Profile Bowie=new Profile(BowieName,"Bowie.mse",BowieMarker,1.02f);
   static bool active;
   static Profile FindProfile(string id) {
    if(string.Equals(id,ItemName,StringComparison.Ordinal))return Seax;
    if(string.Equals(id,TantoName,StringComparison.Ordinal))return Tanto;
-   return string.Equals(id,ClearingName,StringComparison.Ordinal)?Clearing:null;
+   if(string.Equals(id,ClearingName,StringComparison.Ordinal))return Clearing;
+   return string.Equals(id,BowieName,StringComparison.Ordinal)?Bowie:null;
   }
   internal static void Initialize(Mod owner) {
    if(GameManager.IsDedicatedServer||active||owner==null)return;
-   foreach(var profile in new[]{Seax,Tanto,Clearing}) {
+   foreach(var profile in new[]{Seax,Tanto,Clearing,Bowie}) {
     try { using(var stream=File.OpenRead(Path.Combine(owner.Path,"Resources",profile.File)))profile.Asset=SeaxAsset.Read(stream); }
     catch(Exception e) { Warn(profile,e.Message); }
    }
-   if(Seax.Asset==null&&Tanto.Asset==null&&Clearing.Asset==null)return;
+   if(Seax.Asset==null&&Tanto.Asset==null&&Clearing.Asset==null&&Bowie.Asset==null)return;
    try {
     var target=AccessTools.Method(typeof(ItemClass),"InitializeModel",
       new[]{typeof(GameObject),typeof(ItemValue),typeof(Transform),typeof(BlockShape.MeshPurpose)});
@@ -48,7 +52,7 @@ namespace MaryBladeForge {
     new Harmony("aa1246.MaryBladeForge.SeaxAppearance").Patch(target,
       postfix:new HarmonyMethod(typeof(SeaxAppearance),nameof(DecorateHeldModel)){priority=Priority.Last});
     active=true;
-   } catch(Exception e) { Warn(Seax,e.Message); Warn(Tanto,e.Message); Warn(Clearing,e.Message); }
+   } catch(Exception e) { Warn(Seax,e.Message); Warn(Tanto,e.Message); Warn(Clearing,e.Message); Warn(Bowie,e.Message); }
   }
   static void Warn(Profile profile,string reason) {
    if(profile.Warned)return;profile.Warned=true;

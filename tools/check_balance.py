@@ -40,6 +40,7 @@ def validate():
         need(all(x*d[-1]>y for x,y in zip(a["base_damage"],b["base_damage"])),"Fully upgraded earlier knife must overlap next Q1")
     code={i.get("name"):i for i in elx("items.xml").findall("append/item")}
     code.pop("maryBladeClearingBlank")  # The only intermediate item is not a weapon.
+    code.pop("maryBladeBowieAssembly")  # Intermediate item, not a weapon.
     prog=elx("progression.xml").find("append")
     plans={s["id"]:s for s in st if s["status"]!="planned"}
     need(set(code)==set(plans),"Unplanned or future knife present in current builds")

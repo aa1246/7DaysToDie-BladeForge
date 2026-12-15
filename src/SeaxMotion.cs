@@ -23,7 +23,7 @@ namespace MaryBladeForge
         {
             internal Transform Held;
             internal float OldStamp;
-            internal bool Heavy, Tanto, Clearing;
+            internal bool Heavy, Tanto, Clearing, Bowie;
         }
 
         private static void Before(ItemActionData _actionData, bool _bReleased, out Start __state)
@@ -39,9 +39,11 @@ namespace MaryBladeForge
                 var id = data.invData.item?.GetItemName();
                 bool tanto = string.Equals(id, SeaxAppearance.TantoName, StringComparison.Ordinal);
                 bool clearing = string.Equals(id, SeaxAppearance.ClearingName, StringComparison.Ordinal);
-                if (!tanto && !clearing && !string.Equals(id, SeaxAppearance.ItemName, StringComparison.Ordinal)) return;
+                bool bowie = string.Equals(id, SeaxAppearance.BowieName, StringComparison.Ordinal);
+                if (!tanto && !clearing && !bowie && !string.Equals(id, SeaxAppearance.ItemName, StringComparison.Ordinal)) return;
                 __state.Tanto = tanto;
                 __state.Clearing = clearing;
+                __state.Bowie = bowie;
                 __state.Held = data.invData.model;
                 __state.OldStamp = data.lastUseTime;
                 __state.Heavy = data.indexInEntityOfAction == 1;
@@ -64,10 +66,10 @@ namespace MaryBladeForge
                     return;
                 foreach (var node in __state.Held.GetComponentsInChildren<Transform>(true))
                 {
-                    if (node == null || !string.Equals(node.name, __state.Clearing ? SeaxAppearance.ClearingMarker : __state.Tanto ? SeaxAppearance.TantoMarker : SeaxAppearance.Marker, StringComparison.Ordinal)) continue;
+                    if (node == null || !string.Equals(node.name, __state.Bowie ? SeaxAppearance.BowieMarker : __state.Clearing ? SeaxAppearance.ClearingMarker : __state.Tanto ? SeaxAppearance.TantoMarker : SeaxAppearance.Marker, StringComparison.Ordinal)) continue;
                     var player = node.GetComponent<SeaxPosePlayer>();
                     if (player == null) player = node.gameObject.AddComponent<SeaxPosePlayer>();
-                    player.StartPose(__state.Heavy, __state.Tanto, data.lastUseTime, __state.Clearing);
+                    player.StartPose(__state.Heavy, __state.Tanto, data.lastUseTime, __state.Clearing, __state.Bowie);
                     return;
                 }
             }
@@ -84,15 +86,16 @@ namespace MaryBladeForge
     public sealed class SeaxPosePlayer : MonoBehaviour
     {
         private Quaternion baseline;
-        private bool active, heavy, tanto, clearing;
+        private bool active, heavy, tanto, clearing, bowie;
         private float startTimestamp;
 
-        internal void StartPose(bool isHeavy, bool isTanto, float timestamp, bool isClearing = false)
+        internal void StartPose(bool isHeavy, bool isTanto, float timestamp, bool isClearing = false, bool isBowie = false)
         {
             if (!active) baseline = transform.localRotation;
             heavy = isHeavy;
             tanto = isTanto;
             clearing = isClearing;
+            bowie = isBowie;
             startTimestamp = timestamp;
             active = true;
             enabled = true;
@@ -102,12 +105,12 @@ namespace MaryBladeForge
         {
             if (!active) return;
             float elapsed = Time.time - startTimestamp;
-            if (elapsed < 0f || elapsed >= SeaxPose.Duration(heavy, tanto, clearing))
+            if (elapsed < 0f || elapsed >= SeaxPose.Duration(heavy, tanto, clearing, bowie))
             {
                 enabled = false; // OnDisable restores the original bind pose.
                 return;
             }
-            var pose = SeaxPose.Evaluate(heavy, elapsed, tanto, clearing);
+            var pose = SeaxPose.Evaluate(heavy, elapsed, tanto, clearing, bowie);
             transform.localRotation = baseline * Quaternion.Euler((float)pose.Tilt, 0f, (float)pose.Roll);
         }
 
