@@ -6,7 +6,7 @@ import argparse, json
 
 ITEM = "maryBladeButcherRead04"
 PERK = "perkMaryBladeButcher04"
-SERIES = "attMaryBladeButcher"
+SERIES = "skillMaryBladeButcher"
 READ = "onSelfPrimaryActionEnd"
 STOCK_ITEM = "bookBarBrawling1BasicMoves"
 STOCK_PERK = "perkBarBrawling1BasicMoves"
@@ -62,8 +62,17 @@ def build(items, progression):
         raise ValueError("Unexpected native progression book shape")
     series = named(progression, STOCK_SERIES)
     series_path = ancestry(progression,series)
-    if series.tag != "skill":
-        raise ValueError("Expected separate native book skill")
+    if series.tag != "book_group" or series_path[-2].tag != "skills":
+        raise ValueError("Expected separate native book group")
+    group_parent = series.get("parent")
+    if not group_parent or group_parent in (SERIES,STOCK_SERIES):
+        raise ValueError("Expected valid base grouping for native book series")
+    named(progression, group_parent)
+    book_group = X.Element("book_group",{"name":SERIES,"parent":group_parent,
+                                         "name_key":SERIES,"desc_key":SERIES+"Desc",
+                                         "long_desc_key":SERIES+"LongDesc"})
+    if series.get("icon"):
+        book_group.set("icon",series.get("icon"))
     def native_read(perk):
         return unique(e for e in book.iter("triggered_effect") if
                       e.get("trigger") == READ and e.get("action") == "SetProgressionLevel"
@@ -108,6 +117,11 @@ def build(items, progression):
         raise ValueError("Stock XML mutation")
     gate_shapes = [(p.tag,p.get("name"),p.get("operation"),sorted(p.attrib))
                    for p in complete.iter("requirement")]
+    progress_patch = X.Element("configs")
+    X.SubElement(progress_patch,"append",xpath=xp(series_path[:-1])).append(book_group)
+    X.SubElement(progress_patch,"append",xpath=xp(path[:-1])).append(clone)
+    item_patch = X.Element("configs")
+    X.SubElement(item_patch,"append",xpath="/items").append(item)
     report = {
         "stock_item_xpath":xp(ancestry(items, book)),
         "stock_progression_xpath":xp(path),
@@ -124,6 +138,8 @@ def build(items, progression):
         "stock_completion_requirements":gate_shapes,
         "sample_item":X.tostring(item, encoding="unicode"),
         "sample_perk_leaf":X.tostring(clone, encoding="unicode"),
+        "sample_progression_patch":X.tostring(progress_patch, encoding="unicode"),
+        "sample_item_patch":X.tostring(item_patch, encoding="unicode"),
         "mode":"static research; no runtime, distribution, stock progression edits or reward",
     }
     return report

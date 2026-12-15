@@ -5,3 +5,7 @@ GitHub Windows 验证 [49630718338](https://github.com/aa1246/7DaysToDie-BladeFo
 本研究修订只提取匹配单卷 ID 的事件结构，重写前置与目标为原创独立 ID；不带入整套奖励、原版 XP 或音效。读书动作源为原版 Fireman's Almanac 实用模板的 Eat 行为；真实消耗、书页显示及角色存档重载仍未运行。槽位、等级和前置验证专用于内部研究，不是可玩的第四卷。
 
 原版完成回收入口的状态机名称与方法已从正式构建的元数据确认：ItemActionDynamic 的 `<harvestOnCompletion>d__27.MoveNext`，首次检查的窄过滤没有返回调用，不能据此判定已经授权发奖。新增改用在这个方法内记录有限的调用符号，不发布 IL 或原版文件。第四卷发奖仍未启用。
+
+第二次 Windows [核验](https://github.com/aa1246/7DaysToDie-BladeForge/actions/runs/49631247167) 确认独立书系应使用 `/progression/skills/book_group`，卷本身在 `/progression/perks/book`。新增验证样本只向这两处追加自有 ID，再另向 /items 追加自有书物品；不复制整套达成动作。八组测试含增量合并验证和两级状态的 16 种组合。只是静态结构与本地模型，实际界面、物品扣减、存读档不以此判定。
+
+放宽过滤后，回收迭代器的 MoveNext 只有通用的 Action.Invoke 调用；回调发生并不等于库存成功到账。不能以迭代器结束作为第 4 卷发奖条件。

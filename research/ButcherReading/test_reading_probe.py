@@ -10,7 +10,7 @@ ITEMS = """<items>
 </item>
 <item name="bookTemplate"><property class="Action0"><property name="Class" value="Eat"/></property></item>
 </items>"""
-PROGRESSION = """<progression><skills><skill name="skillBarBrawling"/></skills><perks><book name="perkBarBrawling1BasicMoves" parent="skillBarBrawling" max_level="1" desc_key="stock"/><book name="perkBarBrawling8Complete" parent="skillBarBrawling" max_level="1"/></perks></progression>"""
+PROGRESSION = """<progression><attributes><attribute name="attVanillaBooks"/></attributes><skills><book_group name="skillBarBrawling" parent="attVanillaBooks"/></skills><perks><book name="perkBarBrawling1BasicMoves" parent="skillBarBrawling" max_level="1" desc_key="stock"/><book name="perkBarBrawling8Complete" parent="skillBarBrawling" max_level="1"/></perks></progression>"""
 
 class Probe(unittest.TestCase):
     def fresh(self):
@@ -29,6 +29,25 @@ class Probe(unittest.TestCase):
         e=X.fromstring(report["sample_item"]).find("effect_group/triggered_effect")
         self.assertEqual(e.get("level"),"-1")
         self.assertEqual(e.find("requirement").attrib,{"name":"ProgressionLevel","progression_name":PERK,"operation":"Equals","value":"0"})
+    def test_append_targets_do_not_replace_stock_nodes(self):
+        a,b=self.fresh()
+        report=build(a,b)
+        for root,key,ids in ((a,"sample_item_patch",[ITEM]),(b,"sample_progression_patch",[SERIES,PERK])):
+            before = {e.get("name"):X.tostring(e) for e in root.iter() if e.tag in ("item","book","book_group")}
+            patch=X.fromstring(report[key])
+            appended=[]
+            for op in patch:
+                self.assertEqual(op.tag,"append")
+                target=op.get("xpath").split("/")[2:]
+                collection=root if not target else root.find("/".join(target))
+                self.assertIsNotNone(collection)
+                for child in op:
+                    self.assertNotIn(child.get("name"),before)
+                    collection.append(child)
+                    appended.append(child.get("name"))
+            self.assertEqual(appended,ids)
+            for id,xml in before.items():
+                self.assertEqual(X.tostring(named(root,id)),xml)
     def test_ambiguity_stops(self):
         a,b=self.fresh()
         group=a.find("item/effect_group")
