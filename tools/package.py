@@ -16,7 +16,9 @@ client_entries={
     'BladeForge/Config/progression.xml',
     'BladeForge/Config/Localization.csv',
     'BladeForge/Resources/Seax.mse',
+    'BladeForge/Resources/Tanto.mse',
     'BladeForge/UIAtlases/ItemIconAtlas/maryBladeSeax.png',
+    'BladeForge/UIAtlases/ItemIconAtlas/maryBladeTanto.png',
 }
 assert set(module_paths)==client_entries
 server_entries={n for n in client_entries if n.startswith('BladeForge/Config/') or n=='BladeForge/ModInfo.xml'}

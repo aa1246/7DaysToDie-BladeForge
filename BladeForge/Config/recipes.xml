@@ -12,5 +12,16 @@
         <passive_effect name="CraftingIngredientCount" level="6" operation="base_add" value="1" tags="resourceLegendaryParts"/>
       </effect_group>
     </recipe>
+    <recipe name="maryBladeTanto" count="1" craft_area="workbench" craft_time="55" tags="learnable,perkDeepCuts,packMuleCrafting">
+      <ingredient name="resourceForgedIron" count="12"/>
+      <ingredient name="resourceLeather" count="4"/>
+      <ingredient name="resourceMechanicalParts" count="2"/>
+      <ingredient name="resourceDuctTape" count="2"/>
+      <ingredient name="resourceLegendaryParts" count="0"/>
+      <effect_group>
+        <passive_effect name="CraftingIngredientCount" level="2,6" operation="perc_add" value=".5,2.5" tags="resourceForgedIron,resourceLeather,resourceMechanicalParts,resourceDuctTape"/>
+        <passive_effect name="CraftingIngredientCount" level="6" operation="base_add" value="1" tags="resourceLegendaryParts"/>
+      </effect_group>
+    </recipe>
   </append>
 </configs>

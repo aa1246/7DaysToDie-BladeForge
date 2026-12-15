@@ -43,7 +43,7 @@ assert sk is not None and sk.get('max_level')=='75'
 pr=mod['progression'].find('append')
 assert pr.get('xpath')=="/progression/crafting_skills/crafting_skill[@name='craftingBlades']"
 assert pr.find('display_entry').get('item')==root and pr.find('display_entry').get('unlock_level')=='12,16,21,26,31,36'
-assert all(p.get('tags')==root for p in pr.findall('effect_group/passive_effect'))
+assert all(p.get('tags')==root for p in pr.find('effect_group').findall('passive_effect'))
 loc={r['Key']:r for r in csv.DictReader((patch/'Localization.csv').open())}
 assert loc[root]['schinese']=='萨克斯刀' and loc[root]['tchinese']=='薩克斯刀'
 assert loc[root]['english']=='Seax' and loc[properties['DescriptionKey']]['schinese']=='旧式单刃，握着不起眼，用上一整天也不心疼。'
