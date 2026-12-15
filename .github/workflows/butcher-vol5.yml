@@ -15,7 +15,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 12
     env:
-      CANDIDATE_SHA: 4599e1b4da25ae4e2892b7d1abe0731d6a81b061
+      CANDIDATE_SHA: 2278f6adf1c9bf52106a32860a53ca2d20a59484
       STEAM_APP: '294420'
       STEAM_DEPOT: '294421'
       STEAM_MANIFEST: '8207512558601358294'
@@ -121,16 +121,21 @@ jobs:
           $net8 = Get-ChildItem (Join-Path $netFolder.FullName 'ref/net8.0/*.dll') | ForEach-Object { "-r:$($_.FullName)" }
           New-Item -ItemType Directory -Path dist -Force | Out-Null
           Copy-Item -LiteralPath (Join-Path $env:BLADE_STEAM_TEMP 'provenance.json') -Destination 'dist/provenance.json'
+          $scope = Join-Path $env:BLADE_STEAM_TEMP 'ProvenanceChecks.dll'
           $scan = Join-Path $env:BLADE_STEAM_TEMP 'NativeEvidence.dll'
           $test = Join-Path $env:BLADE_STEAM_TEMP 'BreathChecks.dll'
           $runtime = '{"runtimeOptions":{"tfm":"net8.0","framework":{"name":"Microsoft.NETCore.App","version":"8.0.0"}}}'
-          foreach ($binary in @($scan,$test)) {
+          foreach ($binary in @($scan,$test,$scope)) {
             Set-Content -LiteralPath ([IO.Path]::ChangeExtension($binary,'runtimeconfig.json')) -Value $runtime -Encoding ascii
           }
           & $dotnet $csc -nologo -noconfig -nostdlib+ -deterministic+ @net8 '-target:exe' "-out:$test" 'research/ButcherVol5/BreathAfterKill.cs' 'research/ButcherVol5/BreathChecks.cs' 'research/ButcherVol5/StaminaMath.cs'
           if ($LASTEXITCODE -ne 0) { throw 'Policy compiler failed' }
           & $dotnet $test | Tee-Object -FilePath 'dist/policy-evidence.txt'
           if ($LASTEXITCODE -ne 0) { throw 'Policy tests failed' }
+          & $dotnet $csc -nologo -noconfig -nostdlib+ -deterministic+ @net8 '-target:exe' "-out:$scope" 'research/ButcherVol5/MeleeProvenance.cs' 'research/ButcherVol5/ProvenanceChecks.cs'
+          if ($LASTEXITCODE -ne 0) { throw 'Causal policy compiler failed' }
+          & $dotnet $scope | Tee-Object -FilePath 'dist/attribution-evidence.txt'
+          if ($LASTEXITCODE -ne 0) { throw 'Causal policy tests failed' }
           $game = Join-Path $env:BLADE_STEAM_TEMP 'refs/7DaysToDieServer_Data/Managed/Assembly-CSharp.dll'
           $unity = Join-Path $env:BLADE_STEAM_TEMP 'refs/7DaysToDieServer_Data/Managed/UnityEngine.CoreModule.dll'
           $adapter = Join-Path $env:BLADE_STEAM_TEMP 'NativeLocalStamina.dll'
@@ -143,6 +148,8 @@ jobs:
           $cfg = Join-Path $env:BLADE_STEAM_TEMP 'refs/Data/Config'
           python research/ButcherVol5/native_config.py $cfg 'dist/config-evidence.json'
           if ($LASTEXITCODE -ne 0) { throw 'Stock event/effect scan failed' }
+          python research/ButcherVol5/check_causal_path.py 'dist/native-evidence.json' 'dist/route-evidence.json'
+          if ($LASTEXITCODE -ne 0) { throw 'Expected causal path was not proven statically' }
 
       - name: Upload attribution and stamina reports only
         if: always()
@@ -155,4 +162,6 @@ jobs:
             dist/config-evidence.json
             dist/native-evidence.json
             dist/policy-evidence.txt
+            dist/attribution-evidence.txt
+            dist/route-evidence.json
             dist/provenance.json
