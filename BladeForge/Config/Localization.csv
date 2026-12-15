@@ -15,3 +15,7 @@ maryBladeKukri,Kukri,尼泊尔库克里,尼泊爾庫克里
 maryBladeKukriDesc,"A heavy curved game blade: steady damage per hit but slow and tiring. Workbench; blade crafting 56 and knife perk rank 4.",偏重击的弯刀，单次伤害高，但出手慢、耗体多。工作台制作需要刀刃制作杂志56级和刀剑客4级。,偏重擊的彎刀，單次傷害高，但出手慢、耗體多。工作站製作需要刀刃製作雜誌56級和刀劍客4級。
 maryBladeKukriCore,Heavy Blade Core,重刃组件,重刃組件
 maryBladeKukriCoreDesc,Workbench component for the Kukri. Not a weapon.,工作台可制的库克里组件，不可当作武器。,工作站可製的庫克里組件，不可當作武器。
+maryBladeTang,Tang-style Blade,唐风横刀,唐風橫刀
+maryBladeTangDesc,"A late-game blade with longer reach. Not as durable as the Kukri. Workbench; blade crafting 66 and knife perk rank 5.",后期刀具，攻击距离更远，耐久低于库克里。工作台制作需要刀刃制作杂志66级和刀剑客5级。,後期刀具，攻擊距離更遠，耐久低於庫克里。工作站製作需要刀刃製作雜誌66級和刀劍客5級。
+maryBladeTangInsignia,Etched blade fitting,横刀组件,橫刀組件
+maryBladeTangInsigniaDesc,Workbench component for the Tang-style Blade. Not a weapon.,工作台可制的横刀组件，不可当作武器。,工作站可製的橫刀組件，不可當作武器。

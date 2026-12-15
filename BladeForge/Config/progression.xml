@@ -30,5 +30,11 @@
       <passive_effect name="RecipeTagUnlocked" operation="base_set" level="56,75" value="1" tags="maryBladeKukri"/>
       <passive_effect name="CraftingTier" operation="base_add" level="60,64,68,72,75" value="1,2,3,4,5" tags="maryBladeKukri"/>
     </effect_group>
+    <display_entry item="maryBladeTang" unlock_level="66,68,70,72,74,75"/>
+    <effect_group name="Mary Tang / knife perk requirements">
+      <requirement name="ProgressionLevel" progression_name="perkDeepCuts" operation="GTE" value="5"/>
+      <passive_effect name="RecipeTagUnlocked" operation="base_set" level="66,75" value="1" tags="maryBladeTang"/>
+      <passive_effect name="CraftingTier" operation="base_add" level="68,70,72,74,75" value="1,2,3,4,5" tags="maryBladeTang"/>
+    </effect_group>
   </append>
 </configs>

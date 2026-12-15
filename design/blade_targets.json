@@ -7,6 +7,6 @@
     {"id":"maryBladeClearingMachete","rank":2,"magazine":32,"base_damage":[24,49],"status":"current-candidate"},
     {"id":"maryBladeBowie","rank":3,"magazine":44,"base_damage":[26,52],"status":"current-candidate"},
     {"id":"maryBladeKukri","rank":4,"magazine":56,"base_damage":[28,56],"status":"current-candidate"},
-    {"id":"maryBladeTang","rank":5,"magazine":66,"base_damage":[30,60],"status":"planned"}
+    {"id":"maryBladeTang","rank":5,"magazine":66,"base_damage":[30,60],"status":"current-candidate"}
   ]
 }

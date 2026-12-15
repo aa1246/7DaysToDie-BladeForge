@@ -57,15 +57,24 @@ namespace MaryBladeForge
             new Key(.86, 2.7, -.9), new Key(1, 0, 0)
         };
 
-        internal static double Duration(bool heavy, bool tanto = false, bool clearing = false, bool bowie = false, bool kukri = false)
-            => kukri ? (heavy ? .72 : .39) : bowie ? (heavy ? .57 : .31) : clearing ? (heavy ? .65 : .34) : tanto ? (heavy ? .43 : .22) : (heavy ? .54 : .29);
+        private static readonly Key[] TangLight = {
+            new Key(0, 0, 0), new Key(.19, -1.5, .6), new Key(.44, 3.0, -.9),
+            new Key(.72, .7, -.3), new Key(1, 0, 0)
+        };
+        private static readonly Key[] TangHeavy = {
+            new Key(0, 0, 0), new Key(.27, -3.2, 1.4), new Key(.47, 5.8, -1.9),
+            new Key(.64, 2.6, -.5), new Key(.78, 3.3, -.9), new Key(1, 0, 0)
+        };
 
-        internal static Key Evaluate(bool heavy, double elapsedSeconds, bool tanto = false, bool clearing = false, bool bowie = false, bool kukri = false)
+        internal static double Duration(bool heavy, bool tanto = false, bool clearing = false, bool bowie = false, bool kukri = false, bool tang = false)
+            => tang ? (heavy ? .63 : .36) : kukri ? (heavy ? .72 : .39) : bowie ? (heavy ? .57 : .31) : clearing ? (heavy ? .65 : .34) : tanto ? (heavy ? .43 : .22) : (heavy ? .54 : .29);
+
+        internal static Key Evaluate(bool heavy, double elapsedSeconds, bool tanto = false, bool clearing = false, bool bowie = false, bool kukri = false, bool tang = false)
         {
             if (elapsedSeconds <= 0 || double.IsNaN(elapsedSeconds)) return new Key(0, 0, 0);
-            double t = elapsedSeconds / Duration(heavy, tanto, clearing, bowie, kukri);
+            double t = elapsedSeconds / Duration(heavy, tanto, clearing, bowie, kukri, tang);
             if (t >= 1) return new Key(1, 0, 0);
-            var keys = kukri ? (heavy ? KukriHeavy : KukriLight) : bowie ? (heavy ? BowieHeavy : BowieLight) : clearing ? (heavy ? ClearingHeavy : ClearingLight) : tanto ? (heavy ? TantoHeavy : TantoLight) : (heavy ? Heavy : Light);
+            var keys = tang ? (heavy ? TangHeavy : TangLight) : kukri ? (heavy ? KukriHeavy : KukriLight) : bowie ? (heavy ? BowieHeavy : BowieLight) : clearing ? (heavy ? ClearingHeavy : ClearingLight) : tanto ? (heavy ? TantoHeavy : TantoLight) : (heavy ? Heavy : Light);
             for (int i = 1; i < keys.Length; i++)
             {
                 var b = keys[i];

@@ -74,5 +74,22 @@
         <passive_effect name="CraftingIngredientCount" level="6" operation="base_add" value="1" tags="resourceLegendaryParts"/>
       </effect_group>
     </recipe>
+    <recipe name="maryBladeTangInsignia" count="1" craft_area="workbench" craft_time="70" tags="packMuleCrafting">
+      <ingredient name="resourceForgedSteel" count="12"/>
+      <ingredient name="resourceMechanicalParts" count="4"/>
+      <ingredient name="resourceOil" count="3"/>
+    </recipe>
+    <recipe name="maryBladeTang" count="1" craft_area="workbench" craft_time="165" tags="learnable,perkDeepCuts,packMuleCrafting">
+      <ingredient name="resourceForgedSteel" count="20"/>
+      <ingredient name="resourceLeather" count="8"/>
+      <ingredient name="resourceMechanicalParts" count="6"/>
+      <ingredient name="resourceDuctTape" count="4"/>
+      <ingredient name="maryBladeTangInsignia" count="1"/>
+      <ingredient name="resourceLegendaryParts" count="0"/>
+      <effect_group>
+        <passive_effect name="CraftingIngredientCount" level="2,6" operation="perc_add" value=".5,2.5" tags="resourceForgedSteel,resourceLeather,resourceMechanicalParts,resourceDuctTape"/>
+        <passive_effect name="CraftingIngredientCount" level="6" operation="base_add" value="1" tags="resourceLegendaryParts"/>
+      </effect_group>
+    </recipe>
   </append>
 </configs>
