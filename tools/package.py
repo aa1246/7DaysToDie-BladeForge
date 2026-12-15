@@ -21,6 +21,8 @@ client_entries={
     'BladeForge/Resources/Tanto.mse',
     'BladeForge/Resources/ClearingMachete.mse',
     'BladeForge/Resources/Bowie.mse',
+    'BladeForge/Resources/Kukri.mse',
+    'BladeForge/UIAtlases/ItemIconAtlas/maryBladeKukri.png',
     'BladeForge/UIAtlases/ItemIconAtlas/maryBladeBowie.png',
     'BladeForge/UIAtlases/ItemIconAtlas/maryBladeClearingMachete.png',
     'BladeForge/UIAtlases/ItemIconAtlas/maryBladeSeax.png',

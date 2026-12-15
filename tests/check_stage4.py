@@ -9,8 +9,9 @@ def read(name):
     return ET.parse(CFG/(name+'.xml')).getroot()
 recipes={r.get('name'):r for r in read('recipes').findall('append/recipe')}
 items={r.get('name'):r for r in read('items').findall('append/item')}
-assert set(items)=={B,C,'maryBladeSeax','maryBladeTanto','maryBladeClearingMachete','maryBladeClearingBlank'}
+assert set(items)-{"maryBladeKukri","maryBladeKukriCore"}=={B,C,'maryBladeSeax','maryBladeTanto','maryBladeClearingMachete','maryBladeClearingBlank'}
 assert set(recipes)==set(items)
+assert {'maryBladeKukri','maryBladeKukriCore'}.issubset(items)
 for name,seconds,materials in [
     (C,45,{'resourceForgedIron':8,'resourceSpring':2,'resourceMechanicalParts':2}),
     (B,100,{C:1,'resourceForgedSteel':10,'resourceLeather':5,'resourceMechanicalParts':3,

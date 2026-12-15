@@ -57,5 +57,22 @@
         <passive_effect name="CraftingIngredientCount" level="6" operation="base_add" value="1" tags="resourceLegendaryParts"/>
       </effect_group>
     </recipe>
+    <recipe name="maryBladeKukriCore" count="1" craft_area="workbench" craft_time="55" tags="packMuleCrafting">
+      <ingredient name="resourceForgedSteel" count="6"/>
+      <ingredient name="resourceOil" count="2"/>
+      <ingredient name="resourceSpring" count="2"/>
+    </recipe>
+    <recipe name="maryBladeKukri" count="1" craft_area="workbench" craft_time="130" tags="learnable,perkDeepCuts,packMuleCrafting">
+      <ingredient name="resourceForgedSteel" count="14"/>
+      <ingredient name="resourceLeather" count="6"/>
+      <ingredient name="resourceMechanicalParts" count="4"/>
+      <ingredient name="resourceDuctTape" count="2"/>
+      <ingredient name="maryBladeKukriCore" count="1"/>
+      <ingredient name="resourceLegendaryParts" count="0"/>
+      <effect_group>
+        <passive_effect name="CraftingIngredientCount" level="2,6" operation="perc_add" value=".5,2.5" tags="resourceForgedSteel,resourceLeather,resourceMechanicalParts,resourceDuctTape"/>
+        <passive_effect name="CraftingIngredientCount" level="6" operation="base_add" value="1" tags="resourceLegendaryParts"/>
+      </effect_group>
+    </recipe>
   </append>
 </configs>

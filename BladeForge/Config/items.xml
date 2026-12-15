@@ -128,5 +128,40 @@
       <property name="DescriptionKey" value="maryBladeBowieAssemblyDesc"/>
       <property name="EconomicValue" value="95"/>
     </item>
+    <item name="maryBladeKukri">
+      <property name="Extends" value="meleeWpnBladeT1HuntingKnife"/>
+      <property name="CustomIcon" value="maryBladeKukri"/>
+      <property name="DescriptionKey" value="maryBladeKukriDesc"/>
+      <property name="Stacknumber" value="1"/>
+      <property name="EconomicValue" value="1420"/>
+      <property name="UnlockedBy" value="craftingBlades,perkDeepCuts"/>
+      <effect_group name="Mary Kukri / attack profile">
+        <passive_effect name="EntityDamage" operation="base_set" value="28" tags="primary"/>
+        <passive_effect name="EntityDamage" operation="base_set" value="56" tags="secondary"/>
+        <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts"/>
+        <passive_effect name="BlockDamage" operation="base_set" value="5" tags="primary"/>
+        <passive_effect name="BlockDamage" operation="base_set" value="10" tags="secondary"/>
+        <passive_effect name="DamageModifier" operation="perc_add" value="-.8" tags="earth"/>
+        <passive_effect name="DamageModifier" operation="perc_add" value="-.8" tags="stone"/>
+        <passive_effect name="DamageModifier" operation="perc_add" value="-.8" tags="metal"/>
+        <passive_effect name="DamageModifier" operation="perc_add" value=".5" tags="organic"/>
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="83.33333" tags="primary"/>
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="42.85714" tags="secondary"/>
+        <passive_effect name="StaminaLoss" operation="base_set" value="12" tags="primary"/>
+        <passive_effect name="StaminaLoss" operation="base_set" value="29" tags="secondary"/>
+        <passive_effect name="MaxRange" operation="base_set" value="2.05" tags="perkDeepCuts"/>
+        <passive_effect name="BlockRange" operation="base_set" value="2.5" tags="perkDeepCuts"/>
+        <passive_effect name="DegradationMax" operation="base_set" value="690,1104" tier="1,6" tags="perkDeepCuts"/>
+        <passive_effect name="DegradationPerUse" operation="base_set" value="1" tags="perkDeepCuts"/>
+        <passive_effect name="ModSlots" operation="base_set" value="2,2,2,3,3,4" tier="1,2,3,4,5,6"/>
+        <passive_effect name="HarvestCount" operation="base_set" value="1" tags="butcherHarvest"/>
+      </effect_group>
+    </item>
+    <item name="maryBladeKukriCore">
+      <property name="Extends" value="resourceForgedSteel"/>
+      <property name="CustomIcon" value="resourceForgedSteel"/>
+      <property name="DescriptionKey" value="maryBladeKukriCoreDesc"/>
+      <property name="EconomicValue" value="130"/>
+    </item>
   </append>
 </configs>

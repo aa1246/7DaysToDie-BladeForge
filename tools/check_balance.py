@@ -41,6 +41,7 @@ def validate():
     code={i.get("name"):i for i in elx("items.xml").findall("append/item")}
     code.pop("maryBladeClearingBlank")  # The only intermediate item is not a weapon.
     code.pop("maryBladeBowieAssembly")  # Intermediate item, not a weapon.
+    code.pop("maryBladeKukriCore")  # Intermediate item.
     prog=elx("progression.xml").find("append")
     plans={s["id"]:s for s in st if s["status"]!="planned"}
     need(set(code)==set(plans),"Unplanned or future knife present in current builds")
