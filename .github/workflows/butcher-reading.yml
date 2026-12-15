@@ -15,7 +15,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 12
     env:
-      CANDIDATE_SHA: c23653dc9a28028f8f5106cf99534fe4c49e449c
+      CANDIDATE_SHA: 90be046bba2dd1d9cbdd7727ea847b22b08702e5
       STEAM_APP: '294420'
       STEAM_DEPOT: '294421'
       STEAM_MANIFEST: '8207512558601358294'
