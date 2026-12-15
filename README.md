@@ -1,6 +1,6 @@
 # 刀系锻造 · 玛丽系列
 
-《七日杀》Steam PC V3.5.0。v0.4.0 开发候选保留 **萨克斯刀**、**日式短刀**，新增 **开山刀**。从 GitHub Releases 下载对应的安装 ZIP，不要把 GitHub 自动生成的源码 ZIP 放进 Mods。
+《七日杀》Steam PC V3.5.0。v0.4.0 独立预发行保留前三把刀，新增 **鲍伊刀**。Windows V3.5.0 编译和双端 ZIP 校验已过，未进游戏实测。从 GitHub Releases 下载对应的安装 ZIP，不要把 GitHub 自动生成的源码 ZIP 放进 Mods。
 
 ![萨克斯刀原创模型离线渲染](https://github.com/aa1246/7DaysToDie-BladeForge/releases/download/v0.1.0/Seax-preview.png)
 
