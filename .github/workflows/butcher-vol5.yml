@@ -15,7 +15,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 12
     env:
-      CANDIDATE_SHA: c1262a941a9ba03736d9d803f66ce28e32cc203b
+      CANDIDATE_SHA: 4599e1b4da25ae4e2892b7d1abe0731d6a81b061
       STEAM_APP: '294420'
       STEAM_DEPOT: '294421'
       STEAM_MANIFEST: '8207512558601358294'
@@ -127,11 +127,15 @@ jobs:
           foreach ($binary in @($scan,$test)) {
             Set-Content -LiteralPath ([IO.Path]::ChangeExtension($binary,'runtimeconfig.json')) -Value $runtime -Encoding ascii
           }
-          & $dotnet $csc -nologo -noconfig -nostdlib+ -deterministic+ @net8 '-target:exe' "-out:$test" 'research/ButcherVol5/BreathAfterKill.cs' 'research/ButcherVol5/BreathChecks.cs'
+          & $dotnet $csc -nologo -noconfig -nostdlib+ -deterministic+ @net8 '-target:exe' "-out:$test" 'research/ButcherVol5/BreathAfterKill.cs' 'research/ButcherVol5/BreathChecks.cs' 'research/ButcherVol5/StaminaMath.cs'
           if ($LASTEXITCODE -ne 0) { throw 'Policy compiler failed' }
           & $dotnet $test | Tee-Object -FilePath 'dist/policy-evidence.txt'
           if ($LASTEXITCODE -ne 0) { throw 'Policy tests failed' }
           $game = Join-Path $env:BLADE_STEAM_TEMP 'refs/7DaysToDieServer_Data/Managed/Assembly-CSharp.dll'
+          $unity = Join-Path $env:BLADE_STEAM_TEMP 'refs/7DaysToDieServer_Data/Managed/UnityEngine.CoreModule.dll'
+          $adapter = Join-Path $env:BLADE_STEAM_TEMP 'NativeLocalStamina.dll'
+          & $dotnet $csc -nologo -noconfig -nostdlib+ -deterministic+ @net8 "-r:$game" "-r:$unity" '-target:library' "-out:$adapter" 'research/ButcherVol5/NativeLocalStamina.cs' 'research/ButcherVol5/StaminaMath.cs' 'research/ButcherVol5/BreathAfterKill.cs'
+          if ($LASTEXITCODE -ne 0) { throw 'Exact stock stamina adapter API compile failed' }
           & $dotnet $csc -nologo -noconfig -nostdlib+ -deterministic+ @net8 '-target:exe' "-out:$scan" 'research/ButcherVol5/NativeEvidence.cs'
           if ($LASTEXITCODE -ne 0) { throw 'Metadata scanner compiler failed' }
           & $dotnet $scan $game 'dist/native-evidence.json'
