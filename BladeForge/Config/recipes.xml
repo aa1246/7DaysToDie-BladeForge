@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configs>
+  <append xpath="/recipes">
+    <recipe name="maryBladeSeax" count="1" craft_area="workbench" craft_time="40" tags="learnable,perkDeepCuts,packMuleCrafting">
+      <ingredient name="resourceForgedIron" count="8"/>
+      <ingredient name="resourceWood" count="3"/>
+      <ingredient name="resourceLeather" count="2"/>
+      <ingredient name="resourceDuctTape" count="1"/>
+      <ingredient name="resourceLegendaryParts" count="0"/>
+      <effect_group>
+        <passive_effect name="CraftingIngredientCount" level="2,6" operation="perc_add" value=".5,2.5" tags="resourceForgedIron,resourceWood,resourceLeather,resourceDuctTape"/>
+        <passive_effect name="CraftingIngredientCount" level="6" operation="base_add" value="1" tags="resourceLegendaryParts"/>
+      </effect_group>
+    </recipe>
+  </append>
+</configs>

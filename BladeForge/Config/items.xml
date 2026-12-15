@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configs>
+  <append xpath="/items">
+    <item name="maryBladeSeax">
+      <property name="Extends" value="meleeWpnBladeT1HuntingKnife"/>
+      <property name="CustomIcon" value="maryBladeSeax"/>
+      <property name="DescriptionKey" value="maryBladeSeaxDesc"/>
+      <property name="Stacknumber" value="1"/>
+      <property name="EconomicValue" value="425"/>
+      <effect_group name="Mary Seax / attack profile">
+        <passive_effect name="EntityDamage" operation="base_set" value="21" tags="primary"/>
+        <passive_effect name="EntityDamage" operation="base_set" value="44" tags="secondary"/>
+        <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts"/>
+        <passive_effect name="BlockDamage" operation="base_set" value="6" tags="primary"/>
+        <passive_effect name="BlockDamage" operation="base_set" value="12" tags="secondary"/>
+        <passive_effect name="DamageModifier" operation="perc_add" value="-.8" tags="earth"/>
+        <passive_effect name="DamageModifier" operation="perc_add" value="-.8" tags="stone"/>
+        <passive_effect name="DamageModifier" operation="perc_add" value="-.8" tags="metal"/>
+        <passive_effect name="DamageModifier" operation="perc_add" value=".6" tags="organic"/>
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="111.11111" tags="primary"/>
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="54.54545" tags="secondary"/>
+        <passive_effect name="StaminaLoss" operation="base_set" value="7" tags="primary"/>
+        <passive_effect name="StaminaLoss" operation="base_set" value="19" tags="secondary"/>
+        <passive_effect name="MaxRange" operation="base_set" value="2" tags="perkDeepCuts"/>
+        <passive_effect name="BlockRange" operation="base_set" value="2.5" tags="perkDeepCuts"/>
+        <passive_effect name="DegradationMax" operation="base_set" value="500,800" tier="1,6" tags="perkDeepCuts"/>
+        <passive_effect name="DegradationPerUse" operation="base_set" value="1" tags="perkDeepCuts"/>
+        <passive_effect name="ModSlots" operation="base_set" value="2,2,2,3,3,4" tier="1,2,3,4,5,6"/>
+        <passive_effect name="HarvestCount" operation="base_set" value="1" tags="butcherHarvest"/>
+      </effect_group>
+    </item>
+  </append>
+</configs>

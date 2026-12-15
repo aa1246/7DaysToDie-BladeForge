@@ -1,0 +1,39 @@
+from pathlib import Path
+from xml.etree import ElementTree as ET
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+import hashlib
+
+root=Path(__file__).resolve().parents[1]
+module=root/'BladeForge'
+version=ET.parse(module/'ModInfo.xml').find('Version').get('value')
+module_paths={p.relative_to(root).as_posix():p.read_bytes() for p in module.rglob('*') if p.is_file()}
+client_entries={
+    'BladeForge/ModInfo.xml',
+    'BladeForge/MaryModule.xml',
+    'BladeForge/BladeForge.dll',
+    'BladeForge/Config/items.xml',
+    'BladeForge/Config/recipes.xml',
+    'BladeForge/Config/progression.xml',
+    'BladeForge/Config/Localization.csv',
+    'BladeForge/Resources/Seax.mse',
+    'BladeForge/UIAtlases/ItemIconAtlas/maryBladeSeax.png',
+}
+assert set(module_paths)==client_entries
+server_entries={n for n in client_entries if n.startswith('BladeForge/Config/') or n=='BladeForge/ModInfo.xml'}
+docs={p.name:p.read_bytes() for p in [root/'README.md',root/'CHANGELOG.md']}
+out=root/'dist'
+out.mkdir(exist_ok=True)
+for side,paths in [('client',client_entries),('server',server_entries)]:
+    fname=out/f'BladeForge-v{version}-{side}-PC-V3.5.0.zip'
+    files={n:module_paths[n] for n in paths}|docs
+    with ZipFile(fname,'w',ZIP_DEFLATED,compresslevel=9) as zipf:
+        for name,body in sorted(files.items()):
+            info=ZipInfo(name,(2026,1,1,0,0,0))
+            info.create_system=3
+            info.external_attr=0o100644<<16
+            zipf.writestr(info,body,ZIP_DEFLATED,compresslevel=9)
+    with ZipFile(fname) as zipf:
+        assert zipf.testzip() is None and set(zipf.namelist())==set(files)
+        for name,expected in files.items():
+            assert zipf.read(name)==expected
+    print(fname.name,hashlib.sha256(fname.read_bytes()).hexdigest())
