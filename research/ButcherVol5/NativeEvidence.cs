@@ -60,8 +60,8 @@ internal static class NativeScan {
         if(m.RelativeVirtualAddress==0)continue;
         byte[] body=pe.GetMethodBody(m.RelativeVirtualAddress).GetILBytes();
         object[] relevant;
-        try {relevant=Calls(r,body).Where(x=>Match(x.type+"."+x.name,@"Dead|Death|Kill|MinEvent|Damage|Hit$|Owner|EntityAlive|GetEntity|World|IsRemote|IsDedicated|IsServer|Progression|Stamina|Stat|Health|Source|DamageType|ItemValue|Tag"))
-                .Take(110).Select(x=>(object)new {offset=x.pos,type=x.type,method=x.name}).ToArray();parsed++;}
+        try {relevant=Calls(r,body).Where(x=>Match(x.type+"."+x.name,@"Dead|Death|Kill|MinEvent|Damage|Hit$|Owner|EntityAlive|GetEntity|World|IsRemote|IsDedicated|IsServer|Progression|Stamina|Stat|Health|Source|DamageType|ItemValue|Tag|Buff|SendRange|PartyShare"))
+                .Take(400).Select(x=>(object)new {offset=x.pos,type=x.type,method=x.name}).ToArray();parsed++;}
         catch(Exception err) when(err is KeyNotFoundException||err is BadImageFormatException||err is ArgumentException||err is InvalidDataException){errors++;continue;}
         if(relevant.Length==0&&!Match(name,"Death|Kill|Stamina|Damage"))continue;
         list.Add(new {type,method=name,parameters=m.GetParameters().Select(ph=>r.GetParameter(ph)).Where(p=>p.SequenceNumber>0).Select(p=>r.GetString(p.Name)).ToArray(), methodToken=MetadataTokens.GetToken(mh),ilSha256=Convert.ToHexString(SHA256.HashData(body)).ToLowerInvariant(),calls=relevant});
