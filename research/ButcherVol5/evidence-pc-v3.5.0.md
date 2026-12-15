@@ -13,3 +13,9 @@
 Stock progression 找到 21 条 onSelfKilledOther + ModifyStats(Stamina) 动作，包含近战技能先例。它们证明原版有击杀回体力机制，不能替代第 5 卷要求的最后一击类型和非组队共享验证。范围检查伤害包会在原版网络处理内重建伤害来源并调用 Entity.DamageEntity，而另一类伤害响应包走 ProcessDamageResponse。若此分界能提取证据，应从原版可信近战入口保留武器/命中因果上下文，并只在对应生命到死亡的同一传递链结算，不用当前手持物品、杀敌数、队友经验、通用 onSelfKilledOther 或任何新增发奖数据包推断。专服远端玩家的体力同步这轮未证明。
 
 目前无生产钩子指向这些代码，未启用第 5 卷，未接个人设备或进入游戏。
+
+## 最后一击的静态链与待测分界
+
+[Windows run 49665477181](https://github.com/aa1246/7DaysToDie-BladeForge/actions/runs/49665477181) 复核锁定的 V3.5.0 引用，源码 2278f6adf1c9bf52106a32860a53ca2d20a59484，报告摘要 sha256:9236ed62c8f5146cd5b69a6f4d7440b78c4fb2f3ebeefc391e904234d2420043。对真实构建的只读审计确认 ItemActionDynamic.hitTarget → ItemActionAttack.Hit → Entity.DamageEntity，以及 EntityAlive 的本地伤害 → 本地响应 → ClientKill → SetDead 链；范围检查包可走 DamageEntity，而常规伤害响应包另走 ProcessDamageResponse。链条存在不等于同一次命中一定同步传递同一个 DamageSource，也不证明读书或体力联机同步。
+
+因果隔离代码通过 8192 种组合，另验证重复回调、跨线程、异常和未同步完成一律不认，没有绑任何实际回调。判定需要实际游戏在隔离存档按 [最后一击验收](QA-last-hit.md) 观察生命到死亡时的原始来源、丧尸目标、所有者和时序。未经现场证据，本插件不注册奖励，不发安装包，不改正式整合。后续不重复刷静态核验。
