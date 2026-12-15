@@ -1,0 +1,12 @@
+{
+  "game": "3.5.0",
+  "quality_damage_multipliers": [1.0, 1.04, 1.08, 1.12, 1.16, 1.20],
+  "stages": [
+    {"id":"maryBladeSeax","rank":0,"magazine":12,"base_damage":[21,44],"status":"v0.1.0-prerelease"},
+    {"id":"maryBladeTanto","rank":1,"magazine":24,"base_damage":[23,46],"status":"current-candidate"},
+    {"id":"maryBladeClearingMachete","rank":2,"magazine":32,"base_damage":[24,49],"status":"planned"},
+    {"id":"maryBladeBowie","rank":3,"magazine":44,"base_damage":[26,52],"status":"planned"},
+    {"id":"maryBladeKukri","rank":4,"magazine":56,"base_damage":[28,56],"status":"planned"},
+    {"id":"maryBladeTang","rank":5,"magazine":66,"base_damage":[30,60],"status":"planned"}
+  ]
+}
