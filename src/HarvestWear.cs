@@ -98,18 +98,21 @@ namespace MaryBladeForge.Gameplay
             try { CombatInheritanceHook.Install(); }
             catch (Exception ex) { Debug.LogWarning("[MaryBladeForge] Scoped combat inheritance unavailable: " + ex.Message); }
             if (GameManager.IsDedicatedServer) return;
-            // Playtest opens Volume 4 only. The other volumes are not registered.
+            // Playtest enables Volumes 3 and 4 for local hosts only.
             try
             {
                 var butcherRoll = new System.Random();
+                bool wild = false;
+                try { wild = global::BladeForgeButcherResearch.ButcherWildOrigin.TryInstall(); }
+                catch (Exception ex) { Debug.LogWarning("[MaryBladeForge] Wild-spawn witness unavailable: " + ex.Message); }
                 bool ready = global::BladeForgeButcherResearch.NativeHostCorpseRouter.TryInstall(
-                    (world, animal) => false, () => butcherRoll.Next(1, 11));
-                Debug.Log(ready ? "[MaryBladeForge] Butcher IV local-host hook installed."
-                                : "[MaryBladeForge] Butcher IV disabled: original harvest methods did not match.");
+                    (world, animal) => wild && global::BladeForgeButcherResearch.ButcherWildOrigin.Verified(world, animal),
+                    () => butcherRoll.Next(1, 11));
+                Debug.Log($"[MaryBladeForge] Butcher local-host: IV={ready}; III={ready && wild}");
             }
             catch (Exception ex)
             {
-                Debug.LogWarning("[MaryBladeForge] Butcher IV unavailable: " + ex.Message);
+                Debug.LogWarning("[MaryBladeForge] Butcher hooks unavailable: " + ex.Message);
             }
 
             // Separately installed visual features never gate the native item or wear hook.

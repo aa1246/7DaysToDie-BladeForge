@@ -40,4 +40,5 @@
   </append>
 <append xpath="/progression/skills"><book_group name="skillMaryBladeButcher" parent="attBooks" name_key="skillMaryBladeButcher" desc_key="skillMaryBladeButcherDesc" long_desc_key="skillMaryBladeButcherLongDesc" icon="ui_game_symbol_boxer" /></append>
 <append xpath="/progression/perks"><book name="perkMaryBladeButcher04" max_level="1" base_skill_point_cost="0" desc_key="perkMaryBladeButcher04Desc" long_desc_key="perkMaryBladeButcher04LongDesc" parent="skillMaryBladeButcher" /></append>
+<append xpath="/progression/perks"><book name="perkMaryBladeButcher03" max_level="1" base_skill_point_cost="0" desc_key="perkMaryBladeButcher03Desc" long_desc_key="perkMaryBladeButcher03LongDesc" parent="skillMaryBladeButcher" /></append>
 </configs>
