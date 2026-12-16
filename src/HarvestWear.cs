@@ -116,10 +116,10 @@ namespace MaryBladeForge.Gameplay
                 var butcherRoll = new System.Random();
                 try { wild = global::BladeForgeButcherResearch.ButcherWildOrigin.TryInstall(); }
                 catch (Exception ex) { Debug.LogWarning("[MaryBladeForge] Wild-spawn witness unavailable: " + ex.Message); }
-                bool ready = global::BladeForgeButcherResearch.NativeHostCorpseRouter.TryInstall(
+                var ready = global::BladeForgeButcherResearch.NativeHostCorpseRouter.TryInstall(
                     (world, animal) => wild && global::BladeForgeButcherResearch.ButcherWildOrigin.Verified(world, animal),
                     () => butcherRoll.Next(1, 11));
-                Debug.Log($"[MaryBladeForge] Butcher local-host: IV={ready}; III={ready && wild}");
+                Debug.Log($"[MaryBladeForge] Butcher local-host: IV-entity={ready.entity}; IV-block={ready.block}; III={ready.entity && wild}");
             }
             catch (Exception ex)
             {

@@ -32,10 +32,10 @@ namespace BladeForgeButcherResearch
         static Action<Evidence> report;
         static Action<NativeCorpseBlockHarvest.Evidence> reportBlock;
 
-        internal static bool TryInstall(Action<Evidence> consumer,
+        internal static (bool entity, bool block) TryInstall(Action<Evidence> consumer,
             Action<NativeCorpseBlockHarvest.Evidence> blockConsumer=null)
         {
-            if(consumer==null||report!=null)return false;
+            if ((consumer==null && blockConsumer==null)||report!=null||reportBlock!=null) return default;
             var harvest=Find(typeof(GameUtils),"HarvestOnAttack",typeof(ItemActionData),
                 typeof(Dictionary<string,ItemActionAttack.Bonuses>));
             var collect=Find(typeof(GameUtils),"collectHarvestedItem",typeof(ItemActionData),
@@ -45,22 +45,25 @@ namespace BladeForgeButcherResearch
                     x.GetParameters()[0].ParameterType==typeof(ItemValue)&&
                     x.GetParameters()[1].ParameterType==typeof(ItemStack)&&
                     x.GetParameters()[2].ParameterType==typeof(BlockValue)).ToArray();
-            if(!Matches(harvest,NativeHarvestHash)||!Matches(collect,NativeCollectHash)||events.Length!=1)return false;
-            var harmony=new Harmony(HookId);
-            try {
-                harmony.Patch(harvest,prefix:Hook(nameof(EnterHarvest)),finalizer:Hook(nameof(FinishHarvest)));
-                harmony.Patch(collect,prefix:Hook(nameof(EnterCollect)),postfix:Hook(nameof(CompleteCollect)),
-                    finalizer:Hook(nameof(FinishCollect)));
-                harmony.Patch(events[0],prefix:Hook(nameof(ObserveNativeStack)));
-                if(blockConsumer!=null&&!NativeCorpseBlockHarvest.Install(harmony))
-                {
-                    harmony.UnpatchSelf();
-                    return false;
-                }
-                reportBlock=blockConsumer;
-                report=consumer;
+            var common=new Harmony(HookId);
+            var entities=new Harmony(HookId+".entity");
+            var blocks=new Harmony(HookId+".block");
+            var installed=ButcherHarvestInstall.Install(() => {
+                if (!Matches(harvest, NativeHarvestHash)) return false;
+                common.Patch(harvest,prefix:Hook(nameof(EnterHarvest)),finalizer:Hook(nameof(FinishHarvest)));
                 return true;
-            }catch(Exception) {harmony.UnpatchSelf();return false;}
+            },common.UnpatchSelf,
+            consumer==null ? null : () => {
+                if(!Matches(collect,NativeCollectHash)||events.Length!=1)return false;
+                entities.Patch(collect,prefix:Hook(nameof(EnterCollect)),postfix:Hook(nameof(CompleteCollect)),
+                    finalizer:Hook(nameof(FinishCollect)));
+                entities.Patch(events[0],prefix:Hook(nameof(ObserveNativeStack)));
+                return true;
+            },entities.UnpatchSelf,
+            blockConsumer==null ? null : () => NativeCorpseBlockHarvest.Install(blocks),blocks.UnpatchSelf);
+            if(installed.entity)report=consumer;
+            if(installed.block)reportBlock=blockConsumer;
+            return installed;
         }
 
         static MethodInfo Find(Type t,string name,params Type[] parameters)=>t.GetMethod(name,Flags,null,parameters,null);
@@ -78,7 +81,7 @@ namespace BladeForgeButcherResearch
             __state=null;
             try {
                 if(active!=null){active.Invalid=true;return;}
-                if(report==null||GameManager.IsDedicatedServer||
+                if((report==null&&reportBlock==null)||GameManager.IsDedicatedServer||
                     ConnectionManager.Instance?.IsServer!=true||
                     __0?.invData?.holdingEntity is not EntityPlayerLocal player||player.IsDead()||player.isEntityRemote)return;
                 var world=GameManager.Instance?.World;
@@ -88,7 +91,7 @@ namespace BladeForgeButcherResearch
                     active=__state=new Frame{World=world,Owner=player,Action=__0,Details=info,Block=block};
                     return;
                 }
-                if(world==null||world.IsEditor()||!ReferenceEquals(world,__0.invData.world)||
+                if(report==null||world==null||world.IsEditor()||!ReferenceEquals(world,__0.invData.world)||
                     !ReferenceEquals(world.GetPrimaryPlayer(),player)||info==null||info.bBlockHit||
                     info.entityHit is not EntityAlive body||body is EntityPlayer||!body.IsDead()||body.isEntityRemote||
                     !ReferenceEquals(world.GetEntity(body.entityId),body)||info.itemsToDrop==null)return;
@@ -141,7 +144,7 @@ namespace BladeForgeButcherResearch
 
         static void EnterCollect(ItemActionData __0,out Frame __state)
         {
-            __state=null;var f=active;if(f==null||f.Invalid)return;
+            __state=null;var f=active;if(f==null||f.Invalid||f.Block.HasValue)return;
             if(f.InCollect||!ReferenceEquals(f.Action,__0)){f.Invalid=true;return;}
             __state=f;f.InCollect=true;f.Events=0;f.CurrentRaw=0;
         }

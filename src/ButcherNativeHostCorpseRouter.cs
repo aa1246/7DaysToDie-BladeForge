@@ -14,9 +14,9 @@ namespace BladeForgeButcherResearch
             internal NativeHostHarvestLedger Ledger;
         }
 
-        internal static bool TryInstall(Func<World,EntityAlive,bool> confirmedWildSpawn,Func<int> rollMaterial)
+        internal static (bool entity, bool block) TryInstall(Func<World,EntityAlive,bool> confirmedWildSpawn,Func<int> rollMaterial)
         {
-            if(confirmedWildSpawn==null||rollMaterial==null)return false;
+            if(confirmedWildSpawn==null||rollMaterial==null)return default;
             var sessions=new ConditionalWeakTable<World,Session>();
             return NativeLocalHarvestObservation.TryInstall(e=>{
                 if(GameManager.IsDedicatedServer||ConnectionManager.Instance?.IsServer!=true||

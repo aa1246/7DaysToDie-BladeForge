@@ -46,9 +46,31 @@ static class BusySwingChecks
             "full original meat bonus unchanged");
     }
 
+    static void CheckInstallIsolation()
+    {
+        for (int common=0;common<3;common++)
+        for (int entity=0;entity<3;entity++)
+        for (int block=0;block<3;block++)
+        {
+            int uc=0,ue=0,ub=0,ec=0,bc=0;
+            bool Attempt(int value) => value==2 ? throw new InvalidOperationException() : value==1;
+            var actual=ButcherHarvestInstall.Install(()=>Attempt(common),()=>uc++,
+                ()=>{ec++;return Attempt(entity);},()=>ue++,
+                ()=>{bc++;return Attempt(block);},()=>ub++);
+            Ensure(actual==(common==1&&entity==1,common==1&&block==1),"independent routes");
+            Ensure(ec==(common==1?1:0)&&bc==ec,"neither route starts without common hook");
+            Ensure(uc==(actual.entity||actual.block?0:1)&&ue==(common==1&&entity!=1?1:0)&&
+                ub==(common==1&&block!=1?1:0),"only failed owner removed");
+        }
+        int uninstalled=0;
+        Ensure(ButcherHarvestInstall.Install(()=>true,()=>uninstalled++,null,()=>throw new Exception(),
+            null,()=>throw new Exception())==default&&uninstalled==1,"absent routes never installed");
+    }
+
     public static void Main()
     {
         CheckCaptureScope();
+        CheckInstallIsolation();
         var player = new EntityPlayerLocal();
         var world = new World { Player = player };
         var manager = new GameManager { World = world };
@@ -82,7 +104,7 @@ static class BusySwingChecks
         GameManager.IsDedicatedServer = false;
         ConnectionManager.Instance.IsServer = false;
         Ensure(!Hit(player, new CorpseOverflowEvent()), "non-host unchanged");
-        Console.WriteLine("Harvest interest, complete-corpse proof, and stock overflow: 35 checks passed.");
+        Console.WriteLine("Harvest interest, complete-corpse proof, and stock overflow: 117 checks passed.");
     }
 }
 
