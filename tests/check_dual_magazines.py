@@ -18,8 +18,17 @@ for suffix,forge,blade in pairs:
         for knife in (0,blade-1,blade,blade+1):
             assert (work>=int(req.get("value")) and knife>=int(unlock.get("level").split(",")[0]))==(work>=forge and knife>=blade)
 stock=X.parse(sys.argv[1]).getroot()
-for book,skill in (("bookForgeAhead","craftingWorkstations"),("bookKnifeGuy","craftingBlades")):
-    item=stock.find(f"item[@name='{book}']")
-    assert item is not None,book
-    assert any(skill in x.attrib.values() for x in item.iter()),skill
-print("Validated 96 double-magazine threshold cases, all six gates, and both stock book IDs.")
+progression=X.parse(sys.argv[2]).getroot()
+for skill,needed in (("craftingWorkstations",75),("craftingBlades",75)):
+    items=[i.get("name") for i in stock.findall("item")
+        if any(x.get("progression_name")==skill and x.get("action")=="AddProgressionLevel"
+               for x in i.iter("triggered_effect"))]
+    if not items:
+        items=[i.get("name") for i in stock.findall("item")
+          if any(x.get("name")=="Unlocks" and x.get("value")==skill for x in i.findall("property"))]
+    assert len(items)==1,(skill,items)
+    node=progression.find(f"crafting_skills/crafting_skill[@name='{skill}']")
+    assert node is not None,skill
+    assert int(node.get("max_level","75"))>=needed,(skill,node.attrib)
+    print(skill, "original magazine item:", items[0])
+print("Validated 96 double-magazine threshold cases, six gates, and both original magazine progression links.")
