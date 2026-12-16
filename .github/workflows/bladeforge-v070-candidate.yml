@@ -15,7 +15,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 12
     env:
-      CANDIDATE_SHA: a0bf6742206f1376544154a66f66bb0f8c0d1524
+      CANDIDATE_SHA: 71276e3b286904267577199041f92a557908c4f3
       STEAM_APP: '294420'
       STEAM_DEPOT: '294421'
       STEAM_MANIFEST: '8207512558601358294'
@@ -59,7 +59,8 @@ jobs:
             '7DaysToDieServer_Data/Managed/Assembly-CSharp.dll',
             '7DaysToDieServer_Data/Managed/UnityEngine.CoreModule.dll',
             'Mods/0_TFP_Harmony/0Harmony.dll',
-            'Data/Config/items.xml'
+            'Data/Config/items.xml',
+            'Data/Config/progression.xml'
           )
           $filelist = Join-Path $temp 'refs.txt'
           $files | Set-Content -LiteralPath $filelist -Encoding ascii
@@ -157,7 +158,8 @@ jobs:
           python tests/check_stage6.py
           if ($LASTEXITCODE -ne 0) { throw 'Stage 6 configuration checks failed.' }
           $stock = Join-Path $env:BLADE_STEAM_TEMP 'refs/Data/Config/items.xml'
-          python tests/check_dual_magazines.py $stock
+          $stockProgression = Join-Path $env:BLADE_STEAM_TEMP 'refs/Data/Config/progression.xml'
+          python tests/check_dual_magazines.py $stock $stockProgression
           if ($LASTEXITCODE -ne 0) { throw 'Double-magazine threshold verification failed.' }
           python tools/check_balance.py
           if ($LASTEXITCODE -ne 0) { throw 'Balance checks failed.' }
