@@ -1,0 +1,44 @@
+name: Publish tested BladeForge v0.8 combined release candidate
+on:
+  push:
+    branches: [master]
+    paths: ['.github/workflows/bladeforge-v080rc1-publish.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'aa1246/7DaysToDie-BladeForge'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: aa1246/7DaysToDie-BladeForge
+      TARGET_SHA: '96b01cbbd722b41ef72c68ffc0857d93d424bad5'
+      TAG: 'v0.8.0-rc.1'
+    steps:
+      - name: Publish immutable CI-verified install candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then echo 'Existing release preserved'; exit 1; fi
+          if gh api "repos/$GH_REPO/git/ref/tags/$TAG" >/dev/null 2>&1; then echo 'Existing tag preserved'; exit 1; fi
+          [[ "$(gh run view 49712816601 --json conclusion,headSha --jq '.conclusion + " " + .headSha')" == 'success 6b1519a917300ae3f799542997edaf0277288e16' ]]
+          gh run download 49712816601 --name BladeForge-v0.8.0-verified-candidate --dir candidate
+          cd candidate
+          [[ "$(jq -r '.source' provenance.json)" == "$TARGET_SHA" ]]
+          [[ "$(jq -r '.manifest' provenance.json)" == '8207512558601358294' ]]
+          client=BladeForge-v0.8.0-client-PC-V3.5.0.zip
+          server=BladeForge-v0.8.0-server-PC-V3.5.0.zip
+          printf '%s  %s\n' '56cac5339102e73aeb3c3396bfb608f331c6be222af8ad187d4aa33b4d54aa10' "$client" '0fd0c12bdf8e6d3905b655332d9ea3cc43602481a4221f3f8749309e3b2a3259' "$server" > SHA256-verified.txt
+          sha256sum -c SHA256-verified.txt
+          cat > release-notes.md <<'EOF'
+          刀系锻造 v0.8 整体候选版，Steam PC V3.5.0。
+           
+          - 六把刀的轻重击字段与原版猎刀继承隔离：只清理本模组已覆盖的原版攻击数值行；不更改原版猎刀、动作、天赋标签、潜行条件或其他武器。原版结构不符时保留未修改继承并写入日志。
+          - 平衡：库克里重击耗体声明 29 → 25，保留慢速、较高耐久的角色，不提高单击伤害。六把刀原有模型、配方、双杂志条件不变。
+          - 双端 ZIP 都含同一共享 DLL，客户端资源仅在客户端包。单机、开房和进服玩家用 client；专服本体用 server。两端需要同版本，不要混用 v0.7.x 的纯 XML 专服包。应保留原版 Harmony，不提供反作弊兼容保证。
+          - Windows 原版参考编译、103 项精确原版/拒绝情形断言、配方中文、平衡和 ZIP 检查已通过。本发行仅供实机验收，尚未在游戏内验证启动及实际伤害、攻速或联机，不属于玛丽正式整合包。《屠夫屠者》新机制和开山刀额外扫击未启用。
+          EOF
+          gh release create "$TAG" "$client" "$server" SHA256-verified.txt --target "$TARGET_SHA" --title '刀系锻造 v0.8.0 RC1 · 实战平衡整合候选' --notes-file release-notes.md --prerelease --latest=false
+          gh release view "$TAG" --json tagName,isPrerelease,assets,url
