@@ -4,6 +4,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 import hashlib
 from release_gate import verify as verify_build
 from package_install_guide import verify_install_archive, verify_install_text
+from book_loot import dedicated_book_loot
 
 root=Path(__file__).resolve().parents[1]
 verify_build(root)
@@ -35,9 +36,7 @@ client_entries={
 }
 assert set(module_paths)==client_entries
 server_entries={n for n in client_entries if n.startswith('BladeForge/Config/') or n in ('BladeForge/ModInfo.xml','BladeForge/BladeForge.dll')}
-# Do not give out inactive books on dedicated servers. When dedicated book
-# behavior is implemented, promote its new matching loot configuration explicitly.
-server_entries.discard('BladeForge/Config/loot.xml')
+loot_path='BladeForge/Config/loot.xml'
 docs={p.name:p.read_bytes() for p in [root/'README.md',root/'CHANGELOG.md']}
 verify_install_text(docs['README.md'])
 out=root/'dist'
@@ -45,6 +44,8 @@ out.mkdir(exist_ok=True)
 for side,paths in [('client',client_entries),('server',server_entries)]:
     fname=out/f'BladeForge-v{version}-{side}-PC-V3.5.0.zip'
     files={n:module_paths[n] for n in paths}|docs
+    if side=='server':
+        files[loot_path]=dedicated_book_loot(files[loot_path])
     with ZipFile(fname,'w',ZIP_DEFLATED,compresslevel=9) as zipf:
         for name,body in sorted(files.items()):
             info=ZipInfo(name,(2026,1,1,0,0,0))
