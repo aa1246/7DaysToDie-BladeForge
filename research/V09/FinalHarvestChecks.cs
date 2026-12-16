@@ -23,9 +23,9 @@ static class FinalHarvestChecks {
    C(p.OriginalOrAdjusted(H(3,1,long.MaxValue))==long.MaxValue,"overflow no increase");
    C(p.Start(2,true),"reset");C(p.OriginalOrAdjusted(h)==5,"stale world");
    C(p.OriginalOrAdjusted(h with{World=2})==7,"same id new world");
-   var r1=New();long a=0,b=0;
-   Parallel.Invoke(()=>a=r1.OriginalOrAdjusted(h),()=>b=r1.OriginalOrAdjusted(h));
-   C((a==7 && b==5)||(a==5 && b==7),"overlap at most one bonus");
+   var r1=New();long outputA=0,outputB=0;
+   Parallel.Invoke(()=>outputA=r1.OriginalOrAdjusted(h),()=>outputB=r1.OriginalOrAdjusted(h));
+   C((outputA==7 && outputB==5)||(outputA==5 && outputB==7),"overlap at most one bonus");
    for(int j=2;j<=4;j++)C(r1.OriginalOrAdjusted(H(j))==7,"bounded fill");
    C(r1.OriginalOrAdjusted(H(5))==5,"bounded cap returns stock and never forgets earlier corpses");
    Console.WriteLine($"{n} final native-aggregate proposal assertions passed.");
