@@ -150,3 +150,26 @@ jobs:
           $game=Join-Path $env:BLADE_STEAM_TEMP 'refs/7DaysToDieServer_Data/Managed/Assembly-CSharp.dll'
           dotnet run --project (Join-Path $d 'Probe.csproj') --configuration Release -- $game (Join-Path $d 'proof.json')
           if ($LASTEXITCODE -ne 0) { throw 'Expected native NPC bleed damage call site was not found' }
+
+      - name: Exercise actual Harmony rewrite without invoking the game
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $d=Join-Path $env:RUNNER_TEMP 'bleed-rewrite-fixture'
+          New-Item -ItemType Directory -Path $d | Out-Null
+          $native=Join-Path $env:BLADE_STEAM_TEMP 'refs/7DaysToDieServer_Data/Managed'
+          $harmony=Join-Path $env:BLADE_STEAM_TEMP 'refs/Mods/0_TFP_Harmony/0Harmony.dll'
+          @'
+          <Project Sdk="Microsoft.NET.Sdk">
+            <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><Deterministic>true</Deterministic></PropertyGroup>
+            <ItemGroup>
+              <Reference Include="Assembly-CSharp"><HintPath>Assembly-CSharp.dll</HintPath></Reference>
+              <Reference Include="UnityEngine.CoreModule"><HintPath>UnityEngine.CoreModule.dll</HintPath></Reference>
+              <Reference Include="0Harmony"><HintPath>0Harmony.dll</HintPath></Reference>
+            </ItemGroup>
+          </Project>
+          '@ | Set-Content -LiteralPath (Join-Path $d 'Fixture.csproj')
+          Copy-Item (Join-Path $native 'Assembly-CSharp.dll'),(Join-Path $native 'UnityEngine.CoreModule.dll'),$harmony -Destination $d
+          Copy-Item 'research/V09/NativeBleedRewrite.cs','research/V09/NativeBleedRewriteFixture.cs' -Destination $d
+          dotnet run --project (Join-Path $d 'Fixture.csproj') --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned original instructions did not pass the isolated rewrite fixture' }
