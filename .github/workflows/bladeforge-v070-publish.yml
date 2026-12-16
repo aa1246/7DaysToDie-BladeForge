@@ -1,0 +1,42 @@
+name: Publish verified BladeForge v0.7.0 candidate
+
+on:
+  push:
+    branches: [master]
+    paths: ['.github/workflows/bladeforge-v070-publish.yml']
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish-v070:
+    if: github.repository == 'aa1246/7DaysToDie-BladeForge'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: aa1246/7DaysToDie-BladeForge
+      TARGET_SHA: '5a9c1fe01f3b56f1205125afaa6729c299b840a2'
+    steps:
+      - name: Publish only previously verified ZIPs, without replacing releases
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v0.7.0 >/dev/null 2>&1; then
+            echo 'Existing release preserved'; exit 1
+          fi
+          [[ "$(gh run view 49700053050 --json conclusion,headSha --jq '.conclusion + " " + .headSha')" == 'success 06175b34ae6d796b4f220412a857573ef51b5904' ]]
+          gh run download 49700053050 --name BladeForge-v0.7.0-verified-candidate --dir candidate
+          cd candidate
+          [[ "$(jq -r '.source' provenance.json)" == "$TARGET_SHA" ]]
+          client=BladeForge-v0.7.0-client-PC-V3.5.0.zip
+          server=BladeForge-v0.7.0-server-PC-V3.5.0.zip
+          printf '%s  %s\n' 'e520ce0e8ef0760f00c1494e4d886a11f0db1a337d32db2d9f468c5cb66166a0' "$client" 'd78e6bcf6a1b3d257428b489d0ded23138e89a1d9477f51450bf595c4d81e865' "$server" > validated-SHA256SUMS.txt
+          sha256sum -c validated-SHA256SUMS.txt
+          cat > release-notes.md <<'EOF'
+          六把刀改用原版《锻造指南》与《刀剑客》共同解锁，移除近战刀系天赋门槛。《锻造指南》依次 10 / 15 / 25 / 40 / 55 / 75；《刀剑客》原有品质档不变。配方、数值、既有成品与模型不改。
+          独立预发行。V3.5.0 Windows 自动检查和客户端/专服 ZIP 校验通过，尚未进游戏验证。没有改玛丽正式整合包，也不包含《屠夫屠者》新机制。
+          EOF
+          gh release create v0.7.0 "$client" "$server" validated-SHA256SUMS.txt --target "$TARGET_SHA" --title '刀系锻造 v0.7.0 · 双杂志解锁' --notes-file release-notes.md --prerelease --latest=false
+          gh release view v0.7.0 --json isDraft,isPrerelease,tagName,assets,url
