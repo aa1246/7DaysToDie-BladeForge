@@ -1,0 +1,18 @@
+name: Validate dual-package installation guide
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: ['tools/package.py', 'tools/package_install_guide.py', 'tests/test_package_install_guide.py', 'README.md', '.github/workflows/bladeforge-install-guide.yml']
+permissions:
+  contents: read
+jobs:
+  guide:
+    if: github.repository == 'aa1246/7DaysToDie-BladeForge'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 tests/test_package_install_guide.py

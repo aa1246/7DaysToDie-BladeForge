@@ -3,6 +3,7 @@ from xml.etree import ElementTree as ET
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 import hashlib
 from release_gate import verify as verify_build
+from package_install_guide import verify_install_archive, verify_install_text
 
 root=Path(__file__).resolve().parents[1]
 verify_build(root)
@@ -33,6 +34,7 @@ client_entries={
 assert set(module_paths)==client_entries
 server_entries={n for n in client_entries if n.startswith('BladeForge/Config/') or n=='BladeForge/ModInfo.xml'}
 docs={p.name:p.read_bytes() for p in [root/'README.md',root/'CHANGELOG.md']}
+verify_install_text(docs['README.md'])
 out=root/'dist'
 out.mkdir(exist_ok=True)
 for side,paths in [('client',client_entries),('server',server_entries)]:
@@ -46,6 +48,7 @@ for side,paths in [('client',client_entries),('server',server_entries)]:
             zipf.writestr(info,body,ZIP_DEFLATED,compresslevel=9)
     with ZipFile(fname) as zipf:
         assert zipf.testzip() is None and set(zipf.namelist())==set(files)
+        verify_install_archive(zipf,side)
         for name,expected in files.items():
             assert zipf.read(name)==expected
     print(fname.name,hashlib.sha256(fname.read_bytes()).hexdigest())
