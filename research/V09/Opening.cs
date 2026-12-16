@@ -20,10 +20,11 @@ namespace BladeForgeButcherResearch
         private readonly int animalCap, playerCap;
         private readonly Dictionary<int,Animal> animals=new();
         private readonly Dictionary<int,Player> players=new();
+        private readonly Dictionary<Guid,Player> accounts=new();
         private readonly Dictionary<long,Pending> pending=new();
         private long world, nextClaim, previousAnimal, previousPlayer, clock=-1;
         sealed class Animal { internal long Serial; internal bool Opened; internal long Reservation; }
-        sealed class Player { internal long Serial,LastAction,NextBonusAt,HeldBonus; }
+        sealed class Player { internal long Serial,LastAction,NextBonusAt,HeldBonus; internal int ActiveId; }
         sealed record Pending(Contact Contact,Animal Target,Player Actor,int BasisPoints);
         internal Opening(int animals,int players)
         {
@@ -36,7 +37,7 @@ namespace BladeForgeButcherResearch
             {
                 if(!trusted||epoch<1||epoch<=world)return false;
                 world=epoch;nextClaim=previousAnimal=previousPlayer=0;clock=-1;
-                animals.Clear();players.Clear();pending.Clear();return true;
+                animals.Clear();players.Clear();accounts.Clear();pending.Clear();return true;
             }
         }
         bool Valid(Life l) => world>0&&l.World==world&&l.Id>0&&l.Spawn>0;
@@ -50,14 +51,20 @@ namespace BladeForgeButcherResearch
                 animals.Add(l.Id,new Animal{Serial=l.Spawn});return true;
             }
         }
-        internal bool JoinPlayer(Life l,bool trusted)
+        internal bool JoinPlayer(Life l,Guid account,bool trusted)
         {
             lock(gate)
             {
-                if(!trusted||!Valid(l)||l.Spawn<=previousPlayer)return false;
+                if(!trusted||!Valid(l)||account==Guid.Empty||l.Spawn<=previousPlayer)return false;
                 previousPlayer=l.Spawn;
-                if(players.Count>=playerCap||players.ContainsKey(l.Id))return false;
-                players.Add(l.Id,new Player{Serial=l.Spawn});return true;
+                if(players.ContainsKey(l.Id))return false;
+                if(!accounts.TryGetValue(account,out var p)) {
+                    if(accounts.Count>=playerCap)return false;
+                    accounts.Add(account,p=new Player());
+                }
+                if(p.ActiveId!=0)return false;
+                p.ActiveId=l.Id;p.Serial=l.Spawn;p.LastAction=0;
+                players.Add(l.Id,p);return true;
             }
         }
         internal bool RetireAnimal(Life l,bool trusted)
@@ -74,10 +81,9 @@ namespace BladeForgeButcherResearch
             lock(gate)
             {
                 if(!trusted||!Valid(l)||!players.TryGetValue(l.Id,out var p)||p.Serial!=l.Spawn)return false;
-                // Keep this session's cooldown entry for the rest of the world instance.
-                // Lacking verified stable account identity, a rejoin must not reset cooldown
-                // or rebind a recycled ID. Capacity exhaustion is a fail-closed result.
-                p.Serial=0;
+                // Keep cooldown by trusted stable account, even if its entity ID changes.
+                // Do not discard account state on disconnect or accept an unverified identity.
+                p.Serial=0;p.ActiveId=0;players.Remove(l.Id);
                 var cancelled=new List<long>();
                 foreach(var x in pending)if(x.Value.Actor==p)cancelled.Add(x.Key);
                 foreach(long id in cancelled)Cancel(pending[id],id);
