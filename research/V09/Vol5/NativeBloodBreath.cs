@@ -28,10 +28,15 @@ namespace BladeForgeButcherResearch
         readonly Func<EntityAlive,bool> hostile;
         internal delegate void VerifiedHit(World world,EntityPlayerLocal actor,EntityAlive target,
             ItemValue item, DamageSource source, BuffValue bleedingBefore,int hpBefore,int hpAfter,long hostMs);
+        // Marker only, not a combat event. Receives the original DamageSource
+        // identity for this direct call (not a swing identifier).
+        internal delegate void BeforeHit(World world,EntityPlayerLocal actor,EntityAlive target,
+            ItemValue item, DamageSource source,long hostMs);
+        BeforeHit ready;
         VerifiedHit observed;
-        internal void SetHitObserver(VerifiedHit sink) {
+        internal void SetHitObserver(VerifiedHit sink,BeforeHit before=null) {
             if(Environment.CurrentManagedThreadId!=mainThread)throw new InvalidOperationException("Must bind on the native host thread");
-            observed=sink;
+            ready=before;observed=sink;
         }
         readonly Stopwatch time = Stopwatch.StartNew();
         readonly Harmony harmony = new Harmony(HarmonyId);
@@ -168,10 +173,15 @@ namespace BladeForgeButcherResearch
                        target is not EntityPlayer&&!target.isEntityRemote&&target.Health>0&&!target.IsDead()&&
                        ReferenceEquals(a.world.GetEntity(target.entityId),target)&&source!=null&&
                        source.GetType()==typeof(DamageSourceEntity)&&source.BuffClass==null&&
-                       source.getEntityId()==a.actor.entityId&&a.hostile(target))
-                        a.active=f=new Frame{Target=target,Source=source,Health=target.Health,
-                            BeforeBleeding=target.Buffs?.GetBuff("buffInjuryBleeding")};
-                } catch(Exception){ /* preserve native path; election is optional */ }
+                       source.getEntityId()==a.actor.entityId&&a.hostile(target)) {
+                        a.active=f=new Frame{Target=target,Source=source,Health=target.Health};
+                        // Mark the candidate before capture and the exact stock call;
+                        // an unexpected nested write invalidates the outer witness.
+                        a.ready?.Invoke(a.world,a.actor,target,item,source,a.time.ElapsedMilliseconds);
+                        if(target.Health!=f.Health||target.IsDead())f.Noise=true;
+                        f.BeforeBleeding=target.Buffs?.GetBuff("buffInjuryBleeding");
+                    }
+                } catch(Exception){ if(f!=null)f.Noise=true; }
             }
             int result;
             try { result=victim.DamageEntity(source,strength,critical,impulse); }
