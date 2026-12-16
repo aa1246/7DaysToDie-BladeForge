@@ -1,0 +1,65 @@
+name: Build and publish BladeForge 0.9.0 RC4
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: ['.github/workflows/bladeforge-v090rc4-publish.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'aa1246/7DaysToDie-BladeForge' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: aa1246/7DaysToDie-BladeForge
+      TAG: v0.9.0-rc.4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '8.0.413'
+      - name: Verify V3.5.0 Steam references and package mod only
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/blade-stock"
+          mkdir -p "$d/tool" "$d/home"
+          curl -fLsS --max-time 85 https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-linux-x64.zip -o "$d/cli.zip"
+          echo "a999dec66b4850fc961bd50366696d23c2d0fad7b18790e6a5647b2f19097a53  $d/cli.zip" | sha256sum -c
+          unzip -oq "$d/cli.zip" -d "$d/tool"
+          printf '%s\n' '7DaysToDieServer_Data/Managed/Assembly-CSharp.dll' '7DaysToDieServer_Data/Managed/UnityEngine.CoreModule.dll' 'Mods/0_TFP_Harmony/0Harmony.dll' > "$d/files.txt"
+          HOME="$d/home" XDG_DATA_HOME="$d/home" "$d/tool/DepotDownloader" -app 294420 -depot 294421 -manifest 8207512558601358294 -branch v3.5.0 -os windows -dir "$d/refs" -filelist "$d/files.txt" -max-downloads 4 -validate
+          game="$d/refs/7DaysToDieServer_Data/Managed"
+          harmony="$d/refs/Mods/0_TFP_Harmony/0Harmony.dll"
+          printf '%s  %s\n' 'e6a7ae967bc1138937fc3ea238bf04737597a8f361f08cba0503ada9b7b2864f' "$game/Assembly-CSharp.dll" '68d360251a7aea19cba74626d5e9d55e801c51dda1f4b153b5ba4825c19c9e35' "$game/UnityEngine.CoreModule.dll" 'c349e1a3fd13fa5a9facc9805a5e160161b14489f46f6bdd38202b8e124f78df' "$harmony" | sha256sum -c
+          GAME_MANAGED="$game" HARMONY_DLL="$harmony" DOTNET_SDK_ROOT="$(dirname "$(readlink -f "$(command -v dotnet)")")" bash build.sh
+          dotnet run -c Release --project tests/butcher-breath/Checks.csproj
+          dotnet run -c Release --project tests/butcher-retreat/Checks.csproj
+          python3 tools/package.py
+          python3 tests/test_package_install_guide.py
+      - name: Publish matching client and server install archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1 || gh api "repos/$GH_REPO/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            echo "The existing immutable version was preserved."
+            exit 1
+          fi
+          cd dist
+          client=BladeForge-v0.9.0-rc.4-client-PC-V3.5.0.zip
+          server=BladeForge-v0.9.0-rc.4-server-PC-V3.5.0.zip
+          mv BladeForge-v0.9.0-client-PC-V3.5.0.zip "$client"
+          mv BladeForge-v0.9.0-server-PC-V3.5.0.zip "$server"
+          sha256sum "$client" "$server" > SHA256SUMS.txt
+          cat > release-notes.md <<'NOTES'
+          Steam PC V3.5.0。本地主机新增第六卷「留条退路」，保留第三至五卷和六把刀。
+          - 血量被丧尸的直接近战击中，从至少 40% 掉到低于 40% 且仍存活时，跑速 +12%，持续 3 秒，冷却 25 秒。
+          - 与心跳的正跑速加成只取较高值。已低于 40% 时再被打不会触发，不改其他移动效果。
+          - 创意物品栏取得四本试玩书。其余三卷、专服和客机的书卷效果未启用。已编译及检查 ZIP，未游戏内验证。
+          NOTES
+          gh release create "$TAG" "$client" "$server" SHA256SUMS.txt --target "$GITHUB_SHA" --title '刀系锻造 v0.9.0 RC4 · 留条退路' --notes-file release-notes.md --prerelease --latest=false

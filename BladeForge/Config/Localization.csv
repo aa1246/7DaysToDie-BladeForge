@@ -21,8 +21,8 @@ maryBladeTangInsignia,Etched blade fitting,横刀组件,橫刀組件
 maryBladeTangInsigniaDesc,Workbench component for the Tang-style Blade. Not a weapon.,工作台可制的横刀组件，不可当作武器。,工作站可製的橫刀組件，不可當作武器。
 
 skillMaryBladeButcher,Butcher of Butchers,屠夫屠者,屠夫屠者
-skillMaryBladeButcherDesc,Volumes III–V preview. Local host only.,第三至五卷试玩，仅本地主机。,第三至五卷試玩，僅本地主機。
-skillMaryBladeButcherLongDesc,Volumes III–V preview. Local host only.,第三至五卷试玩，仅本地主机。,第三至五卷試玩，僅本地主機。
+skillMaryBladeButcherDesc,Volumes III–VI preview. Local host only.,第三至六卷试玩，仅本地主机。,第三至六卷試玩，僅本地主機。
+skillMaryBladeButcherLongDesc,Volumes III–VI preview. Local host only.,第三至六卷试玩，仅本地主机。,第三至六卷試玩，僅本地主機。
 maryBladeButcherRead04,Keep What You Can,屠夫屠者·卷4：留下能用的,屠夫屠者·卷4：留下能用的
 maryBladeButcherRead04Desc,"Completing an eligible fresh zombie, animal, or other corpse harvest adds 1–10 each of rotten flesh, animal fat, and leather. Each material rolls separately; once per corpse.",完成采集符合条件的新鲜丧尸、动物或其他尸体时，在原版收获之外额外获得腐肉、动物脂肪和皮革。每类分别随机1至10份，每具尸体仅一次。,完成採集符合條件的新鮮殭屍、動物或其他屍體時，在原版收穫之外額外獲得腐肉、動物脂肪和皮革。每類分別隨機1至10份，每具屍體僅一次。
 perkMaryBladeButcher04,Keep What You Can,屠夫屠者·卷4：留下能用的,屠夫屠者·卷4：留下能用的
@@ -38,3 +38,8 @@ maryBladeButcherRead05Desc,A direct melee killing blow against a zombie restores
 perkMaryBladeButcher05,A Breath Between Kills,屠夫屠者·卷5：血战换气,屠夫屠者·卷5：血戰換氣
 perkMaryBladeButcher05Desc,A direct melee killing blow against a zombie restores up to 12 stamina. Six-second cooldown.,亲手用近战直接击杀敌对丧尸，回复最多12点体力，每6秒最多触发一次。,親手用近戰直接擊殺敵對殭屍，回復最多12點體力，每6秒最多觸發一次。
 perkMaryBladeButcher05LongDesc,A direct melee killing blow against a zombie restores up to 12 stamina. Six-second cooldown.,亲手用近战直接击杀敌对丧尸，回复最多12点体力，每6秒最多触发一次。,親手用近戰直接擊殺敵對殭屍，回復最多12點體力，每6秒最多觸發一次。
+maryBladeButcherRead06,Leave a Way Out,屠夫屠者·卷6：留条退路,屠夫屠者·卷6：留條退路
+maryBladeButcherRead06Desc,"When a direct zombie melee hit takes your health from at least 40% to below 40%, gain 12% run speed for 3 seconds. 25-second cooldown. Positive Heartbeat and retreat run bonuses use the higher value.",遭丧尸直接近战命中，血量从40%或以上降到40%以下时，跑速提高12%，持续3秒，冷却25秒。与心跳加速只取较高值。,遭殭屍直接近戰命中，血量從40%或以上降到40%以下時，跑速提高12%，持續3秒，冷卻25秒。與心跳加速只取較高值。
+perkMaryBladeButcher06,Leave a Way Out,屠夫屠者·卷6：留条退路,屠夫屠者·卷6：留條退路
+perkMaryBladeButcher06Desc,"When a direct zombie melee hit takes your health from at least 40% to below 40%, gain 12% run speed for 3 seconds. 25-second cooldown. Positive Heartbeat and retreat run bonuses use the higher value.",遭丧尸直接近战命中，血量从40%或以上降到40%以下时，跑速提高12%，持续3秒，冷却25秒。与心跳加速只取较高值。,遭殭屍直接近戰命中，血量從40%或以上降到40%以下時，跑速提高12%，持續3秒，冷卻25秒。與心跳加速只取較高值。
+perkMaryBladeButcher06LongDesc,"When a direct zombie melee hit takes your health from at least 40% to below 40%, gain 12% run speed for 3 seconds. 25-second cooldown. Positive Heartbeat and retreat run bonuses use the higher value.",遭丧尸直接近战命中，血量从40%或以上降到40%以下时，跑速提高12%，持续3秒，冷却25秒。与心跳加速只取较高值。,遭殭屍直接近戰命中，血量從40%或以上降到40%以下時，跑速提高12%，持續3秒，冷卻25秒。與心跳加速只取較高值。

@@ -23,6 +23,8 @@ namespace BladeForgeButcherResearch
         static bool patchedCall;
         static int ownerThread;
         [ThreadStatic] static EntityPlayerLocal actor;
+        [ThreadStatic] static EntityZombie zombieActor;
+        readonly record struct Scope(EntityPlayerLocal Player,EntityZombie Zombie);
         [ThreadStatic] static Frame active;
         sealed class Cooldown {internal long Next;}
         sealed class Frame
@@ -77,23 +79,29 @@ namespace BladeForgeButcherResearch
                 ReferenceEquals(w.GetEntity(player.entityId),player);
         }
 
-        static void BeginDynamic(ItemActionDynamic __instance,ItemActionData __0,out EntityPlayerLocal __state)=>
+        static void BeginDynamic(ItemActionDynamic __instance,ItemActionData __0,out Scope __state)=>
             BeginMelee(__instance is ItemActionDynamicMelee?__0:null,out __state);
-        static void BeginLegacy(ItemActionMelee.InventoryDataMelee __0,out EntityPlayerLocal __state)=>BeginMelee(__0,out __state);
+        static void BeginLegacy(ItemActionMelee.InventoryDataMelee __0,out Scope __state)=>BeginMelee(__0,out __state);
 
-        static void BeginMelee(ItemActionData data,out EntityPlayerLocal old)
+        static void BeginMelee(ItemActionData data,out Scope old)
         {
-            old=actor;actor=null;
+            old=new Scope(actor,zombieActor);actor=null;zombieActor=null;
             if(active!=null)active.Noisy=true;
             try {
-                if(old==null&&data?.invData?.holdingEntity is EntityPlayerLocal player&&IsLocal(player)&&
+                if(old.Player!=null||old.Zombie!=null)return;
+                var holder=data?.invData?.holdingEntity;
+                if(holder is EntityPlayerLocal player&&IsLocal(player)&&
                     player.Progression?.GetProgressionValue("perkMaryBladeButcher05")?.Level==1)actor=player;
+                else if(ButcherRetreat.Enabled&&Environment.CurrentManagedThreadId==ownerThread&&
+                    holder is EntityZombie z&&!z.isEntityRemote)zombieActor=z;
             }catch(Exception){}
         }
-        static Exception EndMelee(EntityPlayerLocal __state,Exception __exception){actor=__state;return __exception;}
+        static Exception EndMelee(Scope __state,Exception __exception)
+        {actor=__state.Player;zombieActor=__state.Zombie;return __exception;}
 
         static void NativeDamage(EntityAlive __instance,DamageSource __0)
         {
+            ButcherRetreat.ObserveDamage(__instance,__0);
             var f=active;
             if(f==null||!ReferenceEquals(f.Target,__instance))return;
             f.Calls++;
@@ -129,9 +137,13 @@ namespace BladeForgeButcherResearch
                     source.BuffClass==null&&source.CreatorEntityId<0&&source.getEntityId()==player.entityId)
                     active=f=new Frame{Health=zombie.Health,Target=zombie,Source=source};
             }catch(Exception){}
+            ButcherRetreat.Witness retreat=null;
+            if(!graze&&!forced&&strength>0&&ButcherRetreat.Enabled)
+                try {retreat=ButcherRetreat.StartStrike(zombieActor,victim,source);}catch(Exception){}
             int result;
             try {result=victim.DamageEntity(source,strength,critical,impulse);}
-            finally {if(f!=null)active=null;}
+            finally {if(f!=null)active=null;ButcherRetreat.Clear(retreat);}
+            if(retreat!=null)try {ButcherRetreat.EndStrike(retreat,result);}catch(Exception){}
             if(f!=null&&!f.Noisy&&result>0)try {
                 if(!IsLocal(player)||f.Target.Health>0||!f.Target.IsDead())return result;
                 var cd=cooldowns.GetValue(player,_=>new Cooldown());
