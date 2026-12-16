@@ -1,0 +1,36 @@
+using System;
+
+namespace BladeForgeButcherResearch
+{
+    // Bounded by the native zombie object, with no episode archive or sweep.
+    internal sealed class ButcherBleedRules
+    {
+        internal const long WindowMs=2500,CooldownMs=4000;
+        long prior=-1,next;
+        bool armed;
+        internal void ResetEpisode(){prior=-1;armed=false;}
+        internal void Hit(long now)
+        {
+            if(now<0)return;
+            if(prior>=0&&now>=prior&&now-prior<=WindowMs)armed=true;
+            prior=now;
+        }
+        internal int Tick(int stock,long now,bool exactCarry)
+        {
+            if(!armed||stock<=0)return stock;
+            armed=false;prior=-1;
+            if(!exactCarry||now<next)return stock;
+            int extra=Math.Min(Math.Min(6,stock/2),int.MaxValue-stock);
+            if(extra>0)next=now+CooldownMs;
+            return stock+extra;
+        }
+        internal static bool OwnsStock(float before,float after,float magnitude,int stock,bool precedingSame)
+        {
+            if(!(before>=0&&before<1&&after>=0&&after<1&&magnitude>0)||
+                float.IsInfinity(magnitude)||stock<0||(before!=0&&!precedingSame))return false;
+            float whole=before+magnitude;
+            return Math.Truncate(whole)==stock&&
+                BitConverter.SingleToInt32Bits(whole-stock)==BitConverter.SingleToInt32Bits(after);
+        }
+    }
+}

@@ -45,4 +45,5 @@
 <append xpath="/progression/perks"><book name="perkMaryBladeButcher06" max_level="1" base_skill_point_cost="0" desc_key="perkMaryBladeButcher06Desc" long_desc_key="perkMaryBladeButcher06LongDesc" parent="skillMaryBladeButcher" /></append>
 <append xpath="/progression/perks"><book name="perkMaryBladeButcher07" max_level="1" base_skill_point_cost="0" desc_key="perkMaryBladeButcher07Desc" long_desc_key="perkMaryBladeButcher07LongDesc" parent="skillMaryBladeButcher" /></append>
 <append xpath="/progression/perks"><book name="perkMaryBladeButcher01" max_level="1" base_skill_point_cost="0" desc_key="perkMaryBladeButcher01Desc" long_desc_key="perkMaryBladeButcher01LongDesc" parent="skillMaryBladeButcher" /></append>
+<append xpath="/progression/perks"><book name="perkMaryBladeButcher02" max_level="1" base_skill_point_cost="0" desc_key="perkMaryBladeButcher02Desc" long_desc_key="perkMaryBladeButcher02LongDesc" parent="skillMaryBladeButcher" /></append>
 </configs>

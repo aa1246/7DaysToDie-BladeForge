@@ -21,8 +21,8 @@ maryBladeTangInsignia,Etched blade fitting,横刀组件,橫刀組件
 maryBladeTangInsigniaDesc,Workbench component for the Tang-style Blade. Not a weapon.,工作台可制的横刀组件，不可当作武器。,工作站可製的橫刀組件，不可當作武器。
 
 skillMaryBladeButcher,Butcher of Butchers,屠夫屠者,屠夫屠者
-skillMaryBladeButcherDesc,Volumes I and III–VII preview. Local host only.,第一及第三至七卷试玩，仅本地主机。,第一及第三至七卷試玩，僅本地主機。
-skillMaryBladeButcherLongDesc,Volumes I and III–VII preview. Local host only.,第一及第三至七卷试玩，仅本地主机。,第一及第三至七卷試玩，僅本地主機。
+skillMaryBladeButcherDesc,All seven volumes preview; set bonus disabled. Local host only.,七卷试玩，套装未启用，仅本地主机。,七卷試玩，套裝未啟用，僅本地主機。
+skillMaryBladeButcherLongDesc,All seven volumes preview; set bonus disabled. Local host only.,七卷试玩，套装未启用，仅本地主机。,七卷試玩，套裝未啟用，僅本地主機。
 maryBladeButcherRead04,Keep What You Can,屠夫屠者·卷4：留下能用的,屠夫屠者·卷4：留下能用的
 maryBladeButcherRead04Desc,"Completing an eligible fresh zombie, animal, or other corpse harvest adds 1–10 each of rotten flesh, animal fat, and leather. Each material rolls separately; once per corpse.",完成采集符合条件的新鲜丧尸、动物或其他尸体时，在原版收获之外额外获得腐肉、动物脂肪和皮革。每类分别随机1至10份，每具尸体仅一次。,完成採集符合條件的新鮮殭屍、動物或其他屍體時，在原版收穫之外額外獲得腐肉、動物脂肪和皮革。每類分別隨機1至10份，每具屍體僅一次。
 perkMaryBladeButcher04,Keep What You Can,屠夫屠者·卷4：留下能用的,屠夫屠者·卷4：留下能用的
@@ -53,3 +53,8 @@ maryBladeButcherRead01Desc,"The first direct hit that damages a naturally spawne
 perkMaryBladeButcher01,Open Season,屠夫屠者·卷1：开猎,屠夫屠者·卷1：開獵
 perkMaryBladeButcher01Desc,"The first direct hit that damages a naturally spawned wild animal deals 25% more damage. Once per animal, with an 8-second personal cooldown. Melee, direct bullets and non-explosive projectile impacts only.",对自然刷新的野生动物，第一次造成伤害的直接命中提高25%伤害。每只动物一次，个人冷却8秒。仅近战、直射子弹和非爆炸弹体的直击。,對自然刷新的野生動物，第一次造成傷害的直接命中提高25%傷害。每隻動物一次，個人冷卻8秒。僅近戰、直射子彈和非爆炸彈體的直擊。
 perkMaryBladeButcher01LongDesc,"The first direct hit that damages a naturally spawned wild animal deals 25% more damage. Once per animal, with an 8-second personal cooldown. Melee, direct bullets and non-explosive projectile impacts only.",对自然刷新的野生动物，第一次造成伤害的直接命中提高25%伤害。每只动物一次，个人冷却8秒。仅近战、直射子弹和非爆炸弹体的直击。,對自然刷新的野生動物，第一次造成傷害的直接命中提高25%傷害。每隻動物一次，個人冷卻8秒。僅近戰、直射子彈和非爆炸彈體的直擊。
+maryBladeButcherRead02,Reopen the Wound,屠夫屠者·卷2：续创,屠夫屠者·卷2：續創
+maryBladeButcherRead02Desc,"Land two direct knife hits within 2.5 seconds on the same zombie already bleeding from your effect. The next native damage tick from that effect can deal 50% more (rounded down, up to 6 extra). Four-second target cooldown. Adds no stacks or duration.",对同一只已受你流血影响的丧尸，用刀在2.5秒内直接命中两次。同一次流血下一次原版有效伤害增加50%（向下取整，额外最多6点），同目标冷却4秒。不加层或延时。,對同一隻已受你流血影響的殭屍，用刀在2.5秒內直接命中兩次。同一次流血下一次原版有效傷害增加50%（向下取整，額外最多6點），同目標冷卻4秒。不加層或延時。
+perkMaryBladeButcher02,Reopen the Wound,屠夫屠者·卷2：续创,屠夫屠者·卷2：續創
+perkMaryBladeButcher02Desc,"Land two direct knife hits within 2.5 seconds on the same zombie already bleeding from your effect. The next native damage tick from that effect can deal 50% more (rounded down, up to 6 extra). Four-second target cooldown. Adds no stacks or duration.",对同一只已受你流血影响的丧尸，用刀在2.5秒内直接命中两次。同一次流血下一次原版有效伤害增加50%（向下取整，额外最多6点），同目标冷却4秒。不加层或延时。,對同一隻已受你流血影響的殭屍，用刀在2.5秒內直接命中兩次。同一次流血下一次原版有效傷害增加50%（向下取整，額外最多6點），同目標冷卻4秒。不加層或延時。
+perkMaryBladeButcher02LongDesc,"Land two direct knife hits within 2.5 seconds on the same zombie already bleeding from your effect. The next native damage tick from that effect can deal 50% more (rounded down, up to 6 extra). Four-second target cooldown. Adds no stacks or duration.",对同一只已受你流血影响的丧尸，用刀在2.5秒内直接命中两次。同一次流血下一次原版有效伤害增加50%（向下取整，额外最多6点），同目标冷却4秒。不加层或延时。,對同一隻已受你流血影響的殭屍，用刀在2.5秒內直接命中兩次。同一次流血下一次原版有效傷害增加50%（向下取整，額外最多6點），同目標冷卻4秒。不加層或延時。

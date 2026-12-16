@@ -20,7 +20,7 @@ namespace BladeForgeButcherResearch
             internal float Stamp;
             internal int Type;
             internal long Swing;
-            internal bool Used,Heavy;
+            internal bool Used,UsedBleed,Heavy;
         }
         readonly struct Start
         {
@@ -65,7 +65,8 @@ namespace BladeForgeButcherResearch
             try {
                 if(__1||__0 is not ItemActionDynamicMelee.ItemActionDynamicMeleeData d||d.Attacking||
                     d.invData?.holdingEntity is not EntityPlayerLocal p||!ButcherBloodBreath.IsLocal(p)||
-                    p.Progression?.GetProgressionValue("perkMaryBladeButcher07")?.Level!=1)return;
+                    (p.Progression?.GetProgressionValue("perkMaryBladeButcher07")?.Level!=1&&
+                     !ButcherContinueBleed.Learned(p)))return;
                 var value=d.invData.itemValue;
                 if(!Knife(value)){
                     if(sessions.TryGetValue(p,out var old)){old.Used=true;old.Rules.Broken();}
@@ -82,16 +83,26 @@ namespace BladeForgeButcherResearch
                     d.indexInEntityOfAction is <0 or >1||d.invData.itemValue.type!=__state.Type)return;
                 var s=sessions.GetValue(__state.Player,_=>new Session());
                 if((s.Swing!=0&&!s.Used)||s.Type!=__state.Type||d.IsHarvesting)s.Rules.Broken();
-                if(d.IsHarvesting){s.Used=true;return;}
-                s.Swing++;s.Used=false;s.Heavy=d.indexInEntityOfAction==1;s.Type=__state.Type;
+                if(d.IsHarvesting){s.Used=true;s.UsedBleed=true;return;}
+                s.Swing++;s.Used=false;s.UsedBleed=false;s.Heavy=d.indexInEntityOfAction==1;s.Type=__state.Type;
                 s.Data=new WeakReference<ItemActionData>(d);
                 s.Stamp=d.lastUseTime;
             }catch(Exception){}
         }
+        internal static bool TakeBleed(EntityPlayerLocal player,ItemActionData action,DamageSource source)
+        {
+            if(!Enabled||player==null||action==null||!sessions.TryGetValue(player,out var s)||s.UsedBleed||
+                s.Data==null||!s.Data.TryGetTarget(out var data)||!ReferenceEquals(action,data)||
+                action.lastUseTime!=s.Stamp)return false;
+            s.UsedBleed=true; // each real swing can attempt only its first direct native target
+            return source?.AttackingItem?.type==s.Type;
+        }
+
         static bool Take(EntityPlayerLocal player,ItemActionData action,out Session s)
         {
             s=null;
-            if(!Enabled||player==null||action==null||!sessions.TryGetValue(player,out var candidate)||candidate.Used||
+            if(!Enabled||player==null||action==null||player.Progression?.GetProgressionValue("perkMaryBladeButcher07")?.Level!=1||
+                !sessions.TryGetValue(player,out var candidate)||candidate.Used||
                 candidate.Data==null||!candidate.Data.TryGetTarget(out var d)||!ReferenceEquals(action,d)||
                 action.lastUseTime!=candidate.Stamp)return false;
             candidate.Used=true;s=candidate;

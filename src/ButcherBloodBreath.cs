@@ -92,7 +92,7 @@ namespace BladeForgeButcherResearch
                 if(old.Player!=null||old.Zombie!=null)return;
                 var holder=data?.invData?.holdingEntity;
                 if(holder is EntityPlayerLocal player&&IsLocal(player)&&
-                    (ButcherOpening.Enabled||player.Progression?.GetProgressionValue("perkMaryBladeButcher05")?.Level==1||
+                    (ButcherContinueBleed.Learned(player)||ButcherOpening.Enabled||player.Progression?.GetProgressionValue("perkMaryBladeButcher05")?.Level==1||
                     ButcherCombo.Enabled&&player.Progression?.GetProgressionValue("perkMaryBladeButcher07")?.Level==1))
                 {actor=player;meleeData=data;}
                 else if(ButcherRetreat.Enabled&&Environment.CurrentManagedThreadId==ownerThread&&
@@ -149,6 +149,9 @@ namespace BladeForgeButcherResearch
             if(!graze&&!forced&&strength>0&&ButcherCombo.Enabled&&player!=null)try {
                 combo=ButcherCombo.StartHit(player,meleeData,f?.Target,source,strength,baseline);
             }catch(Exception){}
+            ButcherContinueBleed.Cut bleed=null;
+            if(!graze&&!forced&&strength>0&&ButcherContinueBleed.Enabled&&player!=null)
+                try {bleed=ButcherContinueBleed.BeforeHit(player,f?.Target,meleeData,source);}catch(Exception){}
             ButcherOpening.Ticket opening=null;
             if(!graze&&!forced&&strength>0&&ButcherOpening.Enabled)try {
                 opening=ButcherOpening.Start(player??ButcherOpening.Ranged,victim,source,strength);
@@ -165,6 +168,9 @@ namespace BladeForgeButcherResearch
                 if(opening!=null)try {ButcherOpening.Finish(opening,returned,result);}catch(Exception){}
                 if(combo!=null&&!returned)ButcherCombo.EndHit(combo,false);
             }
+            if(bleed!=null)try {
+                ButcherContinueBleed.AfterHit(bleed,f.Calls==1&&!f.Noisy&&result>0&&f.Target.Health<f.Health&&IsLocal(player));
+            }catch(Exception){}
             if(combo!=null)try {
                 ButcherCombo.EndHit(combo,f.Calls==1&&!f.Noisy&&result>0&&f.Target.Health<f.Health&&IsLocal(player));
             }catch(Exception){ButcherCombo.EndHit(combo,false);}
