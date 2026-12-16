@@ -29,8 +29,9 @@ namespace BladeForgeButcherResearch
             if(local==null||GameManager.IsDedicatedServer||
                 !ReferenceEquals(GameManager.Instance?.World?.GetPrimaryPlayer(),local)||
                 local.IsDead()||local.isEntityRemote)return DeliveryResult.Rejected;
-            if(local.inventory==null||local.inventory.IsHoldingItemActionRunning())
-                return DeliveryResult.Deferred;
+            // HarvestOnAttack finishes within the native swing for a held tool.
+            // That still-running action owns the toolbelt, not the backpack grid.
+            // Revalidate the backpack grid below; never reconcile the held item.
             var bag=local.bag;var grid=bag?.ItemGrid;
             if(grid==null||grid.Length<=0||grid.Length>512)return DeliveryResult.Deferred;
             var values=new ItemValue[Items.Length];
@@ -67,7 +68,7 @@ namespace BladeForgeButcherResearch
             {
                 if(!ReferenceEquals(GameManager.Instance?.World?.GetPrimaryPlayer(),local)||
                    !ReferenceEquals(local.bag,bag)||!ReferenceEquals(bag.ItemGrid,grid)||
-                   grid.Length!=before.Length||local.IsDead()||local.inventory.IsHoldingItemActionRunning())
+                   grid.Length!=before.Length||local.IsDead())
                     return false;
                 var replacement=new ItemStack[before.Length];
                 bool inventoryChanged=false;

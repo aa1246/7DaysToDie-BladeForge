@@ -1,0 +1,140 @@
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using BladeForgeButcherResearch;
+
+static class BusySwingChecks
+{
+    static void Ensure(bool condition, string name)
+    {
+        if (!condition) throw new Exception(name);
+    }
+
+    static bool Hit(EntityPlayerLocal player, CorpseOverflowEvent once)
+    {
+        return NativeCorpseBackpack.TrySettleHostOverflow(once, GameManager.Instance.World,
+            player, new HarvestReward(0, 3, 4, 8));
+    }
+
+    public static void Main()
+    {
+        var player = new EntityPlayerLocal();
+        var world = new World { Player = player };
+        var manager = new GameManager { World = world };
+        GameManager.Instance = manager;
+        var grid = player.bag.ItemGrid;
+        grid.Items[0] = new ItemStack(new ItemValue(3), 98);
+        grid.Items[1] = new ItemStack(new ItemValue(2), 5);
+        grid.Lock[1] = true;
+        var once = new CorpseOverflowEvent();
+        Ensure(player.inventory.IsHoldingItemActionRunning(), "simulate unfinished native swing");
+        Ensure(Hit(player, once), "terminal harvest pays while the swing is in progress");
+        Ensure(grid[0].count == 100, "fat filled the available capacity");
+        Ensure(grid[1].count == 5, "locked stack untouched");
+        Ensure(player.inventory.IsHoldingItemActionRunning(), "held action untouched");
+        Ensure(manager.Drops.Count == 1 && manager.LastDropName == "DroppedLootContainer" &&
+               manager.LastDropPosition == player.GetDropPosition(), "one stock bag at the stock position");
+        Ensure(manager.Drops[0].Select(x => (x.itemValue.type, x.count))
+            .SequenceEqual(new[]{(2,3),(3,2),(4,8)}), "one bag contains all exact material overflow");
+        Ensure(player.bag.Updates == 1 && manager.Syncs == 1, "one backpack update and native sync");
+        Ensure(!Hit(player, once) && manager.Drops.Count == 1, "same terminal action cannot pay twice");
+
+        grid.Items[1] = new ItemStack(new ItemValue(20), 1);
+        Ensure(Hit(player, new CorpseOverflowEvent()) &&
+              manager.Drops.Count == 2 && player.bag.Updates == 1 && manager.Syncs == 1,
+              "completely full bag gets one ground package and no backpack event");
+        player.isEntityRemote = true;
+        Ensure(!Hit(player, new CorpseOverflowEvent()), "remote actor cannot trigger payout");
+        player.isEntityRemote = false;
+        GameManager.IsDedicatedServer = true;
+        Ensure(!Hit(player, new CorpseOverflowEvent()), "dedicated unchanged");
+        GameManager.IsDedicatedServer = false;
+        ConnectionManager.Instance.IsServer = false;
+        Ensure(!Hit(player, new CorpseOverflowEvent()), "non-host unchanged");
+        Console.WriteLine("Busy terminal harvest and stock overflow: 13 checks passed.");
+    }
+}
+
+sealed class World
+{
+    internal EntityPlayerLocal Player;
+    internal EntityPlayerLocal GetPrimaryPlayer() => Player;
+}
+sealed class ConnectionManager { internal static ConnectionManager Instance = new(); internal bool IsServer = true; }
+sealed class GameManager
+{
+    internal static GameManager Instance;
+    internal static bool IsDedicatedServer;
+    internal World World;
+    internal readonly List<ItemStack[]> Drops = new();
+    internal int Syncs, LastDropPosition;
+    internal string LastDropName;
+    internal void DropContentInLootContainerServer(int id, string kind, int pos, ItemStack[] drops, bool _skipIfEmpty)
+    {
+        LastDropName = kind; LastDropPosition = pos; Drops.Add(drops);
+    }
+    internal void TriggerSendOfLocalPlayerDataFile(float d) => ++Syncs;
+}
+sealed class EntityPlayerLocal
+{
+    internal bool isEntityRemote;
+    internal int entityId = 10;
+    internal Inventory inventory = new();
+    internal Bag bag = new();
+    internal bool IsDead() => false;
+    internal int GetDropPosition() => 101;
+}
+sealed class Inventory { internal bool IsHoldingItemActionRunning() => true; }
+sealed class Bag
+{
+    internal Grid ItemGrid = new();
+    internal int Updates;
+    internal void SetSlots(ItemStack[] slots,bool _resize) { ItemGrid.Items = slots; ++Updates; }
+}
+sealed class Grid
+{
+    internal readonly bool[] Lock = new bool[2];
+    internal ItemStack[] Items = new ItemStack[2];
+    internal int Length => Items.Length;
+    internal ItemStack this[int i] => Items[i];
+    internal bool IsLocked(int i) => Lock[i];
+    internal ItemStack[] CloneItems() => Items.Select(s => s == null ? null : new ItemStack(s.itemValue.Clone(),s.count)).ToArray();
+}
+sealed class ItemClass
+{
+    internal static ItemClass Model = new();
+    internal int MaxCount = 100;
+    internal static ItemValue GetItem(string name) => new(Array.IndexOf(
+        new[]{"foodRawMeat","foodRottingFlesh","resourceAnimalFat","resourceLeather"}, name)+1);
+}
+sealed class ItemValue
+{
+    internal ItemValue(int t) {type=t;}
+    internal readonly int type;
+    internal ItemClass ItemClass => ItemClass.Model;
+    internal ItemValue Clone() => new(type);
+    public override bool Equals(object o) => o is ItemValue v && v.type==type;
+    public override int GetHashCode() => type;
+}
+sealed class ItemStack
+{
+    internal ItemStack(ItemValue v, int n) {itemValue=v;count=n;}
+    internal readonly ItemValue itemValue;
+    internal readonly int count;
+    internal bool IsEmpty() => count==0;
+    public override bool Equals(object o) => o is ItemStack s && s.count==count && s.itemValue.Equals(itemValue);
+    public override int GetHashCode() => HashCode.Combine(count,itemValue);
+}
+sealed class EntityClass
+{
+    internal const string PropLootList = "LootList";
+    internal static readonly Dictionary<int,EntityClass> list = new(){{"DroppedLootContainer".GetHashCode(), new()}};
+    internal P Properties = new();
+    internal sealed class P { internal string GetString(string s) => s; }
+}
+sealed class LootContainer
+{
+    internal static LootContainer GetLootContainer(string s) => new();
+    internal (int x,int y) size = (3,3);
+}
