@@ -33,3 +33,8 @@ for skill,needed in (("craftingWorkstations",75),("craftingBlades",75)):
     assert int(node.get("max_level","75"))>=needed,(skill,node.attrib)
     print(skill, "original magazine item:", items[0])
 print("Validated 96 double-magazine threshold cases, six gates, and both original magazine progression links.")
+
+for suffix,forge,blade in pairs:
+    knife=X.parse(cfg/"items.xml").getroot().find(f"append/item[@name='maryBlade{suffix}']")
+    assert knife.find("property[@name='UnlockedBy']").get("value")=="craftingBlades,craftingWorkstations"
+print("All six item unlock hints agree with the actual workbench gate.")

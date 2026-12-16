@@ -5,6 +5,7 @@
       <property name="Extends" value="meleeWpnBladeT1HuntingKnife"/>
       <property name="CustomIcon" value="maryBladeSeax"/>
       <property name="DescriptionKey" value="maryBladeSeaxDesc"/>
+      <property name="UnlockedBy" value="craftingBlades,craftingWorkstations"/>
       <property name="Stacknumber" value="1"/>
       <property name="EconomicValue" value="425"/>
       <effect_group name="Mary Seax / attack profile">
@@ -35,7 +36,7 @@
       <property name="DescriptionKey" value="maryBladeTantoDesc"/>
       <property name="Stacknumber" value="1"/>
       <property name="EconomicValue" value="600"/>
-      <property name="UnlockedBy" value="craftingBlades,perkDeepCuts"/>
+      <property name="UnlockedBy" value="craftingBlades,craftingWorkstations"/>
       <effect_group name="Mary Tanto / attack profile">
         <passive_effect name="EntityDamage" operation="base_set" value="23" tags="primary"/>
         <passive_effect name="EntityDamage" operation="base_set" value="46" tags="secondary"/>
@@ -64,7 +65,7 @@
       <property name="DescriptionKey" value="maryBladeClearingMacheteDesc"/>
       <property name="Stacknumber" value="1"/>
       <property name="EconomicValue" value="790"/>
-      <property name="UnlockedBy" value="craftingBlades,perkDeepCuts"/>
+      <property name="UnlockedBy" value="craftingBlades,craftingWorkstations"/>
       <effect_group name="Mary Clearing Machete / attack profile">
         <passive_effect name="EntityDamage" operation="base_set" value="24" tags="primary"/>
         <passive_effect name="EntityDamage" operation="base_set" value="49" tags="secondary"/>
@@ -99,7 +100,7 @@
       <property name="DescriptionKey" value="maryBladeBowieDesc"/>
       <property name="Stacknumber" value="1"/>
       <property name="EconomicValue" value="1010"/>
-      <property name="UnlockedBy" value="craftingBlades,perkDeepCuts"/>
+      <property name="UnlockedBy" value="craftingBlades,craftingWorkstations"/>
       <effect_group name="Mary Bowie / attack profile">
         <passive_effect name="EntityDamage" operation="base_set" value="26" tags="primary"/>
         <passive_effect name="EntityDamage" operation="base_set" value="52" tags="secondary"/>
@@ -134,7 +135,7 @@
       <property name="DescriptionKey" value="maryBladeKukriDesc"/>
       <property name="Stacknumber" value="1"/>
       <property name="EconomicValue" value="1420"/>
-      <property name="UnlockedBy" value="craftingBlades,perkDeepCuts"/>
+      <property name="UnlockedBy" value="craftingBlades,craftingWorkstations"/>
       <effect_group name="Mary Kukri / attack profile">
         <passive_effect name="EntityDamage" operation="base_set" value="28" tags="primary"/>
         <passive_effect name="EntityDamage" operation="base_set" value="56" tags="secondary"/>
@@ -169,7 +170,7 @@
       <property name="DescriptionKey" value="maryBladeTangDesc"/>
       <property name="Stacknumber" value="1"/>
       <property name="EconomicValue" value="1840"/>
-      <property name="UnlockedBy" value="craftingBlades,perkDeepCuts"/>
+      <property name="UnlockedBy" value="craftingBlades,craftingWorkstations"/>
       <effect_group name="Mary Tang / attack profile">
         <passive_effect name="EntityDamage" operation="base_set" value="30" tags="primary"/>
         <passive_effect name="EntityDamage" operation="base_set" value="60" tags="secondary"/>
