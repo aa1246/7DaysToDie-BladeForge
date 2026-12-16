@@ -60,6 +60,11 @@ namespace BladeForgeButcherResearch
                 !ReferenceEquals(world.GetPrimaryPlayer(),p))return false;
             var connection=ConnectionManager.Instance;
             if (!world.IsRemote())return connection?.IsServer==true;
+            return HostEnablesRemote(RemoteRules);
+        }
+        internal static bool HostEnablesRemote(string marker)
+        {
+            var connection=ConnectionManager.Instance;
             if (connection?.IsClient!=true || !connection.IsConnected ||
                 !WorldStaticData.AllConfigsReceivedAndLoaded()) return false;
 
@@ -68,7 +73,7 @@ namespace BladeForgeButcherResearch
             // is not sufficient; the current config must have come from the host.
             var origin=WorldStaticData.getLoadInfoForName("buffs",out _);
             return origin?.WasReceivedFromServer==WorldStaticData.EClientFileState.Received &&
-                BuffManager.Buffs!=null && BuffManager.GetBuff(RemoteRules)!=null;
+                BuffManager.Buffs!=null && BuffManager.GetBuff(marker)!=null;
         }
         static Witness Capture(ItemActionEat action,EntityPlayerLocal p,ItemStack lookup)
         {

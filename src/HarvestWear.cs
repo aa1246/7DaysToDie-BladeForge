@@ -119,6 +119,8 @@ namespace MaryBladeForge.Gameplay
             {
                 bool breath = global::BladeForgeButcherResearch.ButcherBloodBreath.TryInstall();
                 bool retreat = breath && global::BladeForgeButcherResearch.ButcherRetreat.TryInstall();
+                bool retreatGuest = retreat && global::BladeForgeButcherResearch.ButcherRetreatRemote.TryInstall();
+                Debug.Log($"[MaryBladeForge] Butcher guest VI={retreatGuest}");
                 bool combo = breath && global::BladeForgeButcherResearch.ButcherCombo.TryInstall();
                 bool opening = global::BladeForgeButcherResearch.ButcherOpening.TryInstall(wild,breath);
                 bool bleed = global::BladeForgeButcherResearch.ButcherContinueBleed.TryInstall(breath,combo);

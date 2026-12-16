@@ -11,5 +11,10 @@
       <stack_type value="ignore"/>
       <duration value="1"/>
     </buff>
+    <!-- Inert host rule flag; not added to a player or displayed. -->
+    <buff name="buffMaryBladeButcherRetreatRemoteV1" hidden="true">
+      <stack_type value="ignore"/>
+      <duration value="1"/>
+    </buff>
   </append>
 </configs>

@@ -15,7 +15,7 @@ namespace BladeForgeButcherResearch
         static readonly Stopwatch clock=Stopwatch.StartNew();
         static readonly ConditionalWeakTable<EntityPlayerLocal,Window> windows=new();
         internal static bool Enabled {get;private set;}
-        sealed class Window {internal long Until,Next;internal readonly Query Speed=new();}
+        sealed class Window {internal long Until,Next;internal World World;internal readonly Query Speed=new();}
         internal sealed class Witness
         {
             internal EntityPlayerLocal Player;
@@ -91,10 +91,17 @@ namespace BladeForgeButcherResearch
         {
             if(hit==null||hit.Ambiguous||hit.Calls!=1||result<=0||hit.Player.IsDead()||
                !ReferenceEquals(GameManager.Instance?.World,hit.World)||!ReferenceEquals(hit.World.GetPrimaryPlayer(),hit.Player))return;
+            StartWindow(hit.Player,hit.Health,hit.Max);
+        }
+
+        internal static void StartWindow(EntityPlayerLocal player,float health,float maxHealth)
+        {
+            if(!Enabled||player?.Stats?.Health==null||player.IsDead())return;
             var now=clock.ElapsedMilliseconds;
-            var window=windows.GetValue(hit.Player,_=>new Window());
-            if(!ButcherRetreatRules.Crossed(hit.Health,hit.Player.Stats.Health.Value,hit.Max,
-                hit.Player.Stats.Health.ModifiedMax,now,window.Next))return;
+            if(windows.TryGetValue(player,out var current)&&current.World==player.world&&now<current.Next)return;
+            if(!ButcherRetreatRules.Crossed(health,player.Stats.Health.Value,maxHealth,player.Stats.Health.ModifiedMax,now,0))return;
+            var window=windows.GetValue(player,_=>new Window());
+            window.World=player.world;
             window.Until=now+ButcherRetreatRules.DurationMs;
             window.Next=now+ButcherRetreatRules.CooldownMs;
         }
@@ -104,7 +111,7 @@ namespace BladeForgeButcherResearch
             __state=null;
             if(activeQuery!=null){activeQuery.Invalid=true;return;}
             if(__0!=PassiveEffects.RunSpeed||__instance.parent is not EntityPlayerLocal p||
-                p.isEntityRemote||p.IsDead()||!windows.TryGetValue(p,out var w)||clock.ElapsedMilliseconds>=w.Until)return;
+                p.isEntityRemote||p.IsDead()||!windows.TryGetValue(p,out var w)||w.World!=p.world||clock.ElapsedMilliseconds>=w.Until)return;
             var q=w.Speed;
             q.Buffs=__instance;q.Positive=0;q.Invalid=false;
             activeQuery=__state=q;
