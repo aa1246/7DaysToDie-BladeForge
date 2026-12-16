@@ -28,7 +28,9 @@ namespace BladeForgeButcherResearch
             internal readonly EntityZombie Mob;
             internal readonly BuffValue Before;
             internal readonly int Source;
-            internal Add(EntityZombie mob,BuffValue before,int source){Mob=mob;Before=before;Source=source;}
+            internal readonly bool WasActive;
+            internal Add(EntityZombie mob,BuffValue before,int source)
+            {Mob=mob;Before=before;Source=source;WasActive=before!=null&&!before.Remove&&!before.Paused;}
         }
         internal sealed class Cut
         {
@@ -70,7 +72,7 @@ namespace BladeForgeButcherResearch
             try {
                 if(Enabled&&string.Equals(__0,Name,StringComparison.OrdinalIgnoreCase)&&__instance.parent is EntityZombie z&&
                     ButcherBloodBreath.IsLocal(Local())&&InWorld(z))
-                    __state=new Add(z,Active(z),__4?-1:__2);
+                    __state=new Add(z,z.Buffs?.GetBuff(Name),__4?-1:__2);
             }catch(Exception){}
         }
         static void AfterAdd(EntityBuffs.BuffStatus __result,Add __state)
@@ -79,12 +81,16 @@ namespace BladeForgeButcherResearch
                 var z=__state.Mob;
                 if(z==null||__result!=EntityBuffs.BuffStatus.Added||!InWorld(z))return;
                 var p=Local();var b=Active(z);
-                var row=lanes.GetValue(z,_=>new Lane());
+                bool hasLane=lanes.TryGetValue(z,out var row);
                 bool ours=ButcherBloodBreath.IsLocal(p)&&b!=null&&__state.Source==p.entityId&&b.InstigatorId==p.entityId;
-                if(__state.Before==null&&!ReferenceEquals(row.Current,b))
-                    row.Change(b,ours?p:null); // actual new native instance
-                else if(!ours||!ReferenceEquals(row.Current,b)||!ReferenceEquals(__state.Before,b)||!ReferenceEquals(row.Owner,p))
-                    row.Change(b,null); // same identity with wrong/unknown applier is not ours
+                var decision=ButcherBleedRules.ObserveAdd(hasLane,ours,__state.Before==null,
+                    b!=null&&ReferenceEquals(row?.Current,b),
+                    __state.WasActive&&b!=null&&ReferenceEquals(__state.Before,b),
+                    hasLane&&ReferenceEquals(row.Owner,p));
+                if(decision==ButcherBleedRules.AddDecision.Begin)
+                    (row??lanes.GetValue(z,_=>new Lane())).Change(b,p);
+                else if(decision==ButcherBleedRules.AddDecision.Invalidate)
+                    row.Change(b,null);
             }catch(Exception){}
         }
 

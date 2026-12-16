@@ -87,6 +87,11 @@ namespace BladeForgeButcherResearch
         }
         static bool Melee(ItemAction action)=>action is ItemActionMelee || action is ItemActionDynamicMelee;
 
+        // Use the host-visible original player progression, with no new
+        // client request, before issuing a private six-second cooldown token.
+        static bool HasReadBook(EntityPlayer player)=>
+            player?.Progression?.GetProgressionValue(Book)?.Level==1;
+
         static Witness Begin(Entity victim,DamageResponse result,NetPackageDamageEntity packet,World w)
         {
             var connection=ConnectionManager.Instance;
@@ -98,7 +103,7 @@ namespace BladeForgeButcherResearch
                 src.CreatorEntityId>=0||src.GetSource()!=EnumDamageSource.External||
                 (src.GetDamageType()!=EnumDamageTypes.Bashing&&src.GetDamageType()!=EnumDamageTypes.Piercing)||
                 packet.attackerEntityId!=sender.entityId||src.getEntityId()!=sender.entityId||
-                w.GetEntity(sender.entityId) is not EntityPlayer p||!p.isEntityRemote||p.IsDead())return null;
+                w.GetEntity(sender.entityId) is not EntityPlayer p||!p.isEntityRemote||p.IsDead()||!HasReadBook(p))return null;
             var incoming=src.AttackingItem;
             var held=p.inventory?.holdingItemItemValue;
             if(incoming==null||held==null||incoming.type<=0||incoming.type!=held.type||!NativeMelee(held)||
@@ -127,7 +132,7 @@ namespace BladeForgeButcherResearch
             {
                 if(frame==null||frame.Credits!=1||!InCurrentWorld(w)||frame.Before<=0||
                     !frame.Target.IsDead()||frame.Target.Health>0||frame.Player.IsDead()||
-                    !ReferenceEquals(w.GetEntity(frame.Player.entityId),frame.Player)||frame.Player.Buffs==null||
+                    !ReferenceEquals(w.GetEntity(frame.Player.entityId),frame.Player)||!HasReadBook(frame.Player)||frame.Player.Buffs==null||
                     frame.Player.Buffs.HasBuff(Credit)||BuffManager.Buffs==null||BuffManager.GetBuff(Credit)==null)return;
                 var recipient=ConnectionManager.Instance?.Clients.ForEntityId(frame.Player.entityId);
                 if(!ReferenceEquals(recipient,frame.Sender)||!recipient.loginDone||!recipient.bAttachedToEntity)return;
@@ -171,7 +176,7 @@ namespace BladeForgeButcherResearch
             {
                 if(__state==null||!ReferenceEquals(Guest(__0,__state.entityId),__state)||
                     !__state.Buffs.HasBuff(Credit)||
-                    __state.Progression?.GetProgressionValue(Book)?.Level!=1)return;
+                    !HasReadBook(__state))return;
                 if(ButcherBreathRules.TryGain(__state.Stamina,__state.GetMaxStamina(),out var newStamina))
                     __state.Stamina=newStamina;
             }

@@ -14,6 +14,15 @@ C(!ButcherBleedRules.OwnsStock(.25f,.25f,4,4,false));
 C(ButcherBleedRules.OwnsStock(0f,.5f,4.5f,4,false));
 C(!ButcherBleedRules.OwnsStock(0f,.51f,4.5f,4,false));
 C(!ButcherBleedRules.OwnsStock(float.NaN,0f,4,4,true));
+C(ButcherBleedRules.ObserveAdd(false,false,true,false,false,false)==ButcherBleedRules.AddDecision.None);
+C(ButcherBleedRules.ObserveAdd(false,true,true,false,false,false)==ButcherBleedRules.AddDecision.Begin);
+C(ButcherBleedRules.ObserveAdd(false,true,false,false,true,false)==ButcherBleedRules.AddDecision.None);
+C(ButcherBleedRules.ObserveAdd(true,false,false,true,true,true)==ButcherBleedRules.AddDecision.Invalidate);
+C(ButcherBleedRules.ObserveAdd(true,true,false,true,true,true)==ButcherBleedRules.AddDecision.None);
+C(ButcherBleedRules.ObserveAdd(true,true,false,true,false,true)==ButcherBleedRules.AddDecision.Invalidate);
+C(ButcherBleedRules.ObserveAdd(true,true,false,true,true,false)==ButcherBleedRules.AddDecision.Invalidate);
+C(ButcherBleedRules.ObserveAdd(true,true,true,false,false,true)==ButcherBleedRules.AddDecision.Begin);
+C(ButcherBleedRules.ObserveAdd(true,false,true,false,false,true)==ButcherBleedRules.AddDecision.Invalidate);
 for(int stock=1;stock<=5000;stock++){
     var a=new ButcherBleedRules();a.Hit(100);a.Hit(200);
     C(a.Tick(stock,201,true)==stock+Math.Min(6,stock/2));

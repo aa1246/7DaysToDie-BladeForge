@@ -126,12 +126,21 @@ namespace MaryBladeForge.Gameplay
                 Debug.LogWarning("[MaryBladeForge] Butcher hooks unavailable: " + ex.Message);
             }
 
+            bool retreatSpeed = false;
+            try
+            {
+                // Remote VI receives its own stock accepted-strike witness. Only local-host VI
+                // depends on the shared local melee witness. Both paths require the speed hook.
+                retreatSpeed = global::BladeForgeButcherResearch.ButcherRetreat.TryInstall();
+                retreatGuest = retreatSpeed && global::BladeForgeButcherResearch.ButcherRetreatRemote.TryInstall();
+                Debug.Log($"[MaryBladeForge] Butcher guest VI={retreatGuest}; speed-hook={retreatSpeed}");
+            }
+            catch (Exception ex) { Debug.LogWarning("[MaryBladeForge] Butcher guest VI unavailable: " + ex.Message); }
+
             try
             {
                 bool breath = global::BladeForgeButcherResearch.ButcherBloodBreath.TryInstall();
-                bool retreat = breath && global::BladeForgeButcherResearch.ButcherRetreat.TryInstall();
-                retreatGuest = retreat && global::BladeForgeButcherResearch.ButcherRetreatRemote.TryInstall();
-                Debug.Log($"[MaryBladeForge] Butcher guest VI={retreatGuest}");
+                bool retreat = breath && retreatSpeed;
                 bool combo = breath && global::BladeForgeButcherResearch.ButcherCombo.TryInstall();
                 bool opening = global::BladeForgeButcherResearch.ButcherOpening.TryInstall(wild,breath);
                 bool bleed = global::BladeForgeButcherResearch.ButcherContinueBleed.TryInstall(breath,combo);

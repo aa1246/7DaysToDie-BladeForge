@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 
 namespace BladeForgeButcherResearch
 {
@@ -17,6 +18,13 @@ namespace BladeForgeButcherResearch
             pending=false;
             if(confirmed||uncertain)spent=true;
         }
+    }
+
+    internal static class OriginalBiomeInstance
+    {
+        internal static TValue Remember<TKey,TValue>(ConditionalWeakTable<TKey,TValue> instances,
+            TKey key, ConditionalWeakTable<TKey,TValue>.CreateValueCallback create)
+            where TKey : class where TValue : class => instances.GetValue(key,create);
     }
 
     internal static class ButcherOpeningRules

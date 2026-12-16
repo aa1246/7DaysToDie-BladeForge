@@ -65,12 +65,15 @@ static class QA
           ("missing weapon proof",(ww,pp,zz,req,hit)=>hit.Source.AttackingItem=null),
           ("out of melee distance",(ww,pp,zz,req,hit)=>pp.Position=new Vec(100f)),
           ("actor dead",(ww,pp,zz,req,hit)=>pp.Health=0),
+          ("book not read in server snapshot; no native credit message",(ww,pp,zz,req,hit)=>pp.Progression.Value.Level=0),
+          ("native player progression changes before credit commit",(ww,pp,zz,req,hit)=>zz.DuringCredit=()=>pp.Progression.Value.Level=0),
+          ("host snapshot has no progression; hold back optional stamina",(ww,pp,zz,req,hit)=>pp.Progression=null),
           ("host local uses original book logic",(ww,pp,zz,req,hit)=>pp.isEntityRemote=false),
         }){
             (w,p,z,packet,data)=Setup();
             c.Item2(w,p,z,packet,data);
             ButcherBreathMultiplayer.ObserveNative(z,data,packet,w);
-            Check(z.NativeCalls==1&&p.Buffs.Issued==0,c.Item1);
+            Check(z.NativeCalls==1&&p.Buffs.Issued==0&&packet.Sender.Sent==0,c.Item1);
         }
         (w,p,z,packet,data)=Setup();
         var credit=new NetPackageAddRemoveBuff{buffName=ButcherBreathMultiplayer.Credit,adding=true,entityId=7};
@@ -159,16 +162,16 @@ public class Entity {public World world;public int entityId;public bool isEntity
 }
 public class EntityAlive:Entity {public DamageResponse lastDamageResponse;}
 public class EntityZombie:EntityAlive {
- public ZombieClass EntityClass=new();public int NativeCalls;public bool NoCredit,CreditOther,Double,NoLoss;
+ public ZombieClass EntityClass=new();public int NativeCalls;public bool NoCredit,CreditOther,Double,NoLoss;public Action DuringCredit;
  public override void ProcessDamageResponse(DamageResponse d){
   NativeCalls++;if(IsDead()||NoLoss)return;lastDamageResponse=d;Health-=d.Strength;if(IsDead()&&!NoCredit){
-   var actor=CreditOther?new EntityPlayer():world.P;GameManager.Instance.AwardKill(actor,this);if(Double)GameManager.Instance.AwardKill(actor,this);
+   var actor=CreditOther?new EntityPlayer():world.P;GameManager.Instance.AwardKill(actor,this);DuringCredit?.Invoke();if(Double)GameManager.Instance.AwardKill(actor,this);
   }
  }
 }
 public class ZombieClass {public bool bIsEnemyEntity=true;}
-public class EntityPlayer:EntityAlive {public Inventory inventory=new();public EntityBuffs Buffs=new();}
-public class EntityPlayerLocal:EntityPlayer {public Prog Progression=new();public float Stamina;public float GetMaxStamina()=>100;}
+public class EntityPlayer:EntityAlive {public Prog Progression=new();public Inventory inventory=new();public EntityBuffs Buffs=new();}
+public class EntityPlayerLocal:EntityPlayer {public float Stamina;public float GetMaxStamina()=>100;}
 public class Prog {public LevelValue Value=new();public LevelValue GetProgressionValue(string n)=>Value;}
 public class LevelValue {public int Level=1;}
 public class Inventory {public ItemValue holdingItemItemValue=new();}

@@ -53,9 +53,11 @@ namespace BladeForgeButcherResearch
                 var world=GameManager.Instance?.World;
                 if(world==null||world.IsEditor()||GameManager.IsDedicatedServer||
                     ConnectionManager.Instance?.IsServer!=true||__0 is not EntityAlive animal||animal is EntityPlayer||
-                    animal.isEntityRemote||animal.entityId<=0||animal.IsDead()||!animal.EntityClass.bIsAnimalEntity)return;
-                origins.Remove(animal);
-                origins.Add(animal,new Origin(world,animal.entityId));
+                    animal.isEntityRemote||animal.entityId<=0||animal.IsDead()||!animal.EntityClass.bIsAnimalEntity||
+                    animal.GetSpawnerSource()!=EnumSpawnerSource.Biome)return;
+                // Repeated notification for this exact native instance must not
+                // restore a consumed first hit. No per-ID history is saved.
+                OriginalBiomeInstance.Remember(origins,animal,_=>new Origin(world,animal.entityId));
             }catch(Exception){}
         }
 

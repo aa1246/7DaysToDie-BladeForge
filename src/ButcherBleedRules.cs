@@ -24,6 +24,18 @@ namespace BladeForgeButcherResearch
             if(extra>0)next=now+CooldownMs;
             return stock+extra;
         }
+        internal enum AddDecision { None, Begin, Invalidate }
+
+        // Only an absent native buff may start an episode. Original AddBuff can
+        // reactivate an existing removed instance and still return Added.
+        internal static AddDecision ObserveAdd(bool hasLane,bool ours,bool noPreviousInstance,
+            bool sameLaneBuff,bool samePreviousBuff,bool sameOwner)
+        {
+            if(ours&&noPreviousInstance&&!sameLaneBuff)return AddDecision.Begin;
+            if(!hasLane)return AddDecision.None;
+            return ours&&sameLaneBuff&&samePreviousBuff&&sameOwner?AddDecision.None:AddDecision.Invalidate;
+        }
+
         internal static bool OwnsStock(float before,float after,float magnitude,int stock,bool precedingSame)
         {
             if(!(before>=0&&before<1&&after>=0&&after<1&&magnitude>0)||
