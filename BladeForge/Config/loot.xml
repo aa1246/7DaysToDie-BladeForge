@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configs>
+  <!-- V3.5 parses references in file order. Define our one-volume draw before perkBooks. -->
+  <insertBefore xpath="/lootcontainers/lootgroup[@name='perkBooks']">
+    <lootgroup name="maryBladeButcherPerkBooks" count="1">
+      <!-- Native learned progression only; no tracker or additional loot roll. -->
+      <item name="maryBladeButcherRead01" prob="1">
+        <requirement class="Progression" name="perkMaryBladeButcher01" operation="LT" value="1"/>
+      </item>
+      <item name="maryBladeButcherRead01" prob="0.25">
+        <requirement class="Progression" name="perkMaryBladeButcher01" operation="GTE" value="1"/>
+      </item>
+      <item name="maryBladeButcherRead02" prob="1">
+        <requirement class="Progression" name="perkMaryBladeButcher02" operation="LT" value="1"/>
+      </item>
+      <item name="maryBladeButcherRead02" prob="0.25">
+        <requirement class="Progression" name="perkMaryBladeButcher02" operation="GTE" value="1"/>
+      </item>
+      <item name="maryBladeButcherRead03" prob="1">
+        <requirement class="Progression" name="perkMaryBladeButcher03" operation="LT" value="1"/>
+      </item>
+      <item name="maryBladeButcherRead03" prob="0.25">
+        <requirement class="Progression" name="perkMaryBladeButcher03" operation="GTE" value="1"/>
+      </item>
+      <item name="maryBladeButcherRead04" prob="1">
+        <requirement class="Progression" name="perkMaryBladeButcher04" operation="LT" value="1"/>
+      </item>
+      <item name="maryBladeButcherRead04" prob="0.25">
+        <requirement class="Progression" name="perkMaryBladeButcher04" operation="GTE" value="1"/>
+      </item>
+      <item name="maryBladeButcherRead05" prob="1">
+        <requirement class="Progression" name="perkMaryBladeButcher05" operation="LT" value="1"/>
+      </item>
+      <item name="maryBladeButcherRead05" prob="0.25">
+        <requirement class="Progression" name="perkMaryBladeButcher05" operation="GTE" value="1"/>
+      </item>
+      <item name="maryBladeButcherRead06" prob="1">
+        <requirement class="Progression" name="perkMaryBladeButcher06" operation="LT" value="1"/>
+      </item>
+      <item name="maryBladeButcherRead06" prob="0.25">
+        <requirement class="Progression" name="perkMaryBladeButcher06" operation="GTE" value="1"/>
+      </item>
+      <item name="maryBladeButcherRead07" prob="1">
+        <requirement class="Progression" name="perkMaryBladeButcher07" operation="LT" value="1"/>
+      </item>
+      <item name="maryBladeButcherRead07" prob="0.25">
+        <requirement class="Progression" name="perkMaryBladeButcher07" operation="GTE" value="1"/>
+      </item>
+    </lootgroup>
+  </insertBefore>
+  <append xpath="/lootcontainers/lootgroup[@name='perkBooks']">
+    <!-- Weight of one seven-volume series; normal book abundance still governs the parent. -->
+    <item group="maryBladeButcherPerkBooks" prob="7" count="1"/>
+  </append>
+</configs>

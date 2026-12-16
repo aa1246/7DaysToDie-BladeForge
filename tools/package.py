@@ -16,6 +16,7 @@ client_entries={
     'BladeForge/BladeForge.dll',
     'BladeForge/Config/items.xml',
     'BladeForge/Config/buffs.xml',
+    'BladeForge/Config/loot.xml',
     'BladeForge/Config/recipes.xml',
     'BladeForge/Config/progression.xml',
     'BladeForge/Config/Localization.csv',
@@ -34,6 +35,9 @@ client_entries={
 }
 assert set(module_paths)==client_entries
 server_entries={n for n in client_entries if n.startswith('BladeForge/Config/') or n in ('BladeForge/ModInfo.xml','BladeForge/BladeForge.dll')}
+# Do not give out inactive books on dedicated servers. When dedicated book
+# behavior is implemented, promote its new matching loot configuration explicitly.
+server_entries.discard('BladeForge/Config/loot.xml')
 docs={p.name:p.read_bytes() for p in [root/'README.md',root/'CHANGELOG.md']}
 verify_install_text(docs['README.md'])
 out=root/'dist'
