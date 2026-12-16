@@ -38,4 +38,6 @@
       <passive_effect name="CraftingTier" operation="base_add" level="68,70,72,74,75" value="1,2,3,4,5" tags="maryBladeTang"/>
     </effect_group>
   </append>
+<append xpath="/progression/skills"><book_group name="skillMaryBladeButcher" parent="attBooks" name_key="skillMaryBladeButcher" desc_key="skillMaryBladeButcherDesc" long_desc_key="skillMaryBladeButcherLongDesc" icon="ui_game_symbol_boxer" /></append>
+<append xpath="/progression/perks"><book name="perkMaryBladeButcher04" max_level="1" base_skill_point_cost="0" desc_key="perkMaryBladeButcher04Desc" long_desc_key="perkMaryBladeButcher04LongDesc" parent="skillMaryBladeButcher" /></append>
 </configs>
