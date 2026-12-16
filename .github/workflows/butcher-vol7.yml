@@ -1,0 +1,42 @@
+name: Verify Butcher Volume Seven combo
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: ['.github/workflows/butcher-vol7.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  combo:
+    if: github.repository == 'aa1246/7DaysToDie-BladeForge'
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: b5d158257c39c81ca4268e49207c21a61a5d8366
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '8.0.413'
+      - name: Compile and execute the isolated combo policy
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD).Trim() -cne 'b5d158257c39c81ca4268e49207c21a61a5d8366') { throw 'Wrong candidate revision' }
+          $dotnet = (Get-Command dotnet -CommandType Application | Select-Object -First 1).Source
+          $root = Split-Path $dotnet -Parent
+          $csc = Join-Path $root 'sdk/8.0.413/Roslyn/bincore/csc.dll'
+          $pack = Get-ChildItem (Join-Path $root 'packs/Microsoft.NETCore.App.Ref') -Directory |
+            Where-Object { $_.Name -like '8.0.*' } | Sort-Object { [version]$_.Name } | Select-Object -Last 1
+          $net = Get-ChildItem (Join-Path $pack.FullName 'ref/net8.0/*.dll') | ForEach-Object { "-r:$($_.FullName)" }
+          $exe = Join-Path $env:RUNNER_TEMP 'ComboChecks.dll'
+          '{"runtimeOptions":{"tfm":"net8.0","framework":{"name":"Microsoft.NETCore.App","version":"8.0.0"}}}' |
+            Set-Content -LiteralPath ([IO.Path]::ChangeExtension($exe,'runtimeconfig.json')) -Encoding ascii
+          & $dotnet $csc -nologo -noconfig -nostdlib+ -deterministic+ @net '-target:exe' "-out:$exe" 'research/ButcherVol7/KnifeCombo.cs' 'research/ButcherVol7/ComboChecks.cs'
+          if ($LASTEXITCODE -ne 0) { throw 'Combo compile failed' }
+          & $dotnet $exe
+          if ($LASTEXITCODE -ne 0) { throw 'Combo checks failed' }
