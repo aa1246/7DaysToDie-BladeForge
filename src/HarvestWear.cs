@@ -95,6 +95,8 @@ namespace MaryBladeForge.Gameplay
         {
             // The game makes the owning client's native hit and sends its ordinary inventory
             // state; there are no custom network packets and a dedicated server does not render.
+            try { CombatInheritanceHook.Install(); }
+            catch (Exception ex) { Debug.LogWarning("[MaryBladeForge] Scoped combat inheritance unavailable: " + ex.Message); }
             if (GameManager.IsDedicatedServer) return;
             // Separately installed visual features never gate the native item or wear hook.
             try { global::MaryBladeForge.SeaxAppearance.Initialize(mod); }

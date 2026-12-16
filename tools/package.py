@@ -32,7 +32,7 @@ client_entries={
     'BladeForge/UIAtlases/ItemIconAtlas/maryBladeTanto.png',
 }
 assert set(module_paths)==client_entries
-server_entries={n for n in client_entries if n.startswith('BladeForge/Config/') or n=='BladeForge/ModInfo.xml'}
+server_entries={n for n in client_entries if n.startswith('BladeForge/Config/') or n in ('BladeForge/ModInfo.xml','BladeForge/BladeForge.dll')}
 docs={p.name:p.read_bytes() for p in [root/'README.md',root/'CHANGELOG.md']}
 verify_install_text(docs['README.md'])
 out=root/'dist'

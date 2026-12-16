@@ -30,5 +30,7 @@ def verify_install_archive(archive: ZipFile, side):
         raise ValueError("Expected exactly one packaged README.md")
     verify_install_text(archive.read("README.md"))
     actual=names.count(CLIENT_DLL)
-    if actual != int(side=="client"):
-        raise ValueError("Incorrect client DLL presence in "+side+" archive")
+    if actual != 1:
+        raise ValueError("Expected exactly one shared gameplay DLL in "+side+" archive")
+    if side=="server" and any(n.startswith(("BladeForge/Resources/","BladeForge/UIAtlases/")) or n=="BladeForge/MaryModule.xml" for n in names):
+        raise ValueError("Client-only files in server archive")

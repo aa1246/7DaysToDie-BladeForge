@@ -149,7 +149,7 @@
         <passive_effect name="AttacksPerMinute" operation="base_set" value="83.33333" tags="primary"/>
         <passive_effect name="AttacksPerMinute" operation="base_set" value="42.85714" tags="secondary"/>
         <passive_effect name="StaminaLoss" operation="base_set" value="12" tags="primary"/>
-        <passive_effect name="StaminaLoss" operation="base_set" value="29" tags="secondary"/>
+        <passive_effect name="StaminaLoss" operation="base_set" value="25" tags="secondary"/>
         <passive_effect name="MaxRange" operation="base_set" value="2.05" tags="perkDeepCuts"/>
         <passive_effect name="BlockRange" operation="base_set" value="2.5" tags="perkDeepCuts"/>
         <passive_effect name="DegradationMax" operation="base_set" value="690,1104" tier="1,6" tags="perkDeepCuts"/>

@@ -12,7 +12,7 @@ maryBladeBowieDesc,"A durable single-target knife, heavier on stamina and shorte
 maryBladeBowieAssembly,Hunter Fitting Kit,猎刀组件,獵刀組件
 maryBladeBowieAssemblyDesc,Workbench component used for the Bowie Knife. Not a weapon.,工作台可制的鲍伊刀组件，不可当作武器。,工作站可製的鮑伊刀組件，不可當作武器。
 maryBladeKukri,Kukri,尼泊尔库克里,尼泊爾庫克里
-maryBladeKukriDesc,"A heavy curved game blade: steady damage per hit but slow and tiring. Workbench Q1: Forge Ahead progress 55 and Knife Guy progress 56.",偏重击的弯刀，单次伤害高，但出手慢、耗体多。工作台 Q1：《锻造指南》进度55、《刀剑客》进度56。,偏重擊的彎刀，單次傷害高，但出手慢、耗體多。工作站 Q1：《鍛造指南》進度55、《刀劍客》進度56。
+maryBladeKukriDesc,"A slower heavy-use blade that trades reach for durability and lower power-attack stamina than the Tang blade. Workbench Q1: Forge Ahead progress 55 and Knife Guy progress 56.",偏重击的弯刀，出手慢、轻击耗体高；耐用，重击比唐风横刀更省体力。工作台 Q1：《锻造指南》进度55、《刀剑客》进度56。,偏重擊的彎刀，出手慢、輕擊耗體高；耐用，重擊比唐風橫刀更省體力。工作站 Q1：《鍛造指南》進度55、《刀劍客》進度56。
 maryBladeKukriCore,Heavy Blade Core,重刃组件,重刃組件
 maryBladeKukriCoreDesc,Workbench component for the Kukri. Not a weapon.,工作台可制的库克里组件，不可当作武器。,工作站可製的庫克里組件，不可當作武器。
 maryBladeTang,Tang-style Blade,唐风横刀,唐風橫刀
