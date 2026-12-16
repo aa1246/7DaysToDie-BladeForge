@@ -1,0 +1,42 @@
+name: Publish verified BladeForge v0.7.1 candidate
+
+on:
+  push:
+    branches: [master]
+    paths: ['.github/workflows/bladeforge-v071-publish.yml']
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish-v071:
+    if: github.repository == 'aa1246/7DaysToDie-BladeForge'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: aa1246/7DaysToDie-BladeForge
+      TARGET_SHA: 'c55c4c2ad480847459791854b20c86d35ade866e'
+    steps:
+      - name: Publish only previously verified ZIPs, without replacing releases
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v0.7.1 >/dev/null 2>&1; then
+            echo 'Existing release preserved'; exit 1
+          fi
+          [[ "$(gh run view 49701658194 --json conclusion,headSha --jq '.conclusion + " " + .headSha')" == 'success 62207f84fa18672840ace7a9295a239b7bd78b23' ]]
+          gh run download 49701658194 --name BladeForge-v0.7.1-verified-candidate --dir candidate
+          cd candidate
+          [[ "$(jq -r '.source' provenance.json)" == "$TARGET_SHA" ]]
+          client=BladeForge-v0.7.1-client-PC-V3.5.0.zip
+          server=BladeForge-v0.7.1-server-PC-V3.5.0.zip
+          printf '%s  %s\n' 'a69fe72e7deb3807e6f460ba20b18603c6f8d3b9225c6c6e295b6d84420b0c25' "$client" '8edfc62ff78e5551bcf0c18bd6a6a34f6386207ab0f5d054331811ec76a5c414' "$server" > validated-SHA256SUMS.txt
+          sha256sum -c validated-SHA256SUMS.txt
+          cat > release-notes.md <<'EOF'
+          修正六把刀物品上的原版解锁显示来源，让它和实际《锻造指南》＋《刀剑客》双杂志一致。保留天赋的原版战斗用途。《锻造指南》依次 10 / 15 / 25 / 40 / 55 / 75；《刀剑客》原有品质档不变。配方、数值、既有成品与模型不改。
+          独立预发行。V3.5.0 Windows 自动检查、原版简中/刀具字段对照和客户端/专服 ZIP 校验通过，尚未进游戏验证。没有改玛丽正式整合包，也不包含《屠夫屠者》新机制。
+          EOF
+          gh release create v0.7.1 "$client" "$server" validated-SHA256SUMS.txt --target "$TARGET_SHA" --title '刀系锻造 v0.7.1 · 原版字段对照' --notes-file release-notes.md --prerelease --latest=false
+          gh release view v0.7.1 --json isDraft,isPrerelease,tagName,assets,url
