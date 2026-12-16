@@ -119,3 +119,21 @@ jobs:
           $dir=Join-Path $env:BLADE_STEAM_TEMP 'refs/7DaysToDieServer_Data/Managed'
           dotnet run --project (Join-Path $d 'Verifier.csproj') --configuration Release -- (Join-Path $dir 'Assembly-CSharp.dll') (Join-Path $d 'out.json')
           if ($LASTEXITCODE -ne 0) { throw 'Pinned-native proof failed' }
+
+      - name: Compile local native adapter against official V3.5.0 references
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dotnet = (Get-Command dotnet -CommandType Application | Select-Object -First 1).Source
+          $root = Split-Path $dotnet -Parent
+          $csc = Join-Path $root 'sdk/8.0.413/Roslyn/bincore/csc.dll'
+          $netFolder = Get-ChildItem (Join-Path $root 'packs/Microsoft.NETCore.App.Ref') -Directory |
+            Where-Object { $_.Name -like '8.0.*' } | Sort-Object { [version]$_.Name } | Select-Object -Last 1
+          $net8 = Get-ChildItem (Join-Path $netFolder.FullName 'ref/net8.0/*.dll') | ForEach-Object { "-r:$($_.FullName)" }
+          $refs = Join-Path $env:BLADE_STEAM_TEMP 'refs'
+          $game = Join-Path $refs '7DaysToDieServer_Data/Managed/Assembly-CSharp.dll'
+          $unity = Join-Path $refs '7DaysToDieServer_Data/Managed/UnityEngine.CoreModule.dll'
+          $harmony = Join-Path $refs 'Mods/0_TFP_Harmony/0Harmony.dll'
+          $target = Join-Path $env:RUNNER_TEMP 'NativeBloodBreath.dll'
+          & $dotnet $csc -nologo -noconfig -nostdlib+ -deterministic+ @net8 "-r:$game" "-r:$unity" "-r:$harmony" '-target:library' "-out:$target" 'research/V09/Vol5/NativeBloodBreath.cs'
+          if ($LASTEXITCODE -ne 0) { throw 'Native API contracts do not match' }
