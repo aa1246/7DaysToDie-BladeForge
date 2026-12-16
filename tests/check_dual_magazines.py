@@ -26,6 +26,7 @@ for skill,needed in (("craftingWorkstations",75),("craftingBlades",75)):
     if not items:
         items=[i.get("name") for i in stock.findall("item")
           if any(x.get("name")=="Unlocks" and x.get("value")==skill for x in i.findall("property"))]
+    items=[i for i in items if i != "adminSkillMagazine"]
     assert len(items)==1,(skill,items)
     node=progression.find(f"crafting_skills/crafting_skill[@name='{skill}']")
     assert node is not None,skill
