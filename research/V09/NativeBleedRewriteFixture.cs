@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.IO;
+using System.Runtime.Loader;
 using System.Reflection;
 using System.Reflection.Emit;
 using HarmonyLib;
@@ -10,6 +12,12 @@ internal static class NativeBleedRewriteFixture
 {
     static int Main()
     {
+        AssemblyLoadContext.Default.Resolving+=(context,name)=>{
+            if(!name.Name.StartsWith("MonoMod.",StringComparison.Ordinal)&&!name.Name.StartsWith("Mono.Cecil",StringComparison.Ordinal))
+                return null;
+            var file=Path.Combine(AppContext.BaseDirectory,name.Name+".dll");
+            return File.Exists(file)?context.LoadFromAssemblyPath(file):null;
+        };
         var target=typeof(EntityStats).GetMethods(BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance)
             .Single(x=>x.Name=="UpdateNPCStatsOverTime"&&x.GetParameters().Length==1&&x.GetParameters()[0].ParameterType==typeof(float));
         var il=new DynamicMethod("V09Fixture",typeof(void),Type.EmptyTypes,typeof(NativeBleedRewriteFixture).Module).GetILGenerator();
