@@ -63,7 +63,7 @@ internal static class NativeBleedSource {
     var report=new List<object>();var declared=new List<object>();int count=0;
     foreach(var h in r.TypeDefinitions){
       var t=r.GetTypeDefinition(h);string type=r.GetString(t.Name);
-      if(!Match(type,@"^(EntityBuffs?|Buff(?:Value|Class|Manager|Instance|Data)|MinEventAction(?:AddBuff|RemoveBuff|[^+]*(?:Health|Damage|Buff))|MinEventParams|DamageSourceBuff)$"))continue;
+      if(!Match(type,@"^(EntityBuffs?|Buff(?:Value|Class|Manager|Instance|Data)|MinEventAction(?:AddBuff|RemoveBuff|[^+]*(?:Health|Damage|Buff))|MinEventParams|DamageSourceBuff|EntityStats|Stat|EffectManager|MinEffectController)$"))continue;
       declared.Add(new {type,fields=t.GetFields().Select(r.GetFieldDefinition).Select(x=>r.GetString(x.Name)).ToArray()});
       foreach(var mh in t.GetMethods()){
         var m=r.GetMethodDefinition(mh);var name=r.GetString(m.Name);
@@ -79,8 +79,8 @@ internal static class NativeBleedSource {
           };
           if(n<0||i+n>il.Length)throw new InvalidDataException("Bad evidence op length");
           string ident=null;
-          if(kind==OperandType.InlineField){var fref=Field(r,BitConverter.ToInt32(il,i)); if(Match(fref.Item2,@"instig|cast|owner|buff|creator|other|entity|source|cvar|damage|time"))ident=fref.Item1+"."+fref.Item2;}
-          if(kind==OperandType.InlineMethod){var call=MethodName(r,BitConverter.ToInt32(il,i));if(Match(call.name,@"Buff|Damage|CVar|Health|Stat|Update|Event|Target|Read|Write|Instig|Spawn|^\.ctor$"))ident=call.type+"."+call.name;}
+          if(kind==OperandType.InlineField){var fref=Field(r,BitConverter.ToInt32(il,i)); if(Match(fref.Item2,@"instig|cast|owner|buff|creator|other|entity|source|cvar|damage|time|health|change"))ident=fref.Item1+"."+fref.Item2;}
+          if(kind==OperandType.InlineMethod){var call=MethodName(r,BitConverter.ToInt32(il,i));if(Match(call.name,@"Buff|Damage|CVar|Health|Stat|Update|Event|Target|Read|Write|Instig|Spawn|GetValue|ModifyValue|^\.ctor$"))ident=call.type+"."+call.name;}
           if(ident!=null) evidence.Add(new {off,opcode=op.Name,ident});
           i+=n;
         }
