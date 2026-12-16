@@ -75,7 +75,7 @@ namespace BladeForgeButcherResearch
                 row.Done=true; // never turn a failed/uncertain native write into a second grant
                 int meat=0,rot=0,fat=0,leather=0;
                 if(book3&&row.Wild&&!row.Fenced&&row.First==authenticatedFinisher&&row.Meat>0)
-                    meat=(int)CleanCut.AdditionalRawMeat(row.Meat,true,true,true,true,true);
+                    meat=(int)CleanCut.AdditionalRawMeat(row.Meat,true,true,true,true,true,true);
                 if(book4&&roll1Through10!=null) {
                     int a=roll1Through10(),b=roll1Through10(),c=roll1Through10();
                     if(a is >=1 and <=10&&b is >=1 and <=10&&c is >=1 and <=10)

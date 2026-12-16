@@ -73,10 +73,10 @@ internal static class CorpseTerminalProof {
         string name=r.GetString(m.Name);
         byte[] code=pe.GetMethodBody(m.RelativeVirtualAddress).GetILBytes();
         bool named=Match(type,@"^(GameUtils|GameManager|World|Chunk|Block.*|EntityAlive|NetPackage[A-Za-z]+)$")
-            &&Match(name,@"Harvest|Corpse|ItemDrop|DamageBlock|SetBlock|RemoveBlock|^SetDead$|^SetBlockRPC$");
+            &&Match(name,@"Harvest|Corpse|ItemDrop|DamageBlock|ChangeBlocks|OnBlockDestroyedBy|SetBlock|RemoveBlock|^SetDead$|^SetBlockRPC$");
         try {
           var traces=Calls(r,code).ToArray();bodies++;
-          if(!named&&!traces.Any(s=>Match(s.name,@"^(HarvestOnAttack|collectHarvestedItem|harvestOnCompletion|ItemDropServer|DamageBlock|SetBlockRPC|SetBlocksRPC)$")))continue;
+          if(!named&&!traces.Any(s=>Match(s.name,@"^(HarvestOnAttack|collectHarvestedItem|harvestOnCompletion|ItemDropServer|DamageBlock|SetBlockRPC|SetBlocksRPC|ChangeBlocks|OnBlockDestroyedBy)$")))continue;
           var related=traces.Where(s=>Match(s.name,@"^(get_.*[Ss]erver|.*[Cc]lient.*|.*[Ss]ender.*|.*[Ee]ntity.*|.*[Bb]lock.*|.*[Hh]arvest.*|.*[Cc]orpse.*|.*[Ii]tem.*|.*[Cc]hunk.*|.*[Dd]amage.*)$"))
             .Select(s=>new{offset=s.pos,target=s.type+"."+s.name}).ToArray();
           if(related.Length==0&&!named)continue;

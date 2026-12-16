@@ -139,7 +139,7 @@ jobs:
           & $dotnet $scan $game 'dist/native-harvest.json'
           if ($LASTEXITCODE -ne 0) { throw 'Harvest scan failed' }
           $report=(Get-Content -Raw 'dist/native-harvest.json' | ConvertFrom-Json).report
-          $report | Where-Object { $_.name -match '^(HarvestOnAttack|collectHarvestedItem|DamageBlock|SetBlockRPC|SetBlocksRPC|ItemDropServer)$' -or ($_.type -match '^NetPackage' -and $_.name -eq 'ProcessPackage') } | Select-Object -First 60 | ForEach-Object {
+          $report | Where-Object { $_.name -match '^(HarvestOnAttack|collectHarvestedItem|DamageBlock|OnBlockDestroyedBy|ChangeBlocks|SetBlocks|SetBlocksOnClients|SetBlockRPC|SetBlocksRPC|ItemDropServer)$' -or ($_.type -match '^NetPackage' -and $_.name -eq 'ProcessPackage') } | Select-Object -First 100 | ForEach-Object {
             Write-Host $_.type $_.name ($_.ps -join ',')
             $_.calls | ForEach-Object {Write-Host $_.offset $_.target}
           }
