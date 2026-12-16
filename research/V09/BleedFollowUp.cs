@@ -36,7 +36,7 @@ namespace BladeForgeButcherResearch
                 return true;
             }
         }
-        internal int BonusOnNativeTick(CutKey k,long t,long id,int positiveBase,bool host,bool ownsExactBleed)
+        internal int BonusOnNativeTick(CutKey k,long t,long id,int positiveBase,bool host,bool ownsExactBleed,bool attributableWhole=true)
         {
             lock(gate){
                 if(!Valid(k,t,id)||positiveBase<=0||!host||!ownsExactBleed||
@@ -44,6 +44,8 @@ namespace BladeForgeButcherResearch
                 s.TickId=id;s.LastTime=t;
                 if(!s.Armed)return 0;
                 s.Armed=false;s.Hit=-1; // next legitimate tick only; never carry a denied bonus forward
+                // A real tick spent the proc even if the original whole damage is mixed.
+                if(!attributableWhole)return 0;
                 var owner=(k.Actor,k.Zombie);
                 if(nextBonus.TryGetValue(owner,out long cooldown)&&t<cooldown)return 0;
                 if(!nextBonus.ContainsKey(owner)&&nextBonus.Count>=limit)return 0;

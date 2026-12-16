@@ -27,6 +27,7 @@ static class BleedFollowUpChecks{
     x.ObserveHit(k,dt,2,true,true,true,true);
     C(x.BonusOnNativeTick(k,dt+1,1,damage,true,true)==(dt<=2500?Math.Min(6,damage/2):0),"window matrix");
   }
+  n+=BleedDamageBoundaryChecks.Run();
   Console.WriteLine($"{n} same-source bleed, cap and cooldown assertions passed.");
  }
 }

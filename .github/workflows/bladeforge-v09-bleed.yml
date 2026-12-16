@@ -25,5 +25,5 @@ jobs:
             <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><Deterministic>true</Deterministic></PropertyGroup>
           </Project>
           EOF
-          cp research/V09/BleedFollowUp.cs research/V09/BleedFollowUpChecks.cs "$d/"
+          cp research/V09/BleedFollowUp*.cs research/V09/BleedDamageBoundary*.cs "$d/"
           dotnet run --project "$d/probe.csproj" --configuration Release
