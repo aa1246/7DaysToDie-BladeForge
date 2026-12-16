@@ -21,8 +21,8 @@ maryBladeTangInsignia,Etched blade fitting,横刀组件,橫刀組件
 maryBladeTangInsigniaDesc,Workbench component for the Tang-style Blade. Not a weapon.,工作台可制的横刀组件，不可当作武器。,工作站可製的橫刀組件，不可當作武器。
 
 skillMaryBladeButcher,Butcher of Butchers,屠夫屠者,屠夫屠者
-skillMaryBladeButcherDesc,Volumes III–VI preview. Local host only.,第三至六卷试玩，仅本地主机。,第三至六卷試玩，僅本地主機。
-skillMaryBladeButcherLongDesc,Volumes III–VI preview. Local host only.,第三至六卷试玩，仅本地主机。,第三至六卷試玩，僅本地主機。
+skillMaryBladeButcherDesc,Volumes III–VII preview. Local host only.,第三至七卷试玩，仅本地主机。,第三至七卷試玩，僅本地主機。
+skillMaryBladeButcherLongDesc,Volumes III–VII preview. Local host only.,第三至七卷试玩，仅本地主机。,第三至七卷試玩，僅本地主機。
 maryBladeButcherRead04,Keep What You Can,屠夫屠者·卷4：留下能用的,屠夫屠者·卷4：留下能用的
 maryBladeButcherRead04Desc,"Completing an eligible fresh zombie, animal, or other corpse harvest adds 1–10 each of rotten flesh, animal fat, and leather. Each material rolls separately; once per corpse.",完成采集符合条件的新鲜丧尸、动物或其他尸体时，在原版收获之外额外获得腐肉、动物脂肪和皮革。每类分别随机1至10份，每具尸体仅一次。,完成採集符合條件的新鮮殭屍、動物或其他屍體時，在原版收穫之外額外獲得腐肉、動物脂肪和皮革。每類分別隨機1至10份，每具屍體僅一次。
 perkMaryBladeButcher04,Keep What You Can,屠夫屠者·卷4：留下能用的,屠夫屠者·卷4：留下能用的
@@ -43,3 +43,8 @@ maryBladeButcherRead06Desc,"When a direct zombie melee hit takes your health fro
 perkMaryBladeButcher06,Leave a Way Out,屠夫屠者·卷6：留条退路,屠夫屠者·卷6：留條退路
 perkMaryBladeButcher06Desc,"When a direct zombie melee hit takes your health from at least 40% to below 40%, gain 12% run speed for 3 seconds. 25-second cooldown. Positive Heartbeat and retreat run bonuses use the higher value.",遭丧尸直接近战命中，血量从40%或以上降到40%以下时，跑速提高12%，持续3秒，冷却25秒。与心跳加速只取较高值。,遭殭屍直接近戰命中，血量從40%或以上降到40%以下時，跑速提高12%，持續3秒，冷卻25秒。與心跳加速只取較高值。
 perkMaryBladeButcher06LongDesc,"When a direct zombie melee hit takes your health from at least 40% to below 40%, gain 12% run speed for 3 seconds. 25-second cooldown. Positive Heartbeat and retreat run bonuses use the higher value.",遭丧尸直接近战命中，血量从40%或以上降到40%以下时，跑速提高12%，持续3秒，冷却25秒。与心跳加速只取较高值。,遭殭屍直接近戰命中，血量從40%或以上降到40%以下時，跑速提高12%，持續3秒，冷卻25秒。與心跳加速只取較高值。
+maryBladeButcherRead07,"Two Quick, One Heavy",屠夫屠者·卷7：两轻一重,屠夫屠者·卷7：兩輕一重
+maryBladeButcherRead07Desc,"Land two direct light hits with the same knife on one zombie within 2.5 seconds, then a direct heavy hit within 2 seconds for up to 20% extra. Combined hit bonus over the incoming base is capped at 25%; six-second cooldown.",用同一把刀在2.5秒内轻击同一只丧尸两次，再于2秒内重击，额外伤害最高20%。相对入手基础伤害，连招与此击已有加成合计最高25%，冷却6秒。,用同一把刀在2.5秒內輕擊同一隻殭屍兩次，再於2秒內重擊，額外傷害最高20%。相對入手基礎傷害，連招與此擊已有加成合計最高25%，冷卻6秒。
+perkMaryBladeButcher07,"Two Quick, One Heavy",屠夫屠者·卷7：两轻一重,屠夫屠者·卷7：兩輕一重
+perkMaryBladeButcher07Desc,"Land two direct light hits with the same knife on one zombie within 2.5 seconds, then a direct heavy hit within 2 seconds for up to 20% extra. Combined hit bonus over the incoming base is capped at 25%; six-second cooldown.",用同一把刀在2.5秒内轻击同一只丧尸两次，再于2秒内重击，额外伤害最高20%。相对入手基础伤害，连招与此击已有加成合计最高25%，冷却6秒。,用同一把刀在2.5秒內輕擊同一隻殭屍兩次，再於2秒內重擊，額外傷害最高20%。相對入手基礎傷害，連招與此擊已有加成合計最高25%，冷卻6秒。
+perkMaryBladeButcher07LongDesc,"Land two direct light hits with the same knife on one zombie within 2.5 seconds, then a direct heavy hit within 2 seconds for up to 20% extra. Combined hit bonus over the incoming base is capped at 25%; six-second cooldown.",用同一把刀在2.5秒内轻击同一只丧尸两次，再于2秒内重击，额外伤害最高20%。相对入手基础伤害，连招与此击已有加成合计最高25%，冷却6秒。,用同一把刀在2.5秒內輕擊同一隻殭屍兩次，再於2秒內重擊，額外傷害最高20%。相對入手基礎傷害，連招與此擊已有加成合計最高25%，冷卻6秒。

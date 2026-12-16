@@ -24,7 +24,8 @@ namespace BladeForgeButcherResearch
         static int ownerThread;
         [ThreadStatic] static EntityPlayerLocal actor;
         [ThreadStatic] static EntityZombie zombieActor;
-        readonly record struct Scope(EntityPlayerLocal Player,EntityZombie Zombie);
+        [ThreadStatic] static ItemActionData meleeData;
+        readonly record struct Scope(EntityPlayerLocal Player,EntityZombie Zombie,ItemActionData Data);
         [ThreadStatic] static Frame active;
         sealed class Cooldown {internal long Next;}
         sealed class Frame
@@ -70,7 +71,7 @@ namespace BladeForgeButcherResearch
             return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","").ToLowerInvariant()==expected;
         }
 
-        static bool IsLocal(EntityPlayerLocal player)
+        internal static bool IsLocal(EntityPlayerLocal player)
         {
             if(Environment.CurrentManagedThreadId!=ownerThread||player==null||GameManager.IsDedicatedServer||
                 ConnectionManager.Instance?.IsServer!=true||player.isEntityRemote||player.IsDead())return false;
@@ -85,19 +86,21 @@ namespace BladeForgeButcherResearch
 
         static void BeginMelee(ItemActionData data,out Scope old)
         {
-            old=new Scope(actor,zombieActor);actor=null;zombieActor=null;
+            old=new Scope(actor,zombieActor,meleeData);actor=null;zombieActor=null;meleeData=null;
             if(active!=null)active.Noisy=true;
             try {
                 if(old.Player!=null||old.Zombie!=null)return;
                 var holder=data?.invData?.holdingEntity;
                 if(holder is EntityPlayerLocal player&&IsLocal(player)&&
-                    player.Progression?.GetProgressionValue("perkMaryBladeButcher05")?.Level==1)actor=player;
+                    (player.Progression?.GetProgressionValue("perkMaryBladeButcher05")?.Level==1||
+                    ButcherCombo.Enabled&&player.Progression?.GetProgressionValue("perkMaryBladeButcher07")?.Level==1))
+                {actor=player;meleeData=data;}
                 else if(ButcherRetreat.Enabled&&Environment.CurrentManagedThreadId==ownerThread&&
                     holder is EntityZombie z&&!z.isEntityRemote)zombieActor=z;
             }catch(Exception){}
         }
         static Exception EndMelee(Scope __state,Exception __exception)
-        {actor=__state.Player;zombieActor=__state.Zombie;return __exception;}
+        {actor=__state.Player;zombieActor=__state.Zombie;meleeData=__state.Data;return __exception;}
 
         static void NativeDamage(EntityAlive __instance,DamageSource __0)
         {
@@ -119,12 +122,13 @@ namespace BladeForgeButcherResearch
             entry.c.opcode=OpCodes.Ldarg;
             entry.c.operand=(short)22;
             code.Insert(entry.i+1,new CodeInstruction(OpCodes.Ldarg,(short)23));
-            code.Insert(entry.i+2,new CodeInstruction(OpCodes.Call,typeof(ButcherBloodBreath).GetMethod(nameof(Strike),Flags)));
+            code.Insert(entry.i+2,new CodeInstruction(OpCodes.Ldarg,(short)4));
+            code.Insert(entry.i+3,new CodeInstruction(OpCodes.Call,typeof(ButcherBloodBreath).GetMethod(nameof(Strike),Flags)));
             patchedCall=true;
             return code;
         }
 
-        static int Strike(Entity victim,DamageSource source,int strength,bool critical,float impulse,bool graze,bool forced)
+        static int Strike(Entity victim,DamageSource source,int strength,bool critical,float impulse,bool graze,bool forced,float baseline)
         {
             var player=actor;
             Frame f=null;
@@ -140,12 +144,28 @@ namespace BladeForgeButcherResearch
             ButcherRetreat.Witness retreat=null;
             if(!graze&&!forced&&strength>0&&ButcherRetreat.Enabled)
                 try {retreat=ButcherRetreat.StartStrike(zombieActor,victim,source);}catch(Exception){}
+            ButcherCombo.Ticket combo=null;
+            if(!graze&&!forced&&strength>0&&ButcherCombo.Enabled&&player!=null)try {
+                combo=ButcherCombo.StartHit(player,meleeData,f?.Target,source,strength,baseline);
+            }catch(Exception){}
             int result;
-            try {result=victim.DamageEntity(source,strength,critical,impulse);}
-            finally {if(f!=null)active=null;ButcherRetreat.Clear(retreat);}
+            bool returned=false;
+            try {
+                result=victim.DamageEntity(source,strength+(combo?.Extra??0),critical,impulse);
+                returned=true;
+            }
+            finally {
+                if(f!=null)active=null;
+                ButcherRetreat.Clear(retreat);
+                if(combo!=null&&!returned)ButcherCombo.EndHit(combo,false);
+            }
+            if(combo!=null)try {
+                ButcherCombo.EndHit(combo,f.Calls==1&&!f.Noisy&&result>0&&f.Target.Health<f.Health&&IsLocal(player));
+            }catch(Exception){ButcherCombo.EndHit(combo,false);}
             if(retreat!=null)try {ButcherRetreat.EndStrike(retreat,result);}catch(Exception){}
             if(f!=null&&!f.Noisy&&result>0)try {
-                if(!IsLocal(player)||f.Target.Health>0||!f.Target.IsDead())return result;
+                if(!IsLocal(player)||f.Target.Health>0||!f.Target.IsDead()||
+                    player.Progression?.GetProgressionValue("perkMaryBladeButcher05")?.Level!=1)return result;
                 var cd=cooldowns.GetValue(player,_=>new Cooldown());
                 long now=time.ElapsedMilliseconds;
                 if(ButcherBreathRules.TryRestore(f.Health,f.Target.Health,f.Target.IsDead(),f.Calls,!f.Noisy,

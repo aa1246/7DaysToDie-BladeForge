@@ -119,7 +119,8 @@ namespace MaryBladeForge.Gameplay
             {
                 bool breath = global::BladeForgeButcherResearch.ButcherBloodBreath.TryInstall();
                 bool retreat = breath && global::BladeForgeButcherResearch.ButcherRetreat.TryInstall();
-                Debug.Log($"[MaryBladeForge] Butcher local-host: V={breath}; VI={retreat}");
+                bool combo = breath && global::BladeForgeButcherResearch.ButcherCombo.TryInstall();
+                Debug.Log($"[MaryBladeForge] Butcher local-host: V={breath}; VI={retreat}; VII={combo}");
             }
             catch (Exception ex)
             {
