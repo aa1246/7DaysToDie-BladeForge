@@ -97,13 +97,18 @@ namespace MaryBladeForge.Gameplay
             // state; there are no custom network packets and a dedicated server does not render.
             try { CombatInheritanceHook.Install(); }
             catch (Exception ex) { Debug.LogWarning("[MaryBladeForge] Scoped combat inheritance unavailable: " + ex.Message); }
+            bool guestBreath = false, retreatGuest = false, meal = false;
             try
             {
-                bool guestBreath=global::BladeForgeButcherResearch.ButcherBreathMultiplayer.TryInstall();
+                guestBreath=global::BladeForgeButcherResearch.ButcherBreathMultiplayer.TryInstall();
                 Debug.Log($"[MaryBladeForge] Butcher guest V={guestBreath}");
             }
             catch(Exception ex) { Debug.LogWarning("[MaryBladeForge] Butcher guest V unavailable: " + ex.Message); }
-            if (GameManager.IsDedicatedServer) return;
+            if (GameManager.IsDedicatedServer)
+            {
+                global::BladeForgeButcherResearch.ButcherSessionStatus.Install(guestBreath, false, false);
+                return;
+            }
             bool wild = false;
             // Biome witness and corpse harvesting are local-host only.
             try
@@ -125,7 +130,7 @@ namespace MaryBladeForge.Gameplay
             {
                 bool breath = global::BladeForgeButcherResearch.ButcherBloodBreath.TryInstall();
                 bool retreat = breath && global::BladeForgeButcherResearch.ButcherRetreat.TryInstall();
-                bool retreatGuest = retreat && global::BladeForgeButcherResearch.ButcherRetreatRemote.TryInstall();
+                retreatGuest = retreat && global::BladeForgeButcherResearch.ButcherRetreatRemote.TryInstall();
                 Debug.Log($"[MaryBladeForge] Butcher guest VI={retreatGuest}");
                 bool combo = breath && global::BladeForgeButcherResearch.ButcherCombo.TryInstall();
                 bool opening = global::BladeForgeButcherResearch.ButcherOpening.TryInstall(wild,breath);
@@ -139,10 +144,13 @@ namespace MaryBladeForge.Gameplay
 
             try
             {
-                bool meal = global::BladeForgeButcherResearch.ButcherMeal.TryInstall();
+                meal = global::BladeForgeButcherResearch.ButcherMeal.TryInstall();
                 Debug.Log($"[MaryBladeForge] Butcher local-host set bonus={meal}");
             }
             catch (Exception ex) { Debug.LogWarning("[MaryBladeForge] Butcher set bonus unavailable: " + ex.Message); }
+
+            try { global::BladeForgeButcherResearch.ButcherSessionStatus.Install(guestBreath, retreatGuest, meal); }
+            catch (Exception ex) { Debug.LogWarning("[MaryBladeForge] Session diagnostics unavailable: " + ex.Message); }
 
             // Separately installed visual features never gate the native item or wear hook.
             try { global::MaryBladeForge.SeaxAppearance.Initialize(mod); }

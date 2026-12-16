@@ -1,0 +1,40 @@
+"""Release checks for the dual-end support descriptions and build identity."""
+import csv
+import io
+from pathlib import Path
+import re
+import sys
+import zipfile
+
+root = Path(__file__).resolve().parents[1]
+status = (root / 'src/ButcherSessionStatus.cs').read_text()
+tag = re.search(r'const string Build = "([^"]+)";', status).group(1)
+assert tag == sys.argv[1]
+assert 'PlayerSpawnedInWorld.RegisterHandler(OnSpawn)' in status
+assert 'if (!data.IsLocalPlayer) return;' in status
+assert 'WorldStaticData.AllConfigsReceivedAndLoaded()' in status
+assert 'GameUpdate' not in status and 'NetPackage' not in status
+loc = 'BladeForge/Config/Localization.csv'
+dll = 'BladeForge/BladeForge.dll'
+source = (root / loc).read_bytes()
+rows = list(csv.DictReader(io.StringIO(source.decode('utf-8'))))
+by_key = {r['Key']: r for r in rows}
+assert len(by_key) == len(rows)
+for vol in range(1, 8):
+    for key in (f'maryBladeButcherRead{vol:02d}Desc',
+                f'perkMaryBladeButcher{vol:02d}Desc',
+                f'perkMaryBladeButcher{vol:02d}LongDesc'):
+        row = by_key[key]
+        assert None not in row, key
+        flags = ('matching BladeForge builds', '支持联机', '支援連線') if vol in (5, 6) else ('Local host only', '联机客机不生效', '連線客機不生效')
+        for lang, flag in zip(('english','schinese','tchinese'), flags):
+            assert flag in row[lang], (key, lang)
+for side in ('client','server'):
+    archives = list(Path(sys.argv[2]).glob(f'BladeForge-v*-{side}-PC-V3.5.0.zip'))
+    assert len(archives) == 1
+    with zipfile.ZipFile(archives[0]) as archive:
+        assert archive.read(loc) == source
+        assembly = archive.read(dll)
+        assert assembly == (root / dll).read_bytes()
+        assert tag.encode('utf-16le') in assembly, side
+print('Verified 63 localized book descriptions, the packaged build ID and identical dual-end DLLs.')
