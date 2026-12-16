@@ -1,0 +1,29 @@
+name: Verify v0.9 Butcher sourced bleed continuation
+on:
+  push:
+    branches: ['开发-v0.9']
+    paths: ['research/V09/BleedFollowUp*.cs', '.github/workflows/bladeforge-v09-bleed.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'aa1246/7DaysToDie-BladeForge'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run deterministic same-source bleed proof (.NET 8)
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$(mktemp -d)"
+          cat > "$d/probe.csproj" <<'EOF'
+          <Project Sdk="Microsoft.NET.Sdk">
+            <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><Deterministic>true</Deterministic></PropertyGroup>
+          </Project>
+          EOF
+          cp research/V09/BleedFollowUp.cs research/V09/BleedFollowUpChecks.cs "$d/"
+          dotnet run --project "$d/probe.csproj" --configuration Release
