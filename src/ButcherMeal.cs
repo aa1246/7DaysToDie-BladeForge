@@ -11,6 +11,7 @@ namespace BladeForgeButcherResearch
     {
         const string Owner = "aa1246.mary.bladeforge.butcher.meal";
         internal const string Cooldown = "buffMaryBladeButcherMealCooldown";
+        internal const string RemoteRules = "buffMaryBladeButcherMealRemoteV1";
         const string PendingFood = "$foodAmountAdd";
         static int gameThread;
         internal struct Witness
@@ -53,10 +54,21 @@ namespace BladeForgeButcherResearch
         static bool Local(EntityPlayerLocal p)
         {
             var world=p?.world;
-            return p!=null && !p.isEntityRemote && !p.IsDead() && !GameManager.IsDedicatedServer &&
-                Thread.CurrentThread.ManagedThreadId==gameThread && world!=null && !world.IsEditor() &&
-                !world.IsRemote() && ReferenceEquals(GameManager.Instance?.World,world) &&
-                ReferenceEquals(world.GetPrimaryPlayer(),p) && ConnectionManager.Instance?.IsServer==true;
+            if(p==null || p.isEntityRemote || p.IsDead() || GameManager.IsDedicatedServer ||
+                Thread.CurrentThread.ManagedThreadId!=gameThread || world==null || world.IsEditor() ||
+                !ReferenceEquals(GameManager.Instance?.World,world) ||
+                !ReferenceEquals(world.GetPrimaryPlayer(),p))return false;
+            var connection=ConnectionManager.Instance;
+            if (!world.IsRemote())return connection?.IsServer==true;
+            if (connection?.IsClient!=true || !connection.IsConnected ||
+                !WorldStaticData.AllConfigsReceivedAndLoaded()) return false;
+
+            // V3.5 replaces BuffManager with the authenticated world's actual
+            // buffs XML on join. A local or previous-session definition alone
+            // is not sufficient; the current config must have come from the host.
+            var origin=WorldStaticData.getLoadInfoForName("buffs",out _);
+            return origin?.WasReceivedFromServer==WorldStaticData.EClientFileState.Received &&
+                BuffManager.Buffs!=null && BuffManager.GetBuff(RemoteRules)!=null;
         }
         static Witness Capture(ItemActionEat action,EntityPlayerLocal p,ItemStack lookup)
         {

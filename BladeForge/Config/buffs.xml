@@ -6,5 +6,10 @@
       <stack_type value="ignore"/>
       <duration value="120"/>
     </buff>
+    <!-- This definition is not applied to entities. The host's real synced buffs.xml advertises the personal meal rule. -->
+    <buff name="buffMaryBladeButcherMealRemoteV1" hidden="true">
+      <stack_type value="ignore"/>
+      <duration value="1"/>
+    </buff>
   </append>
 </configs>

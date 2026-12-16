@@ -14,6 +14,9 @@ static class Checks
     {
         var p=new EntityPlayerLocal(); var w=new World{Player=p}; p.world=w;
         GameManager.Instance.World=w; GameManager.IsDedicatedServer=false;ConnectionManager.Instance.IsServer=true;
+        ConnectionManager.Instance.IsClient=false;ConnectionManager.Instance.IsConnected=false;
+        WorldStaticData.Done=false;WorldStaticData.BuffOrigin.WasReceivedFromServer=WorldStaticData.EClientFileState.None;
+        BuffManager.Buffs.Clear();
         p.inventory.Stack=new ItemStack{count=count,itemValue=new ItemValue{type=81,ItemClass=new ItemClass{Name=item}}};
         var data=new ItemActionEat.MyInventoryData{bEatingStarted=true,invData=new ItemInventoryData{holdingEntity=p,itemStack=p.inventory.Stack}};
         return (p,data);
@@ -24,6 +27,16 @@ static class Checks
         p.Buffs.Pending+=basePoints; p.Buffs.Digest=digest;
         if(consume)p.inventory.Stack.count--;
         ButcherMeal.AfterHeld(w);
+    }
+    static void Join(World world,WorldStaticData.EClientFileState source, bool ready,bool marker)
+    {
+        world.Remote=true;
+        ConnectionManager.Instance.IsServer=false;
+        ConnectionManager.Instance.IsClient=true;
+        ConnectionManager.Instance.IsConnected=true;
+        WorldStaticData.Done=ready;
+        WorldStaticData.BuffOrigin.WasReceivedFromServer=source;
+        if(marker)BuffManager.Buffs[ButcherMeal.RemoteRules]=new object();
     }
     static void Main()
     {
@@ -58,7 +71,25 @@ static class Checks
         Eat(p,d,10,digest:false);Check(Same(p.Buffs.Pending,10),"dying processor ignored");
         (p,d)=Setup();d.bEatingStarted=false;Eat(p,d,10);Check(Same(p.Buffs.Pending,10),"cancelled/native duplicate completion ignored");
         (p,d)=Setup();d.indexInEntityOfAction=1;Eat(p,d,10);Check(Same(p.Buffs.Pending,10),"not a primary food action");
-        (p,d)=Setup();p.world.Remote=true;Eat(p,d,10);Check(Same(p.Buffs.Pending,10),"remote client is vanilla");
+        (p,d)=Setup();p.world.Remote=true;Eat(p,d,10);Check(Same(p.Buffs.Pending,10),"remote world without client connection is vanilla");
+        foreach(var source in Enum.GetValues<WorldStaticData.EClientFileState>())
+        foreach(var ready in new[]{false,true})
+        foreach(var marker in new[]{false,true})
+        {
+            (p,d)=Setup();Join(p.world,source,ready,marker);
+            Eat(p,d,10);
+            bool allowed=source==WorldStaticData.EClientFileState.Received && ready && marker;
+            Check(Same(p.Buffs.Pending,allowed?12:10)&&p.Buffs.Cool==allowed,"new host XML + completed sync only "+source);
+        }
+        (p,d)=Setup();Join(p.world,WorldStaticData.EClientFileState.Received,true,true);
+        p.isEntityRemote=true;Eat(p,d,10);Check(Same(p.Buffs.Pending,10),"never apply to a remote actor");
+        (p,d)=Setup();Join(p.world,WorldStaticData.EClientFileState.Received,true,true);
+        p.world.Player=new EntityPlayerLocal();Eat(p,d,10);Check(Same(p.Buffs.Pending,10),"never apply to a non-owning player");
+        (p,d)=Setup();Join(p.world,WorldStaticData.EClientFileState.Received,true,true);
+        var inFlight=default(ButcherMeal.Witness);ButcherMeal.BeforeHeld(action,d,ref inFlight);
+        ConnectionManager.Instance.IsConnected=false;p.Buffs.Digest=true;p.Buffs.Pending=10;p.inventory.Stack.count--;
+        ButcherMeal.AfterHeld(inFlight);
+        Check(Same(p.Buffs.Pending,10)&&!p.Buffs.Cool,"disconnect during stock action denies bonus");
         (p,d)=Setup();GameManager.IsDedicatedServer=true;Eat(p,d,10);Check(Same(p.Buffs.Pending,10),"dedicated is vanilla");
         (p,d)=Setup();p.world.Editor=true;Eat(p,d,10);Check(Same(p.Buffs.Pending,10),"editor is vanilla");
         (p,d)=Setup();p.Buffs.RejectCooldown=true;Eat(p,d,10);Check(Same(p.Buffs.Pending,10),"no grant if cooldown fails");
@@ -87,7 +118,19 @@ public struct Vector3i {}
 public class GameManager { public static readonly GameManager Instance=new(); public static bool IsDedicatedServer;public World World; }
 public class World { public bool Remote,Editor;public EntityPlayerLocal Player;
     public bool IsRemote()=>Remote;public bool IsEditor()=>Editor;public EntityPlayerLocal GetPrimaryPlayer()=>Player; }
-public class ConnectionManager {public static ConnectionManager Instance=new();public bool IsServer=true;}
+public class ConnectionManager {public static ConnectionManager Instance=new();public bool IsServer=true,IsClient,IsConnected;}
+public static class WorldStaticData {
+    public enum EClientFileState {None,Received,LoadLocal}
+    public class Info {public EClientFileState WasReceivedFromServer;}
+    public static readonly Info BuffOrigin=new();
+    public static bool Done;
+    public static bool AllConfigsReceivedAndLoaded()=>Done;
+    public static Info getLoadInfoForName(string name,out int idx){idx=0;return name=="buffs"?BuffOrigin:null;}
+}
+public static class BuffManager {
+    public static readonly Dictionary<string,object> Buffs=new();
+    public static object GetBuff(string key)=>Buffs.TryGetValue(key,out var value)?value:null;
+}
 public class ItemClass {public string Name;public string GetItemName()=>Name;}
 public class ItemValue {public int type,MaxUseTimes; public ItemClass ItemClass;}
 public class ItemStack {public int count; public ItemValue itemValue;}
