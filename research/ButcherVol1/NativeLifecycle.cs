@@ -42,7 +42,7 @@ internal static class NativeScan {
         OperandType.InlineSwitch=>checked(4+4*BitConverter.ToInt32(body,i)),_=>4
       };
       if(k<0||i+k>body.Length)throw new InvalidDataException($"bad opcode/operand {opcode}");
-      if(op==OpCodes.Call||op==OpCodes.Callvirt||op==OpCodes.Newobj){
+      if(op==OpCodes.Call||op==OpCodes.Callvirt||op==OpCodes.Newobj||op==OpCodes.Ldftn||op==OpCodes.Ldvirtftn){
         var (type,name)=MethodName(r,BitConverter.ToInt32(body,i));yield return(offset,type,name);
       }
       i+=k;
@@ -50,9 +50,18 @@ internal static class NativeScan {
   }
   public static void Main(string[] args) {
     using var file=File.OpenRead(args[0]);using var pe=new PEReader(file);var r=pe.GetMetadataReader();
-    var list=new List<object>();var parsed=0;var errors=0;
+    var list=new List<object>();var enums=new Dictionary<string,Dictionary<string,int>>();var parsed=0;var errors=0;
     foreach(var h in r.TypeDefinitions) {
       var t=r.GetTypeDefinition(h);string type=r.GetString(t.Name);
+      if(!t.BaseType.IsNil && TypeName(r,t.BaseType)=="Enum" && Match(type,"Spawn|Remove|Unload")) {
+        var values=new Dictionary<string,int>();
+        foreach(var fh in t.GetFields()) {
+          var field=r.GetFieldDefinition(fh);var ch=field.GetDefaultValue();if(ch.IsNil)continue;
+          var c=r.GetConstant(ch);var v=r.GetBlobReader(c.Value);if(c.TypeCode==ConstantTypeCode.Int32)values[r.GetString(field.Name)]=v.ReadInt32();
+          else if(c.TypeCode==ConstantTypeCode.Byte)values[r.GetString(field.Name)]=v.ReadByte();
+        }
+        if(values.Count>0)enums[type]=values;
+      }
       if(!Match(type,@"^ItemAction|^Damage(?:Source|Response)|^Entity(?:Alive|Animal|Factory|Player|Class|Creation)|^World|^EntitySpawner|^Biome|^SpawnManager|^GameManager$|^NetPackage(?:Damage|RangeCheckDamage|Entity|Player)|^Projectile|^Chunk|^AIDirector|^MinEventAction.*(?:Damage|Buff)|^EffectManager$|^Stat$"))continue;
       foreach(var mh in t.GetMethods()) {
         var m=r.GetMethodDefinition(mh);var name=r.GetString(m.Name);
@@ -68,7 +77,7 @@ internal static class NativeScan {
       }
     }
     if(parsed<10||errors!=0||list.Count<4)throw new Exception($"unexpected metadata collection: parsed={parsed}, errors={errors}, rows={list.Count}");
-    File.WriteAllText(args[1],JsonSerializer.Serialize(new { inspectedMethods=parsed,relevantRows=list.Count,ilParserErrors=errors,gameplayTested=false,methods=list },
+    File.WriteAllText(args[1],JsonSerializer.Serialize(new { inspectedMethods=parsed,relevantRows=list.Count,ilParserErrors=errors,gameplayTested=false,enums,methods=list },
       new JsonSerializerOptions{WriteIndented=true})+"\n");
     Console.WriteLine($"Metadata-only scan: {parsed} methods, {list.Count} relevant; no assertions of host attribution.");
   }

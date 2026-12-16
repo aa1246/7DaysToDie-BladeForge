@@ -47,10 +47,11 @@ for e in groups:
         rec=all_context.setdefault(k2,{"lineage":lineage(k2),"class":ps.get("Class"),"tags":ps.get("Tags"),"groups":[]})
         rec["groups"].append(k)
         if k in spawn_refs:hits[k2]=rec
-report={"gameplayTested":False,"productionEnabled":False,"known":matches,"biomeSpawnGroupCount":len(spawn_refs),"animalClassCandidates":hits,"animalGroupCoverage":all_context,"note":"Class membership is a candidate allowlist, not evidence of this object's actual origin."}
+report={"gameplayTested":False,"productionEnabled":False,"known":matches,"nativeLifecycleEnums":j["enums"],"biomeSpawnGroupCount":len(spawn_refs),"animalClassCandidates":hits,"animalGroupCoverage":all_context,"note":"Class membership is a candidate allowlist, not evidence of this object's actual origin."}
 output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 for m in matches:
     if m["type"] in ("EntityAlive","World","WorldBase","EntityFactory","NetPackageRangeCheckDamageEntity") or any(c["method"] in ("SetSpawnerSource","SpawnEntityInWorld","damageEntityLocal","ApplyLocalBodyDamage","set_Health") for c in m["calls"]):
         print(m["type"],m["method"],m["parameters"],[(c["offset"],c["type"],c["method"]) for c in m["calls"] if c["method"] in ("SetSpawnerSource","SpawnEntityInWorld","OnEntityLoaded","OnEntityUnload","RemoveEntity","GetEntity","ApplyLocalBodyDamage","DamageEntity","damageEntityLocal","ProcessDamageResponseLocal","set_Health","get_Health","ProcessDamageResponse")])
 print("Natural biome group references:",len(spawn_refs),"animal classes from those groups:",hits)
 print("Animal groups including non-biome refs:",all_context)
+print("Native lifecycle enums:",j["enums"])
