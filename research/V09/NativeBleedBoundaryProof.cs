@@ -107,7 +107,7 @@ internal static class NativeBleedBoundaryProof {
         Unique("Entity.DamageEntity","callvirt",254);
         Console.WriteLine("Verified six unique native anchors in NPC stat update.");
         Console.WriteLine("Body digest: "+Convert.ToHexString(SHA256.HashData(il)).ToLowerInvariant());
-        foreach(var x in boundary.Where(x=>x.off>=145&&x.off<=260))
+        foreach(var x in boundary.Where(x=>x.off>=65&&x.off<=260))
           Console.WriteLine($"NPC {x.off}: {x.op} {x.ident} {x.arg}");
         report.Add(new {type,method=name,parameters=ps,symbols=evidence});
       }
