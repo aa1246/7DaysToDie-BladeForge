@@ -42,7 +42,7 @@ namespace BladeForgeButcherResearch
                 }
                 session.Ledger.Observe(e);
             }, block=>{
-                if(block.Owner.Progression?.GetProgressionValue("perkMaryBladeButcher04")?.Level!=1)return;
+                if(block.Owner.Progression?.GetProgressionValue(ButcherHarvestInterest.Book4)?.Level!=1)return;
                 int rot=rollMaterial(),fat=rollMaterial(),leather=rollMaterial();
                 if(rot is <1 or >10||fat is <1 or >10||leather is <1 or >10)return;
                 NativeCorpseBackpack.TrySettleHostOverflow(new CorpseOverflowEvent(),block.World,block.Owner,

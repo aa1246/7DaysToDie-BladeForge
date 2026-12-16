@@ -97,6 +97,11 @@ namespace BladeForgeButcherResearch
                 // has no vanilla harvest table; require an actual harvesting tool here
                 // rather than treat any cosmetic destruction as material collection.
                 if(!stockHarvest&&(!(body is EntityZombie)||__1==null||!__1.ContainsKey("Butcher")))return;
+                var progression=player.Progression;
+                if(progression==null||!ButcherHarvestInterest.ObserveEntity(
+                    progression.GetProgressionValue(ButcherHarvestInterest.Book3)?.Level==1,
+                    progression.GetProgressionValue(ButcherHarvestInterest.Book4)?.Level==1,
+                    stockHarvest&&EntityClass.list[body.entityClass].bIsAnimalEntity,info.bKilled))return;
                 int maximum=EntityClass.list[body.entityClass].DeadBodyHitPoints;
                 if(maximum<=0||info.damageMax!=maximum||float.IsNaN(info.damageTotalOfTarget)||
                     float.IsInfinity(info.damageTotalOfTarget)||body.DeathHealth==int.MinValue||

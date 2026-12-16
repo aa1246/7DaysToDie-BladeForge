@@ -4,6 +4,9 @@
  </PropertyGroup>
  <ItemGroup>
   <Compile Include="../../src/ButcherNativeCorpseBackpack.cs"/>
+  <Compile Include="../../src/ButcherHarvestInterest.cs"/>
+  <Compile Include="../../src/ButcherNativeHarvestActionFence.cs"/>
+  <Compile Include="../../src/ButcherCleanCut.cs"/>
   <Compile Include="../../src/ButcherTypes.cs"/>
   <Compile Include="../../src/ButcherCorpseOverflowEvent.cs"/>
   <Compile Include="../../src/ButcherBundleDelivery.cs"/>

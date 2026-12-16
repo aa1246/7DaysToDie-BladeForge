@@ -52,8 +52,8 @@ namespace BladeForgeButcherResearch
             }
             if(!observed.Last)return;
 
-            bool book3=owner.Progression?.GetProgressionValue("perkMaryBladeButcher03")?.Level==1;
-            bool book4=owner.Progression?.GetProgressionValue("perkMaryBladeButcher04")?.Level==1;
+            bool book3=owner.Progression?.GetProgressionValue(ButcherHarvestInterest.Book3)?.Level==1;
+            bool book4=owner.Progression?.GetProgressionValue(ButcherHarvestInterest.Book4)?.Level==1;
             int meat=CleanCut.AdditionalRawMeat(lane.StockMeat,book3,true,true,true,eligible.WildAnimal,
                 lane.Exact&&lane.Fence.Exact);
             int rot=0,fat=0,leather=0;

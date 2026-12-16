@@ -111,6 +111,8 @@ namespace BladeForgeButcherResearch
             var world=GameManager.Instance?.World;
             var owner=world?.GetPrimaryPlayer();
             if(owner==null||__1!=owner.entityId||owner.isEntityRemote||owner.IsDead()||world.IsEditor())return;
+            if(!ButcherHarvestInterest.ObserveBlock(
+                owner.Progression?.GetProgressionValue(ButcherHarvestInterest.Book4)?.Level==1))return;
             active=__state=new HitFrame{World=world,Owner=owner,Details=__12,Tools=__17};
             }catch(Exception){if(active!=null)active.Invalid=true;}
         }

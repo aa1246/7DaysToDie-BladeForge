@@ -17,8 +17,38 @@ static class BusySwingChecks
             player, new HarvestReward(0, 3, 4, 8));
     }
 
+    static void CheckCaptureScope()
+    {
+        var row=0;
+        foreach(var book3 in new[]{false,true})
+        foreach(var book4 in new[]{false,true})
+        foreach(var animal in new[]{false,true})
+        foreach(var terminal in new[]{false,true})
+        {
+            // Bit order of the explicit expected table:
+            // vol III, vol IV, stock animal, terminal.
+            bool[] expected={false,false,false,false,false,true,false,true,
+                             false,false,true,true,false,true,true,true};
+            Ensure(ButcherHarvestInterest.ObserveEntity(book3,book4,animal,terminal)==expected[row++],
+                "corpse capture scope "+row);
+        }
+        Ensure(!ButcherHarvestInterest.ObserveBlock(false)&&ButcherHarvestInterest.ObserveBlock(true),
+            "only vol IV observes corpse blocks");
+        var fence=new NativeHarvestActionFence();
+        Ensure(fence.Observe(40,50,50,true)&&fence.Closed&&!fence.Exact,"IV terminal-only event accepted");
+        Ensure(!fence.Observe(40,50,50,true),"IV terminal duplicate not accepted");
+        Ensure(CleanCut.AdditionalRawMeat(8,true,true,true,true,true,fence.Exact)==0,
+            "late reader cannot claim unobserved III meat");
+        var full=new NativeHarvestActionFence();
+        Ensure(full.Observe(0,40,50,false)&&full.Observe(40,50,50,true)&&full.Exact,
+            "III still observes the whole animal");
+        Ensure(CleanCut.AdditionalRawMeat(8,true,true,true,true,true,full.Exact)==3,
+            "full original meat bonus unchanged");
+    }
+
     public static void Main()
     {
+        CheckCaptureScope();
         var player = new EntityPlayerLocal();
         var world = new World { Player = player };
         var manager = new GameManager { World = world };
@@ -52,7 +82,7 @@ static class BusySwingChecks
         GameManager.IsDedicatedServer = false;
         ConnectionManager.Instance.IsServer = false;
         Ensure(!Hit(player, new CorpseOverflowEvent()), "non-host unchanged");
-        Console.WriteLine("Busy terminal harvest and stock overflow: 13 checks passed.");
+        Console.WriteLine("Harvest interest, complete-corpse proof, and stock overflow: 35 checks passed.");
     }
 }
 
