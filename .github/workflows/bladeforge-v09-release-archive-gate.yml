@@ -1,0 +1,17 @@
+name: Verify v0.9 complete installation archive gate
+on:
+  push:
+    branches: ['开发-v0.9']
+    paths: ['.github/workflows/bladeforge-v09-release-archive-gate.yml', 'research/V09/*butcher_archive.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fixture:
+    if: github.repository == 'aa1246/7DaysToDie-BladeForge'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 research/V09/test_butcher_archive.py
