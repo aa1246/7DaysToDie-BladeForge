@@ -98,11 +98,11 @@ namespace MaryBladeForge.Gameplay
             try { CombatInheritanceHook.Install(); }
             catch (Exception ex) { Debug.LogWarning("[MaryBladeForge] Scoped combat inheritance unavailable: " + ex.Message); }
             if (GameManager.IsDedicatedServer) return;
-            // Playtest enables Volumes 3 and 4 for local hosts only.
+            bool wild = false;
+            // Biome witness and corpse harvesting are local-host only.
             try
             {
                 var butcherRoll = new System.Random();
-                bool wild = false;
                 try { wild = global::BladeForgeButcherResearch.ButcherWildOrigin.TryInstall(); }
                 catch (Exception ex) { Debug.LogWarning("[MaryBladeForge] Wild-spawn witness unavailable: " + ex.Message); }
                 bool ready = global::BladeForgeButcherResearch.NativeHostCorpseRouter.TryInstall(
@@ -120,7 +120,8 @@ namespace MaryBladeForge.Gameplay
                 bool breath = global::BladeForgeButcherResearch.ButcherBloodBreath.TryInstall();
                 bool retreat = breath && global::BladeForgeButcherResearch.ButcherRetreat.TryInstall();
                 bool combo = breath && global::BladeForgeButcherResearch.ButcherCombo.TryInstall();
-                Debug.Log($"[MaryBladeForge] Butcher local-host: V={breath}; VI={retreat}; VII={combo}");
+                bool opening = global::BladeForgeButcherResearch.ButcherOpening.TryInstall(wild,breath);
+                Debug.Log($"[MaryBladeForge] Butcher local-host: I={opening}; V={breath}; VI={retreat}; VII={combo}");
             }
             catch (Exception ex)
             {

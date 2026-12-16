@@ -14,6 +14,7 @@ namespace BladeForgeButcherResearch
         {
             internal readonly World World;
             internal readonly int Id;
+            internal readonly ButcherOpeningAnimal FirstHit=new();
             internal Origin(World world,int id){World=world;Id=id;}
         }
         static readonly ConditionalWeakTable<EntityAlive,Origin> origins=new();
@@ -63,9 +64,13 @@ namespace BladeForgeButcherResearch
             if(__0 is EntityAlive animal)origins.Remove(animal);
         }
 
-        internal static bool Verified(World world,EntityAlive animal)=>
+        internal static bool Verified(World world,EntityAlive animal)=>Find(world,animal)!=null;
+
+        static Origin Find(World world,EntityAlive animal)=>
             world!=null&&animal!=null&&origins.TryGetValue(animal,out var origin)&&
             ReferenceEquals(world,origin.World)&&origin.Id==animal.entityId&&
-            ReferenceEquals(world.GetEntity(animal.entityId),animal);
+            ReferenceEquals(world.GetEntity(animal.entityId),animal)?origin:null;
+
+        internal static ButcherOpeningAnimal Opening(World world,EntityAlive animal)=>Find(world,animal)?.FirstHit;
     }
 }

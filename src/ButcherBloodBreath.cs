@@ -92,7 +92,7 @@ namespace BladeForgeButcherResearch
                 if(old.Player!=null||old.Zombie!=null)return;
                 var holder=data?.invData?.holdingEntity;
                 if(holder is EntityPlayerLocal player&&IsLocal(player)&&
-                    (player.Progression?.GetProgressionValue("perkMaryBladeButcher05")?.Level==1||
+                    (ButcherOpening.Enabled||player.Progression?.GetProgressionValue("perkMaryBladeButcher05")?.Level==1||
                     ButcherCombo.Enabled&&player.Progression?.GetProgressionValue("perkMaryBladeButcher07")?.Level==1))
                 {actor=player;meleeData=data;}
                 else if(ButcherRetreat.Enabled&&Environment.CurrentManagedThreadId==ownerThread&&
@@ -105,6 +105,7 @@ namespace BladeForgeButcherResearch
         static void NativeDamage(EntityAlive __instance,DamageSource __0)
         {
             ButcherRetreat.ObserveDamage(__instance,__0);
+            ButcherOpening.Observe(__instance,__0);
             var f=active;
             if(f==null||!ReferenceEquals(f.Target,__instance))return;
             f.Calls++;
@@ -148,15 +149,20 @@ namespace BladeForgeButcherResearch
             if(!graze&&!forced&&strength>0&&ButcherCombo.Enabled&&player!=null)try {
                 combo=ButcherCombo.StartHit(player,meleeData,f?.Target,source,strength,baseline);
             }catch(Exception){}
-            int result;
+            ButcherOpening.Ticket opening=null;
+            if(!graze&&!forced&&strength>0&&ButcherOpening.Enabled)try {
+                opening=ButcherOpening.Start(player??ButcherOpening.Ranged,victim,source,strength);
+            }catch(Exception){}
+            int result=0;
             bool returned=false;
             try {
-                result=victim.DamageEntity(source,strength+(combo?.Extra??0),critical,impulse);
+                result=victim.DamageEntity(source,strength+(combo?.Extra??0)+(opening?.Extra??0),critical,impulse);
                 returned=true;
             }
             finally {
                 if(f!=null)active=null;
                 ButcherRetreat.Clear(retreat);
+                if(opening!=null)try {ButcherOpening.Finish(opening,returned,result);}catch(Exception){}
                 if(combo!=null&&!returned)ButcherCombo.EndHit(combo,false);
             }
             if(combo!=null)try {
