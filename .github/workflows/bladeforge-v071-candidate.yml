@@ -22,6 +22,8 @@ jobs:
       TARGET_BUILD: '27247313'
       TARGET_VERSION: '3.5.0'
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: 'utf-8'
     steps:
       - name: Check out immutable candidate
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
