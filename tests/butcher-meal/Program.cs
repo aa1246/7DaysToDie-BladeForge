@@ -1,0 +1,133 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using BladeForgeButcherResearch;
+
+static class Checks
+{
+    static int tested;
+    static void Check(bool cond,string name)
+    { if(!cond)throw new Exception(name); tested++; }
+    static bool Same(float a,float b)=>Math.Abs(a-b)<.001f;
+    static readonly ItemActionEat action=new() {Consume=true};
+    static (EntityPlayerLocal,ItemActionEat.MyInventoryData) Setup(string item="foodGrilledMeat", int count=2)
+    {
+        var p=new EntityPlayerLocal(); var w=new World{Player=p}; p.world=w;
+        GameManager.Instance.World=w; GameManager.IsDedicatedServer=false;ConnectionManager.Instance.IsServer=true;
+        p.inventory.Stack=new ItemStack{count=count,itemValue=new ItemValue{type=81,ItemClass=new ItemClass{Name=item}}};
+        var data=new ItemActionEat.MyInventoryData{bEatingStarted=true,invData=new ItemInventoryData{holdingEntity=p,itemStack=p.inventory.Stack}};
+        return (p,data);
+    }
+    static void Eat(EntityPlayerLocal p,ItemActionEat.MyInventoryData d,int basePoints,bool consume=true,bool digest=true)
+    {
+        var w=default(ButcherMeal.Witness);ButcherMeal.BeforeHeld(action,d,ref w);
+        p.Buffs.Pending+=basePoints; p.Buffs.Digest=digest;
+        if(consume)p.inventory.Stack.count--;
+        ButcherMeal.AfterHeld(w);
+    }
+    static void Main()
+    {
+        typeof(ButcherMeal).GetField("gameThread",BindingFlags.Static|BindingFlags.NonPublic).SetValue(null,Environment.CurrentManagedThreadId);
+        Check(ButcherMealRules.Books.Length==7 && new HashSet<string>(ButcherMealRules.Books).Count==7,"seven distinct books");
+        Check(ButcherMealRules.StockNutrition("foodRawMeat")==0 && ButcherMealRules.StockNutrition("foodVegetableStew")==0 &&
+            ButcherMealRules.StockNutrition("drinkJarBeer")==0 && ButcherMealRules.StockNutrition(null)==0,"no raw, vegetable, drink or unknown items");
+        var (p,d)=Setup();
+        Eat(p,d,10);Check(Same(p.Buffs.Pending,12) && p.Buffs.Cool && p.inventory.Stack.count==1,"grilled held +2 native queue, removes only stock item");
+        Eat(p,d,10);Check(Same(p.Buffs.Pending,22),"once per cooldown");
+        p.Buffs.Cool=false;p.Buffs.Pending=0;p.inventory.Stack.count=1;
+        Eat(p,d,10);Check(Same(p.Buffs.Pending,12),"last from stack pays and native cooldown expiry resumes");
+        (p,d)=Setup("foodMeatStew");Eat(p,d,50);Check(Same(p.Buffs.Pending,58),"stew capped to +8");
+        (p,d)=Setup("foodBaconAndEggs");p.Stats.Food.Value=59;p.Buffs.Pending=2;
+        Eat(p,d,36);Check(Same(p.Buffs.Pending,41),"space subtracts existing digestion and original food");
+        (p,d)=Setup();p.Stats.Food.Value=95;Eat(p,d,10);
+        Check(Same(p.Buffs.Pending,10)&&!p.Buffs.Cool,"full after base, no bonus or cooldown");
+        foreach(var book in ButcherMealRules.Books)
+        {
+            (p,d)=Setup();p.Progression.Missing=book;Eat(p,d,10);
+            Check(Same(p.Buffs.Pending,10)&&!p.Buffs.Cool,"missing "+book);
+        }
+        (p,d)=Setup("foodRawMeat");Eat(p,d,2);Check(Same(p.Buffs.Pending,2),"raw excluded");
+        (p,d)=Setup();Eat(p,d,10,false);Check(Same(p.Buffs.Pending,10)&&!p.Buffs.Cool,"unconsumed stack rejected");
+        (p,d)=Setup();Eat(p,d,9);Check(Same(p.Buffs.Pending,9),"unexpected queue change remains vanilla");
+        (p,d)=Setup();Eat(p,d,10,digest:false);Check(Same(p.Buffs.Pending,10),"cannot create a new digester");
+        (p,d)=Setup();p.Buffs.Processor=new BuffValue();
+        Eat(p,d,10,digest:false);Check(Same(p.Buffs.Pending,12),"first meal digests when stock processor starts next tick");
+        (p,d)=Setup();p.Buffs.Processor=new BuffValue{Started=true};
+        Eat(p,d,10,digest:false);Check(Same(p.Buffs.Pending,10),"already-started processor with no digester is not restarted");
+        (p,d)=Setup();p.Buffs.Processor=new BuffValue{Remove=true};
+        Eat(p,d,10,digest:false);Check(Same(p.Buffs.Pending,10),"dying processor ignored");
+        (p,d)=Setup();d.bEatingStarted=false;Eat(p,d,10);Check(Same(p.Buffs.Pending,10),"cancelled/native duplicate completion ignored");
+        (p,d)=Setup();d.indexInEntityOfAction=1;Eat(p,d,10);Check(Same(p.Buffs.Pending,10),"not a primary food action");
+        (p,d)=Setup();p.world.Remote=true;Eat(p,d,10);Check(Same(p.Buffs.Pending,10),"remote client is vanilla");
+        (p,d)=Setup();GameManager.IsDedicatedServer=true;Eat(p,d,10);Check(Same(p.Buffs.Pending,10),"dedicated is vanilla");
+        (p,d)=Setup();p.world.Editor=true;Eat(p,d,10);Check(Same(p.Buffs.Pending,10),"editor is vanilla");
+        (p,d)=Setup();p.Buffs.RejectCooldown=true;Eat(p,d,10);Check(Same(p.Buffs.Pending,10),"no grant if cooldown fails");
+        (p,d)=Setup();var ctl=new XUiC_ItemStack{ItemStack=new ItemStack{count=1,itemValue=p.inventory.Stack.itemValue}};
+        var witness=default(ButcherMeal.Witness);ButcherMeal.BeforeInstant(action,p,p.inventory.Stack,false,ctl,ref witness);
+        ctl.ItemStack=new ItemStack();p.Buffs.Pending=10;p.Buffs.Digest=true;
+        ButcherMeal.AfterInstant(true,ctl,witness);
+        Check(Same(p.Buffs.Pending,12),"instant inventory consume on last stack");
+        ButcherMeal.AfterInstant(true,ctl,witness);
+        Check(Same(p.Buffs.Pending,12),"no double award on re-entry");
+        Check(ButcherMealRules.Bonus(10,float.NaN,10,5,100)==0&&ButcherMealRules.Bonus(10,0,float.PositiveInfinity,5,100)==0,"bad floats fail closed");
+        var rand=new Random(703);
+        for(int i=0;i<10000;i++)
+        {
+            int stock=1+rand.Next(125);float before=(float)rand.NextDouble()*150f;
+            float after=before+stock, cap=100+rand.Next(100), food=(float)rand.NextDouble()*cap;
+            float extra=ButcherMealRules.Bonus(stock,before,after,food,cap);
+            Check(extra>=0&&extra<=8&&extra<=.2f*stock&&
+                (extra==0||food+after+extra<=cap+.001f),"bonus bounds and no added overflow");
+        }
+        Console.WriteLine(tested+" meal scope, two native transactions and nutrition checks passed.");
+    }
+}
+
+public struct Vector3i {}
+public class GameManager { public static readonly GameManager Instance=new(); public static bool IsDedicatedServer;public World World; }
+public class World { public bool Remote,Editor;public EntityPlayerLocal Player;
+    public bool IsRemote()=>Remote;public bool IsEditor()=>Editor;public EntityPlayerLocal GetPrimaryPlayer()=>Player; }
+public class ConnectionManager {public static ConnectionManager Instance=new();public bool IsServer=true;}
+public class ItemClass {public string Name;public string GetItemName()=>Name;}
+public class ItemValue {public int type,MaxUseTimes; public ItemClass ItemClass;}
+public class ItemStack {public int count; public ItemValue itemValue;}
+public class ItemInventoryData {public EntityAlive holdingEntity; public int slotIdx; public ItemStack itemStack;}
+public class ItemActionData {public ItemInventoryData invData; public int indexInEntityOfAction;}
+public class ItemActionEat {
+    public bool Consume;
+    public class MyInventoryData:ItemActionData {public bool bEatingStarted;}
+    public bool ExecuteInstantAction(EntityAlive p,ItemStack s,bool h,XUiC_ItemStack x)=>false;
+}
+public class Inventory {public ItemStack Stack;public int holdingItemIdx;public ItemStack GetItem(int slot)=>Stack;}
+public class XUiC_ItemStack {public ItemStack ItemStack;}
+public class EntityAlive {}
+public class EntityPlayerLocal:EntityAlive {
+    public World world;public bool isEntityRemote,Dead;public bool IsDead()=>Dead;
+    public readonly Inventory inventory=new();public readonly Progression Progression=new();public readonly EntityBuffs Buffs=new();
+    public readonly Stats Stats=new();
+}
+public class Progression {public string Missing;public Prog GetProgressionValue(string s)=>new(){Level=s==Missing?0:1};}
+public class Prog {public int Level;}
+public class Stats {public readonly Stat Food=new();}
+public class Stat {public float Value,ModifiedMax=100;}
+public enum CVarOperation {add}
+public class BuffValue {public bool Invalid,Remove,Finished,Paused,Started;}
+public class EntityBuffs {
+    public enum BuffStatus {Added,Failed}
+    public BuffValue Processor;
+    public BuffValue GetBuff(string name)=>name=="buffHealFood"&&Digest?new BuffValue():name=="buffProcessConsumables"?Processor:null;
+    public bool Digest,Cool,RejectCooldown;public float Pending;
+    public bool HasBuff(string name)=>name=="buffHealFood"?Digest:Cool;
+    public float GetCustomVar(string name)=>Pending;
+    public void SetCustomVar(string _name,float value,bool _netSync,CVarOperation _operation)=>Pending+=value;
+    public BuffStatus AddBuff(string name,bool _netSync) {
+        if(RejectCooldown)return BuffStatus.Failed;
+        Cool=true;return BuffStatus.Added;
+    }
+}
+namespace HarmonyLib {
+ public class Harmony {public Harmony(string id){} public void UnpatchSelf(){}
+    public void Patch(MethodInfo m,HarmonyMethod prefix,HarmonyMethod postfix){}}
+ public class HarmonyMethod {public HarmonyMethod(Type type,string name){}}
+ public static class AccessTools {public static MethodInfo DeclaredMethod(Type type,string name,Type[] args)=>null;}
+}

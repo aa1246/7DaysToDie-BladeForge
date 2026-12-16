@@ -15,6 +15,7 @@ client_entries={
     'BladeForge/MaryModule.xml',
     'BladeForge/BladeForge.dll',
     'BladeForge/Config/items.xml',
+    'BladeForge/Config/buffs.xml',
     'BladeForge/Config/recipes.xml',
     'BladeForge/Config/progression.xml',
     'BladeForge/Config/Localization.csv',

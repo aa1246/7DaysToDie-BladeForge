@@ -1,0 +1,137 @@
+using System;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Threading;
+using HarmonyLib;
+
+namespace BladeForgeButcherResearch
+{
+    // Only the two verified consumption transactions; no Update hook or custom meal history.
+    internal static class ButcherMeal
+    {
+        const string Owner = "aa1246.mary.bladeforge.butcher.meal";
+        internal const string Cooldown = "buffMaryBladeButcherMealCooldown";
+        const string PendingFood = "$foodAmountAdd";
+        static int gameThread;
+        internal struct Witness
+        {
+            internal EntityPlayerLocal Player;
+            internal Inventory Belt;
+            internal int Slot, Count, Type, Nutrition;
+            internal float Before;
+        }
+        internal static bool TryInstall()
+        {
+            var delayed=AccessTools.DeclaredMethod(typeof(ItemActionEat),"consume",new[]{typeof(ItemActionData)});
+            var instant=AccessTools.DeclaredMethod(typeof(ItemActionEat),nameof(ItemActionEat.ExecuteInstantAction),
+                new[]{typeof(EntityAlive),typeof(ItemStack),typeof(bool),typeof(XUiC_ItemStack)});
+            if (!Matches(delayed,"bfda55180fc7bfb513387be0f6f5e1c8e93926015cb8a225a2a7720779ca37f9") ||
+                !Matches(instant,"4b3f8aabe551e0142a6f8c9035b72e65e5db555f4c65702e1f7b340d9ec6d557"))
+                return false;
+            var harmony=new Harmony(Owner);
+            HarmonyMethod Method(string name) => new HarmonyMethod(typeof(ButcherMeal),name);
+            try
+            {
+                gameThread=Thread.CurrentThread.ManagedThreadId;
+                harmony.Patch(delayed,prefix:Method(nameof(BeforeHeld)),postfix:Method(nameof(AfterHeld)));
+                harmony.Patch(instant,prefix:Method(nameof(BeforeInstant)),postfix:Method(nameof(AfterInstant)));
+                return true;
+            }
+            catch
+            {
+                harmony.UnpatchSelf();
+                return false;
+            }
+        }
+        static bool Matches(MethodInfo method,string signature)
+        {
+            var il=method?.GetMethodBody()?.GetILAsByteArray();
+            if(il==null)return false;
+            using var sha=SHA256.Create();
+            return BitConverter.ToString(sha.ComputeHash(il)).Replace("-","").ToLowerInvariant()==signature;
+        }
+        static bool Local(EntityPlayerLocal p)
+        {
+            var world=p?.world;
+            return p!=null && !p.isEntityRemote && !p.IsDead() && !GameManager.IsDedicatedServer &&
+                Thread.CurrentThread.ManagedThreadId==gameThread && world!=null && !world.IsEditor() &&
+                !world.IsRemote() && ReferenceEquals(GameManager.Instance?.World,world) &&
+                ReferenceEquals(world.GetPrimaryPlayer(),p) && ConnectionManager.Instance?.IsServer==true;
+        }
+        static Witness Capture(ItemActionEat action,EntityPlayerLocal p,ItemStack lookup)
+        {
+            if (action?.Consume!=true || lookup==null || lookup.count<=0 || lookup.itemValue==null ||
+                lookup.itemValue.type<=0 || lookup.itemValue.MaxUseTimes>0) return default;
+            int nutrition=ButcherMealRules.StockNutrition(lookup.itemValue.ItemClass?.GetItemName());
+            if (nutrition==0 || !Local(p) || p.Progression==null || p.Buffs==null || p.Buffs.HasBuff(Cooldown)) return default;
+            foreach(var entry in ButcherMealRules.Books)
+                if(p.Progression.GetProgressionValue(entry)?.Level!=1)return default;
+            return new Witness {Player=p,Count=lookup.count,Type=lookup.itemValue.type,
+                Nutrition=nutrition,Before=p.Buffs.GetCustomVar(PendingFood)};
+        }
+        internal static void BeforeHeld(ItemActionEat __instance,ItemActionData __0,ref Witness __state)
+        {
+            __state=default;
+            try
+            {
+                if (__0 is not ItemActionEat.MyInventoryData {bEatingStarted:true,indexInEntityOfAction:0} ||
+                    __0.invData?.holdingEntity is not EntityPlayerLocal player) return;
+                var belt=player.inventory; int slot=__0.invData.slotIdx;
+                if(belt==null || slot<0 || slot!=belt.holdingItemIdx) return;
+                var held=belt.GetItem(slot);
+                if(!ReferenceEquals(held,__0.invData.itemStack))return;
+                __state=Capture(__instance,player,held);
+                __state.Belt=belt; __state.Slot=slot;
+            }
+            catch { __state=default; }
+        }
+        internal static void AfterHeld(Witness __state)
+        {
+            try
+            {
+                if(__state.Player==null || !ReferenceEquals(__state.Belt,__state.Player.inventory))return;
+                Stabilize(__state,__state.Belt.GetItem(__state.Slot));
+            }
+            catch { /* fail closed: native meal already completed */ }
+        }
+        internal static void BeforeInstant(ItemActionEat __instance,EntityAlive __0,ItemStack __1,
+            bool __2,XUiC_ItemStack __3,ref Witness __state)
+        {
+            __state=default;
+            try
+            {
+                if(__3==null || __0 is not EntityPlayerLocal player) return;
+                var slot=__3.ItemStack;
+                if(slot?.itemValue==null || __1?.itemValue==null || slot.itemValue.type!=__1.itemValue.type ||
+                    slot.count<=0 || __1.count<=0) return;
+                __state=Capture(__instance,player,__1);
+                __state.Count=slot.count;
+            }
+            catch { __state=default; }
+        }
+        internal static void AfterInstant(bool __result,XUiC_ItemStack __3,Witness __state)
+        {
+            try { if(__result && __3!=null && __state.Player!=null)Stabilize(__state,__3.ItemStack); }
+            catch { /* fail closed: native meal already completed */ }
+        }
+        static bool Live(BuffValue v) => v!=null && !v.Invalid && !v.Remove && !v.Finished && !v.Paused;
+        static bool UsesNativeDigestion(EntityBuffs buffs)
+        {
+            if(Live(buffs.GetBuff("buffHealFood")))return true;
+            // AddBuff registers stock consumable processing immediately, but its
+            // onSelfBuffStart creates buffHealFood at the next native buff tick.
+            var process=buffs.GetBuff("buffProcessConsumables");
+            return Live(process) && !process.Started;
+        }
+        static void Stabilize(Witness state,ItemStack after)
+        {
+            var p=state.Player;
+            if(!Local(p) || !ButcherMealRules.ConsumedOne(state.Count,state.Type,after?.count??0,after?.itemValue?.type??0))return;
+            var buffs=p.Buffs; var food=p.Stats?.Food;
+            if(buffs==null || food==null || !UsesNativeDigestion(buffs) || buffs.HasBuff(Cooldown))return;
+            float extra=ButcherMealRules.Bonus(state.Nutrition,state.Before,buffs.GetCustomVar(PendingFood),food.Value,food.ModifiedMax);
+            if(extra>0 && buffs.AddBuff(Cooldown,_netSync:false)==EntityBuffs.BuffStatus.Added)
+                buffs.SetCustomVar(PendingFood,extra,_netSync:false,_operation:CVarOperation.add);
+        }
+    }
+}

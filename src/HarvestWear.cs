@@ -129,6 +129,13 @@ namespace MaryBladeForge.Gameplay
                 Debug.LogWarning("[MaryBladeForge] Butcher V unavailable: " + ex.Message);
             }
 
+            try
+            {
+                bool meal = global::BladeForgeButcherResearch.ButcherMeal.TryInstall();
+                Debug.Log($"[MaryBladeForge] Butcher local-host set bonus={meal}");
+            }
+            catch (Exception ex) { Debug.LogWarning("[MaryBladeForge] Butcher set bonus unavailable: " + ex.Message); }
+
             // Separately installed visual features never gate the native item or wear hook.
             try { global::MaryBladeForge.SeaxAppearance.Initialize(mod); }
             catch (Exception ex) { Debug.LogWarning("[MaryBladeForge] Custom model unavailable: " + ex.Message); }
