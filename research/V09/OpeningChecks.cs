@@ -62,6 +62,15 @@ static class OpeningChecks
       var t=Setup();Claim l=default,r=default;
       Parallel.Invoke(()=>l=t.Begin(Hit(u,p)),()=>r=t.Begin(Hit(u,q)));
       Check((l.BonusBasisPoints==2500)^(r.BonusBasisPoints==2500),"no simultaneous double benefit");
+      var overlap=Setup();c=overlap.Begin(Hit(u,p));
+      Check(c.BonusBasisPoints==2500,"first overlap candidate");
+      Check(overlap.Begin(Hit(u,q)).Id==0,"ambiguous nested attempt gets no bonus");
+      Check(!Finish(overlap,c,0),"first overlap confirmed immune");
+      Check(overlap.Begin(Hit(u,p,2,20)).Id==0,"ambiguous damage never reopens later");
+      var duplicate=Setup();c=duplicate.Begin(Hit(u,p));
+      Check(duplicate.Begin(Hit(u,p)).Id==0,"exact repeat is not another attack");
+      Check(!Finish(duplicate,c,0),"immune exact repeat case");
+      Check(duplicate.Begin(Hit(u,p,2,20)).BonusBasisPoints==2500,"exact replay does not eat later legitimate opening");
       Console.WriteLine($"{count} opening claim, lifecycle, provenance and cooldown assertions passed.");
     }
 }

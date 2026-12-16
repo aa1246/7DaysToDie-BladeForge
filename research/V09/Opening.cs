@@ -101,7 +101,13 @@ namespace BladeForgeButcherResearch
                    !players.TryGetValue(hit.Player.Id,out var p)||p.Serial!=hit.Player.Spawn||
                    p.LastAction>=hit.Action||nextClaim==long.MaxValue)return default;
                 clock=hit.AtMs;p.LastAction=hit.Action;
-                if(a.Opened||a.Reservation!=0)return default;
+                if(a.Opened)return default;
+                if(a.Reservation!=0){
+                    // Another independently attributed hit arrived before the native outcome.
+                    // Never infer a later first hit from an unobservable overlap. The
+                    // engine adapter must additionally prove target-serial application.
+                    a.Opened=true;return default;
+                }
                 long id=++nextClaim;
                 int bp=hit.Learned&&hit.AtMs>=p.NextBonusAt&&p.HeldBonus==0?BonusBp:0;
                 if(bp!=0)p.HeldBonus=id;
