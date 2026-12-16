@@ -97,6 +97,12 @@ namespace MaryBladeForge.Gameplay
             // state; there are no custom network packets and a dedicated server does not render.
             try { CombatInheritanceHook.Install(); }
             catch (Exception ex) { Debug.LogWarning("[MaryBladeForge] Scoped combat inheritance unavailable: " + ex.Message); }
+            try
+            {
+                bool guestBreath=global::BladeForgeButcherResearch.ButcherBreathMultiplayer.TryInstall();
+                Debug.Log($"[MaryBladeForge] Butcher guest V={guestBreath}");
+            }
+            catch(Exception ex) { Debug.LogWarning("[MaryBladeForge] Butcher guest V unavailable: " + ex.Message); }
             if (GameManager.IsDedicatedServer) return;
             bool wild = false;
             // Biome witness and corpse harvesting are local-host only.

@@ -9,8 +9,14 @@ namespace BladeForgeButcherResearch
             long now,long next,float stamina,float max,out float restored)
         {
             restored=stamina;
-            if(hpBefore<=0||hpAfter>0||!dead||nativeCalls!=1||!sameSource||now<next||
-                float.IsNaN(stamina)||float.IsInfinity(stamina)||float.IsNaN(max)||float.IsInfinity(max)||
+            if(hpBefore<=0||hpAfter>0||!dead||nativeCalls!=1||!sameSource||now<next)return false;
+            return TryGain(stamina,max,out restored);
+        }
+
+        internal static bool TryGain(float stamina,float max,out float restored)
+        {
+            restored=stamina;
+            if(float.IsNaN(stamina)||float.IsInfinity(stamina)||float.IsNaN(max)||float.IsInfinity(max)||
                 stamina<0||max<=stamina)return false;
             restored=Math.Min(max,stamina+12f);
             return restored>stamina;

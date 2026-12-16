@@ -16,5 +16,10 @@
       <stack_type value="ignore"/>
       <duration value="1"/>
     </buff>
+    <!-- Native one-shot host acknowledgement and 6s cooldown; no progression or instant effect in saved buff data. -->
+    <buff name="buffMaryBladeButcherBreathAwardV1" hidden="true">
+      <stack_type value="ignore"/>
+      <duration value="6"/>
+    </buff>
   </append>
 </configs>
