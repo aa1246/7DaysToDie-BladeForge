@@ -54,8 +54,9 @@ namespace MaryBladeForge.Gameplay
             var stockRange=stockBase.Elements("passive_effect").Where(e=>Exact(e,"MaxRange","base_set","perkDeepCuts","")).ToArray();
             if(stockRange.Length>1)return null;
             removals.AddRange(stockRange);
+            var affected=removals.Select(x=>x.Parent).Distinct().ToArray();
             foreach(var row in removals)row.Remove();
-            foreach(var empty in copy.Elements("effect_group").Where(g=>!g.Elements().Any()).ToArray())empty.Remove();
+            foreach(var empty in affected)if(!empty.Elements().Any())empty.Remove();
             return copy;
         }
 
