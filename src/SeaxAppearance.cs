@@ -8,54 +8,89 @@ namespace MaryBladeForge {
  // prefab, game-generated hand attachment, animator, collider, or item data.
  internal static class SeaxAppearance {
   internal const string ItemName="maryBladeSeax";
+  internal const string TangName="maryBladeTang";
+  internal const string TangMarker="MaryTangVisual";
+  internal const string KukriName="maryBladeKukri";
+  internal const string KukriMarker="MaryKukriVisual";
+  internal const string BowieName="maryBladeBowie";
+  internal const string BowieMarker="MaryBowieVisual";
+  internal const string ClearingName="maryBladeClearingMachete";
+  internal const string ClearingMarker="MaryClearingMacheteVisual";
+  internal const string TantoName="maryBladeTanto";
   internal const string Marker="MarySeaxVisual";
-  const string MountName="MarySeaxVisualMount";
-  static SeaxAsset asset;
-  static Mesh mesh; static Material[] materials; static Texture2D weather;
-  static bool warned, builtFailed, active;
+  internal const string TantoMarker="MaryTantoVisual";
+  sealed class Profile {
+   internal readonly string Id, File, Marker, Mount;
+   internal readonly float Size;
+   internal SeaxAsset Asset;
+   internal Mesh Model;
+   internal Material[] Materials;
+   internal Texture2D Weather;
+   internal bool Warned, Failed;
+   internal Profile(string id,string file,string marker,float size) {
+    Id=id;File=file;Marker=marker;Mount=marker+"Mount";Size=size;
+   }
+  }
+  static readonly Profile Seax=new Profile(ItemName,"Seax.mse",Marker,1f);
+  static readonly Profile Tanto=new Profile(TantoName,"Tanto.mse",TantoMarker,.87f);
+  static readonly Profile Clearing=new Profile(ClearingName,"ClearingMachete.mse",ClearingMarker,1.13f);
+  static readonly Profile Bowie=new Profile(BowieName,"Bowie.mse",BowieMarker,1.02f);
+  static readonly Profile Kukri=new Profile(KukriName,"Kukri.mse",KukriMarker,1.07f);
+  static readonly Profile Tang=new Profile(TangName,"Tang.mse",TangMarker,1.18f);
+  static bool active;
+  static Profile FindProfile(string id) {
+   if(string.Equals(id,ItemName,StringComparison.Ordinal))return Seax;
+   if(string.Equals(id,TantoName,StringComparison.Ordinal))return Tanto;
+   if(string.Equals(id,ClearingName,StringComparison.Ordinal))return Clearing;
+   if(string.Equals(id,BowieName,StringComparison.Ordinal))return Bowie;
+   if(string.Equals(id,KukriName,StringComparison.Ordinal))return Kukri;
+   return string.Equals(id,TangName,StringComparison.Ordinal)?Tang:null;
+  }
   internal static void Initialize(Mod owner) {
    if(GameManager.IsDedicatedServer||active||owner==null)return;
+   foreach(var profile in new[]{Seax,Tanto,Clearing,Bowie,Kukri,Tang}) {
+    try { using(var stream=File.OpenRead(Path.Combine(owner.Path,"Resources",profile.File)))profile.Asset=SeaxAsset.Read(stream); }
+    catch(Exception e) { Warn(profile,e.Message); }
+   }
+   if(Seax.Asset==null&&Tanto.Asset==null&&Clearing.Asset==null&&Bowie.Asset==null&&Kukri.Asset==null&&Tang.Asset==null)return;
    try {
-    using(var stream=File.OpenRead(Path.Combine(owner.Path,"Resources","Seax.mse")))asset=SeaxAsset.Read(stream);
     var target=AccessTools.Method(typeof(ItemClass),"InitializeModel",
       new[]{typeof(GameObject),typeof(ItemValue),typeof(Transform),typeof(BlockShape.MeshPurpose)});
     if(target==null||target.ReturnType!=typeof(bool))throw new MissingMethodException("ItemClass.InitializeModel");
     new Harmony("aa1246.MaryBladeForge.SeaxAppearance").Patch(target,
       postfix:new HarmonyMethod(typeof(SeaxAppearance),nameof(DecorateHeldModel)){priority=Priority.Last});
     active=true;
-   } catch(Exception e) {
-    asset=null;
-    Warn(e.Message);
-   }
+   } catch(Exception e) { Warn(Seax,e.Message); Warn(Tanto,e.Message); Warn(Clearing,e.Message); Warn(Bowie,e.Message); Warn(Kukri,e.Message); Warn(Tang,e.Message); }
   }
-  static void Warn(string reason) {
-   if(warned)return;warned=true;
-   Debug.LogWarning("[MaryBladeForge] Seax custom held visual unavailable; kept the stock model. "+reason);
+  static void Warn(Profile profile,string reason) {
+   if(profile.Warned)return;profile.Warned=true;
+   Debug.LogWarning("[MaryBladeForge] "+profile.Id+" custom held visual unavailable; kept the stock model. "+reason);
   }
   static void DecorateHeldModel(ItemClass __instance,GameObject _instance,BlockShape.MeshPurpose _purpose,bool __result) {
-   if(!__result||!_instance||asset==null||builtFailed||_purpose!=BlockShape.MeshPurpose.Hold||
-      !string.Equals(__instance?.GetItemName(),ItemName,StringComparison.Ordinal))return;
+   if(!__result||!_instance||_purpose!=BlockShape.MeshPurpose.Hold)return;
+   var profile=FindProfile(__instance?.GetItemName());
+   if(profile==null||profile.Asset==null||profile.Failed)return;
    GameObject mount=null;MeshRenderer stock=null;bool wasHidden=false;
    try {
     // Held instances may be revived or inspected again; never duplicate a marker.
-    foreach(var child in _instance.GetComponentsInChildren<Transform>(true))if(child.name==MountName)return;
-    if(!FindStockVisual(_instance,out stock,out var position,out var rotation,out float scale)) {
-     Warn("The inherited held prefab did not expose a safely identifiable rigid visual.");
+    foreach(var child in _instance.GetComponentsInChildren<Transform>(true))if(child.name==profile.Mount)return;
+    if(!FindStockVisual(_instance,profile,out stock,out var position,out var rotation,out float scale)) {
+     Warn(profile,"The inherited held prefab did not expose a safely identifiable rigid visual.");
      return;
     }
     wasHidden=stock.forceRenderingOff;
     // Build shared resources before touching any stock renderers.
-    if(!EnsureAssets())return;
-    mount=new GameObject(MountName){layer=stock.gameObject.layer};
+    if(!EnsureAssets(profile))return;
+    mount=new GameObject(profile.Mount){layer=stock.gameObject.layer};
     mount.SetActive(false);
     mount.transform.SetParent(stock.transform,false);
     mount.transform.SetLocalPositionAndRotation(position,rotation);
-    mount.transform.localScale=Vector3.one*scale;
-    var art=new GameObject(Marker){layer=stock.gameObject.layer};
+    mount.transform.localScale=Vector3.one*(scale*profile.Size);
+    var art=new GameObject(profile.Marker){layer=stock.gameObject.layer};
     art.transform.SetParent(mount.transform,false);
-    art.AddComponent<MeshFilter>().sharedMesh=mesh;
+    art.AddComponent<MeshFilter>().sharedMesh=profile.Model;
     var render=art.AddComponent<MeshRenderer>();
-    render.sharedMaterials=materials;
+    render.sharedMaterials=profile.Materials;
     render.shadowCastingMode=stock.shadowCastingMode;
     render.receiveShadows=stock.receiveShadows;
     render.sortingLayerID=stock.sortingLayerID;
@@ -70,11 +105,11 @@ namespace MaryBladeForge {
      UnityEngine.Object.Destroy(mount);
     }
     if(stock)stock.forceRenderingOff=wasHidden;
-    Warn(e.Message);
+    Warn(profile,e.Message);
    }
   }
 
-  static bool FindStockVisual(GameObject root,out MeshRenderer stock,out Vector3 position,out Quaternion rotation,out float scale) {
+  static bool FindStockVisual(GameObject root,Profile profile,out MeshRenderer stock,out Vector3 position,out Quaternion rotation,out float scale) {
    stock=null;position=Vector3.zero;rotation=Quaternion.identity;scale=0;
    if(root.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length!=0)return false;
    Bounds bounds=default;
@@ -102,7 +137,7 @@ namespace MaryBladeForge {
     return false;
    var min=bounds.min;
    float pivot=(native[y]-min[y])/length;
-   if(!SeaxMountFit.Grip(length,broad,depth,pivot,asset.Length,out float fraction,out float direction,out scale))
+   if(!SeaxMountFit.Grip(length,broad,depth,pivot,profile.Asset.Length,out float fraction,out float direction,out scale))
     return false;
    position=bounds.center;
    position[y]=min[y]+length*fraction;
@@ -112,15 +147,15 @@ namespace MaryBladeForge {
    return true;
   }
 
-  static bool EnsureAssets() {
-   if(mesh&&materials!=null&&weather)return true;
-   if(builtFailed)return false;
+  static bool EnsureAssets(Profile profile) {
+   if(profile.Model&&profile.Materials!=null&&profile.Weather)return true;
+   if(profile.Failed)return false;
    try {
     var shader=Shader.Find("Standard");
     if(!shader||!shader.isSupported)shader=Shader.Find("Universal Render Pipeline/Lit");
     if(!shader||!shader.isSupported)shader=Shader.Find("Legacy Shaders/Diffuse");
     if(!shader||!shader.isSupported)throw new InvalidOperationException("No compatible held-item shader.");
-    var source=asset.Vertices;int count=source.Length/8;
+    var source=profile.Asset.Vertices;int count=source.Length/8;
     var p=new Vector3[count];var norms=new Vector3[count];var uv=new Vector2[count];
     for(int i=0;i<count;i++) {
      int j=i*8;
@@ -128,33 +163,33 @@ namespace MaryBladeForge {
      norms[i]=new Vector3(source[j+3],source[j+4],source[j+5]);
      uv[i]=new Vector2(source[j+6],source[j+7]);
     }
-    mesh=new Mesh{name="Mary BladeForge – Seax"};
-    mesh.vertices=p;mesh.normals=norms;mesh.uv=uv;mesh.subMeshCount=asset.Surfaces.Length;
-    for(int i=0;i<asset.Surfaces.Length;i++)mesh.SetTriangles(asset.Surfaces[i].Indices,i,false);
-    mesh.RecalculateBounds();
-    mesh.UploadMeshData(true);
-    weather=MakeWeathering();materials=new Material[asset.Surfaces.Length];
-    for(int i=0;i<materials.Length;i++) {
-     var surface=asset.Surfaces[i];
-     var m=new Material(shader){name="Mary Seax surface "+i};
-     materials[i]=m;
+    profile.Model=new Mesh{name="Mary BladeForge – "+profile.Id};
+    profile.Model.vertices=p;profile.Model.normals=norms;profile.Model.uv=uv;profile.Model.subMeshCount=profile.Asset.Surfaces.Length;
+    for(int i=0;i<profile.Asset.Surfaces.Length;i++)profile.Model.SetTriangles(profile.Asset.Surfaces[i].Indices,i,false);
+    profile.Model.RecalculateBounds();
+    profile.Model.UploadMeshData(true);
+    profile.Weather=MakeWeathering();profile.Materials=new Material[profile.Asset.Surfaces.Length];
+    for(int i=0;i<profile.Materials.Length;i++) {
+     var surface=profile.Asset.Surfaces[i];
+     var m=new Material(shader){name="Mary BladeForge surface "+i};
+     profile.Materials[i]=m;
      var color=(Color)new Color32(surface.R,surface.G,surface.B,255);
      if(m.HasProperty("_Color"))m.SetColor("_Color",color);
      if(m.HasProperty("_BaseColor"))m.SetColor("_BaseColor",color);
-     if(m.HasProperty("_MainTex"))m.SetTexture("_MainTex",weather);
-     if(m.HasProperty("_BaseMap"))m.SetTexture("_BaseMap",weather);
+     if(m.HasProperty("_MainTex"))m.SetTexture("_MainTex",profile.Weather);
+     if(m.HasProperty("_BaseMap"))m.SetTexture("_BaseMap",profile.Weather);
      if(m.HasProperty("_Metallic"))m.SetFloat("_Metallic",surface.Metal*.52f);
      if(m.HasProperty("_Glossiness"))m.SetFloat("_Glossiness",1f-surface.Rough);
      if(m.HasProperty("_Smoothness"))m.SetFloat("_Smoothness",1f-surface.Rough);
     }
     return true;
    } catch(Exception e) {
-    builtFailed=true;
-    if(mesh)UnityEngine.Object.Destroy(mesh);
-    if(weather)UnityEngine.Object.Destroy(weather);
-    if(materials!=null)foreach(var m in materials)if(m)UnityEngine.Object.Destroy(m);
-    mesh=null;weather=null;materials=null;
-    Warn(e.Message);
+    profile.Failed=true;
+    if(profile.Model)UnityEngine.Object.Destroy(profile.Model);
+    if(profile.Weather)UnityEngine.Object.Destroy(profile.Weather);
+    if(profile.Materials!=null)foreach(var m in profile.Materials)if(m)UnityEngine.Object.Destroy(m);
+    profile.Model=null;profile.Weather=null;profile.Materials=null;
+    Warn(profile,e.Message);
     return false;
    }
   }

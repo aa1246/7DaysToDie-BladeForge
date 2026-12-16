@@ -1,3 +1,21 @@
 Key,english,schinese,tchinese
 maryBladeSeax,Seax,萨克斯刀,薩克斯刀
-maryBladeSeaxDesc,"An old single-edged blade. Unremarkable in the hand, and nothing you'll miss after a day's work.",旧式单刃，握着不起眼，用上一整天也不心疼。,舊式單刃，握著不起眼，用上一整天也不心疼。
+maryBladeSeaxDesc,"An old single-edged blade. Unremarkable in the hand, and nothing you'll miss after a day's work. Workbench Q1: Forge Ahead progress 10 and Knife Guy progress 12.",旧式单刃，握着不起眼，用上一整天也不心疼。工作台 Q1：《锻造指南》进度10、《刀剑客》进度12。,舊式單刃，握著不起眼，用上一整天也不心疼。工作站 Q1：《鍛造指南》進度10、《刀劍客》進度12。
+maryBladeTanto,Tantō,日式短刀,日式短刀
+maryBladeTantoDesc,"A quick, short-reaching blade with a lighter edge. Workbench Q1: Forge Ahead progress 15 and Knife Guy progress 24.",近身轻快，出手更省体力，但攻击距离和耐久都不如萨克斯刀。工作台 Q1：《锻造指南》进度15、《刀剑客》进度24。,近身輕快，出手更省體力，但攻擊距離和耐久都不如薩克斯刀。工作站 Q1：《鍛造指南》進度15、《刀劍客》進度24。
+maryBladeClearingMachete,Clearing Machete,开山刀,開山刀
+maryBladeClearingMacheteDesc,"A sturdy blade: more reach and damage than the short knife, but slower and more tiring. Workbench Q1: Forge Ahead progress 25 and Knife Guy progress 32.",比日式短刀打得更远也更疼，但动作更慢、更耗体力。工作台 Q1：《锻造指南》进度25、《刀剑客》进度32。,比日式短刀打得更遠也更疼，但動作更慢、更耗體力。工作站 Q1：《鍛造指南》進度25、《刀劍客》進度32。
+maryBladeClearingBlank,Rough Blade Blank,开山刀粗坯,開山刀粗坯
+maryBladeClearingBlankDesc,Workbench component for the Clearing Machete. Not a weapon.,工作台可制的开山刀组件，不可当作武器使用。,工作站可製的開山刀組件，不可當作武器使用。
+maryBladeBowie,Bowie Knife,鲍伊刀,鮑伊刀
+maryBladeBowieDesc,"A durable single-target knife, heavier on stamina and shorter-reaching than the Clearing Machete. Workbench Q1: Forge Ahead progress 40 and Knife Guy progress 44.",偏单体的耐用刀，比开山刀更费体力、距离更短。工作台 Q1：《锻造指南》进度40、《刀剑客》进度44。,偏單體的耐用刀，比開山刀更費體力、距離更短。工作站 Q1：《鍛造指南》進度40、《刀劍客》進度44。
+maryBladeBowieAssembly,Hunter Fitting Kit,猎刀组件,獵刀組件
+maryBladeBowieAssemblyDesc,Workbench component used for the Bowie Knife. Not a weapon.,工作台可制的鲍伊刀组件，不可当作武器。,工作站可製的鮑伊刀組件，不可當作武器。
+maryBladeKukri,Kukri,尼泊尔库克里,尼泊爾庫克里
+maryBladeKukriDesc,"A heavy curved game blade: steady damage per hit but slow and tiring. Workbench Q1: Forge Ahead progress 55 and Knife Guy progress 56.",偏重击的弯刀，单次伤害高，但出手慢、耗体多。工作台 Q1：《锻造指南》进度55、《刀剑客》进度56。,偏重擊的彎刀，單次傷害高，但出手慢、耗體多。工作站 Q1：《鍛造指南》進度55、《刀劍客》進度56。
+maryBladeKukriCore,Heavy Blade Core,重刃组件,重刃組件
+maryBladeKukriCoreDesc,Workbench component for the Kukri. Not a weapon.,工作台可制的库克里组件，不可当作武器。,工作站可製的庫克里組件，不可當作武器。
+maryBladeTang,Tang-style Blade,唐风横刀,唐風橫刀
+maryBladeTangDesc,"A late-game blade with longer reach. Not as durable as the Kukri. Workbench Q1: Forge Ahead progress 75 and Knife Guy progress 66.",后期刀具，攻击距离更远，耐久低于库克里。工作台 Q1：《锻造指南》进度75、《刀剑客》进度66。,後期刀具，攻擊距離更遠，耐久低於庫克里。工作站 Q1：《鍛造指南》進度75、《刀劍客》進度66。
+maryBladeTangInsignia,Etched blade fitting,横刀组件,橫刀組件
+maryBladeTangInsigniaDesc,Workbench component for the Tang-style Blade. Not a weapon.,工作台可制的横刀组件，不可当作武器。,工作站可製的橫刀組件，不可當作武器。

@@ -1,0 +1,73 @@
+{
+  "game": "3.5.0",
+  "quality_damage_multipliers": [
+    1,
+    1.04,
+    1.08,
+    1.12,
+    1.16,
+    1.2
+  ],
+  "stages": [
+    {
+      "id": "maryBladeSeax",
+      "magazine": 12,
+      "base_damage": [
+        21,
+        44
+      ],
+      "status": "v0.1.0-prerelease",
+      "forge_guides": 10
+    },
+    {
+      "id": "maryBladeTanto",
+      "magazine": 24,
+      "base_damage": [
+        23,
+        46
+      ],
+      "status": "current-candidate",
+      "forge_guides": 15
+    },
+    {
+      "id": "maryBladeClearingMachete",
+      "magazine": 32,
+      "base_damage": [
+        24,
+        49
+      ],
+      "status": "current-candidate",
+      "forge_guides": 25
+    },
+    {
+      "id": "maryBladeBowie",
+      "magazine": 44,
+      "base_damage": [
+        26,
+        52
+      ],
+      "status": "current-candidate",
+      "forge_guides": 40
+    },
+    {
+      "id": "maryBladeKukri",
+      "magazine": 56,
+      "base_damage": [
+        28,
+        56
+      ],
+      "status": "current-candidate",
+      "forge_guides": 55
+    },
+    {
+      "id": "maryBladeTang",
+      "magazine": 66,
+      "base_damage": [
+        30,
+        60
+      ],
+      "status": "current-candidate",
+      "forge_guides": 75
+    }
+  ]
+}

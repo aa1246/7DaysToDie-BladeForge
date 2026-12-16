@@ -2,8 +2,10 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 import hashlib
+from release_gate import verify as verify_build
 
 root=Path(__file__).resolve().parents[1]
+verify_build(root)
 module=root/'BladeForge'
 version=ET.parse(module/'ModInfo.xml').find('Version').get('value')
 module_paths={p.relative_to(root).as_posix():p.read_bytes() for p in module.rglob('*') if p.is_file()}
@@ -16,7 +18,17 @@ client_entries={
     'BladeForge/Config/progression.xml',
     'BladeForge/Config/Localization.csv',
     'BladeForge/Resources/Seax.mse',
+    'BladeForge/Resources/Tanto.mse',
+    'BladeForge/Resources/ClearingMachete.mse',
+    'BladeForge/Resources/Bowie.mse',
+    'BladeForge/Resources/Kukri.mse',
+    'BladeForge/Resources/Tang.mse',
+    'BladeForge/UIAtlases/ItemIconAtlas/maryBladeTang.png',
+    'BladeForge/UIAtlases/ItemIconAtlas/maryBladeKukri.png',
+    'BladeForge/UIAtlases/ItemIconAtlas/maryBladeBowie.png',
+    'BladeForge/UIAtlases/ItemIconAtlas/maryBladeClearingMachete.png',
     'BladeForge/UIAtlases/ItemIconAtlas/maryBladeSeax.png',
+    'BladeForge/UIAtlases/ItemIconAtlas/maryBladeTanto.png',
 }
 assert set(module_paths)==client_entries
 server_entries={n for n in client_entries if n.startswith('BladeForge/Config/') or n=='BladeForge/ModInfo.xml'}
