@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
+using System.Security.Cryptography;
 using HarmonyLib;
 
 namespace BladeForgeButcherResearch
@@ -25,6 +26,13 @@ namespace BladeForgeButcherResearch
         readonly int mainThread;
         readonly Func<EntityPlayerLocal,bool> learned;
         readonly Func<EntityAlive,bool> hostile;
+        internal delegate void VerifiedHit(World world,EntityPlayerLocal actor,EntityAlive target,
+            ItemValue item, DamageSource source, BuffValue bleedingBefore,int hpBefore,int hpAfter,long hostMs);
+        VerifiedHit observed;
+        internal void SetHitObserver(VerifiedHit sink) {
+            if(Environment.CurrentManagedThreadId!=mainThread)throw new InvalidOperationException("Must bind on the native host thread");
+            observed=sink;
+        }
         readonly Stopwatch time = Stopwatch.StartNew();
         readonly Harmony harmony = new Harmony(HarmonyId);
         readonly ConditionalWeakTable<EntityAlive,Empty> usedVictims = new ConditionalWeakTable<EntityAlive,Empty>();
@@ -37,6 +45,8 @@ namespace BladeForgeButcherResearch
             internal EntityAlive Target;
             internal DamageSource Source;
             internal int NativeCalls;
+            internal int Health;
+            internal BuffValue BeforeBleeding;
             internal bool Noise;
         }
         Frame active;
@@ -49,6 +59,15 @@ namespace BladeForgeButcherResearch
         }
         static MethodInfo One(Type t,string n) {
             var rows=t.GetMethods(all).Where(m=>m.Name==n).Take(2).ToArray();return rows.Length==1 ? rows[0] : null;
+        }
+        static bool Exact(MethodInfo method,string expected)
+        {
+            try {
+                var body=method?.GetMethodBody()?.GetILAsByteArray();
+                if(body==null)return false;
+                using var sha=SHA256.Create();
+                return string.Equals(BitConverter.ToString(sha.ComputeHash(body)).Replace("-",""),expected,StringComparison.OrdinalIgnoreCase);
+            } catch(Exception){return false;}
         }
         static HarmonyMethod Patch(string name) => new HarmonyMethod(typeof(NativeBloodBreath),name);
 
@@ -63,8 +82,11 @@ namespace BladeForgeButcherResearch
             var damageBody=typeof(EntityAlive).GetMethod("DamageEntity",all,null,damageSignature,null);
             if(dynamicHit==null||attackHit==null||nativeDamage==null||damageBody==null||
                nativeDamage.ReturnType!=typeof(int)||damageBody.ReturnType!=typeof(int))return false;
+            if(!Exact(dynamicHit,"038a00b8d2807f07c5b21cf4f54d5e27b4e408850f656e0afdcd81517226f7f5")||
+                !Exact(attackHit,"aa2fbf6ca8a7a238d19418aab5f8f887aefc42aa957a995fe7de3f44a2659d05")||
+                !Exact(damageBody,"4079cd7c4d12a34dc0467f200bb528c59fcbf8868ec1ff46d2c8cf9e20445599"))return false;
             var p=attackHit.GetParameters();
-            if(p.Length!=26||p[22].ParameterType!=typeof(bool)||p[23].ParameterType!=typeof(bool)||
+            if(p.Length!=26||p[21].ParameterType!=typeof(ItemValue)||p[22].ParameterType!=typeof(bool)||p[23].ParameterType!=typeof(bool)||
                 p[22].Name!="_isGrazingHit"||p[23].Name!="_forceNoDamage")return false;
             var adapter=new NativeBloodBreath(world,actor,learned,hostile,dynamicHit,attackHit,nativeDamage,damageBody);
             if(!adapter.Authority())return false;
@@ -124,15 +146,17 @@ namespace BladeForgeButcherResearch
             if(matches.Length!=1||matches[0].ins.blocks.Count!=0)return code;
             var (original,index)=matches[0];
             var proxy=new CodeInstruction(OpCodes.Call,typeof(NativeBloodBreath).GetMethod(nameof(DirectHit),all));
-            var first=new CodeInstruction(OpCodes.Ldarg,(short)(a.attackHit.IsStatic?22:23));
+            int self=a.attackHit.IsStatic?0:1;
+            var first=new CodeInstruction(OpCodes.Ldarg,(short)(self+21));
             first.labels.AddRange(original.labels);
             code[index]=first;
-            code.Insert(index+1,new CodeInstruction(OpCodes.Ldarg,(short)(a.attackHit.IsStatic?23:24)));
-            code.Insert(index+2,proxy);packedCallFence=true;
+            code.Insert(index+1,new CodeInstruction(OpCodes.Ldarg,(short)(self+22)));
+            code.Insert(index+2,new CodeInstruction(OpCodes.Ldarg,(short)(self+23)));
+            code.Insert(index+3,proxy);packedCallFence=true;
             return code;
         }
 
-        static int DirectHit(Entity victim,DamageSource source,int strength,bool critical,float impulse,bool isGraze,bool forcedNoDamage)
+        static int DirectHit(Entity victim,DamageSource source,int strength,bool critical,float impulse,ItemValue item,bool isGraze,bool forcedNoDamage)
         {
             var a=current;
             Frame f=null;
@@ -144,16 +168,21 @@ namespace BladeForgeButcherResearch
                        target is not EntityPlayer&&!target.isEntityRemote&&target.Health>0&&!target.IsDead()&&
                        ReferenceEquals(a.world.GetEntity(target.entityId),target)&&source!=null&&
                        source.GetType()==typeof(DamageSourceEntity)&&source.BuffClass==null&&
-                       source.getEntityId()==a.actor.entityId&&a.learned(a.actor)&&a.hostile(target)&&
-                       !a.usedVictims.TryGetValue(target,out _))
-                        a.active=f=new Frame{Target=target,Source=source};
+                       source.getEntityId()==a.actor.entityId&&a.hostile(target))
+                        a.active=f=new Frame{Target=target,Source=source,Health=target.Health,
+                            BeforeBleeding=target.Buffs?.GetBuff("buffInjuryBleeding")};
                 } catch(Exception){ /* preserve native path; election is optional */ }
             }
             int result;
             try { result=victim.DamageEntity(source,strength,critical,impulse); }
             finally { if(f!=null)a.active=null; }
             if(f!=null)try {
-                if(!f.Noise&&f.NativeCalls==1&&f.Target.IsDead()&&f.Target.Health<=0&&a.Authority()) {
+                if(f.Noise||f.NativeCalls!=1||f.Target.Health>=f.Health||!a.Authority())return result;
+                int hpAfter=Math.Max(0,f.Target.Health);
+                if(a.observed!=null)try{
+                    a.observed(a.world,a.actor,f.Target,item,source,f.BeforeBleeding,f.Health,hpAfter,a.time.ElapsedMilliseconds);
+                }catch(Exception){ }
+                if(hpAfter==0&&f.Target.IsDead()&&a.learned(a.actor)&&!a.usedVictims.TryGetValue(f.Target,out _)) {
                     a.usedVictims.Add(f.Target,new Empty());
                     long now=a.time.ElapsedMilliseconds;
                     var before=a.actor.Stamina;var upper=a.actor.GetMaxStamina();

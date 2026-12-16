@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [v09-vol5-native]
-    paths: ['.github/workflows/v09-vol5-native.yml']
+    paths: ['.github/workflows/v09-vol5-native.yml','research/V09/Vol5/*.cs']
 
 permissions:
   contents: read
