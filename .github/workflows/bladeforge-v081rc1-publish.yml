@@ -1,0 +1,43 @@
+name: Publish tested BladeForge v0.8 combined release candidate
+on:
+  push:
+    branches: [master]
+    paths: ['.github/workflows/bladeforge-v081rc1-publish.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'aa1246/7DaysToDie-BladeForge'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: aa1246/7DaysToDie-BladeForge
+      TARGET_SHA: '47a0abffdfb4eed0a353fdd986bd3861f61f9e18'
+      TAG: 'v0.8.1-rc.1'
+    steps:
+      - name: Publish immutable CI-verified install candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then echo 'Existing release preserved'; exit 1; fi
+          if gh api "repos/$GH_REPO/git/ref/tags/$TAG" >/dev/null 2>&1; then echo 'Existing tag preserved'; exit 1; fi
+          [[ "$(gh run view 49718199957 --json conclusion,headSha --jq '.conclusion + " " + .headSha')" == 'success d9095768a659c37fdb84c41f093d5b19e33f4f10' ]]
+          gh run download 49718199957 --name BladeForge-v0.8.1-verified-candidate --dir candidate
+          cd candidate
+          [[ "$(jq -r '.source' provenance.json)" == "$TARGET_SHA" ]]
+          [[ "$(jq -r '.manifest' provenance.json)" == '8207512558601358294' ]]
+          client=BladeForge-v0.8.1-client-PC-V3.5.0.zip
+          server=BladeForge-v0.8.1-server-PC-V3.5.0.zip
+          printf '%s  %s\n' '3456067c322f93551ac5e31b1ac81c5c300545bf673c569ac7b9a21a548c7321' "$client" '58de4ff5ea0d7a68337acd184ebb3bfb52bc37a33905564bd55287b0b66b97f2' "$server" > SHA256-verified.txt
+          sha256sum -c SHA256-verified.txt
+          cat > release-notes.md <<'EOF'
+          刀系锻造 v0.8.1 小版本候选，Steam PC V3.5.0。
+          
+          - 修复歧义配置仍尝试隔离旧重击修正的问题。轻重击覆盖行重叠、重复范围或声明多个父项时，只对该刀回退到原版继承，不影响其他刀或其他模组。
+          - 按刀具记录 isolated / compatibility fallback；玛丽客户端菜单新增只读成功与回退计数，重复加载不累计。未改武器数值、模型、配方和双杂志门槛。
+          - Windows 原版参考编译、126 项隔离与安全回退断言、双端包检查通过；尚未实机，不是玛丽正式整合版。单机/玩家用客户端 ZIP，专服用专服 ZIP；两端同版。v0.9 的《屠夫屠者》尚未启用。
+          EOF
+          gh release create "$TAG" "$client" "$server" SHA256-verified.txt --target "$TARGET_SHA" --title '刀系锻造 v0.8.1 RC1 · 实战平衡兼容回退与诊断' --notes-file release-notes.md --prerelease --latest=false
+          gh release view "$TAG" --json tagName,isPrerelease,assets,url
