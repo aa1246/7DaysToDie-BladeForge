@@ -1,0 +1,58 @@
+[
+  [
+    "开猎",
+    "開獵",
+    "Open Season",
+    "对野生动物的第一次有效直接命中伤害提高25%。每只动物仅一次，你每8秒可触发一次。",
+    "對野生動物的第一次有效直接命中傷害提高25%。每隻動物僅一次，你每8秒可觸發一次。",
+    "Your first valid direct hit on a wild animal deals 25% more damage. Once per animal; 8-second personal cooldown."
+  ],
+  [
+    "续创",
+    "續創",
+    "Reopen the Wound",
+    "2.5秒内用刀直接命中同一流血丧尸两次，使你施加的同一次流血下一次有效扣血提高50%，额外最多6点。对同一目标冷却4秒。不增加流血层数或时长。",
+    "2.5秒內用刀直接命中同一流血殭屍兩次，使你施加的同一次流血下一次有效扣血提高50%，額外最多6點。對同一目標冷卻4秒。不增加流血層數或時長。",
+    "Land two direct knife hits on the same bleeding zombie within 2.5 seconds. Your next eligible bleed damage is increased by 50%, up to 6 extra. Four-second cooldown per target. Adds no stacks or duration."
+  ],
+  [
+    "肉不落地",
+    "肉不落地",
+    "Not a Scrap Wasted",
+    "完整采集一具未被他人采过的野生动物时，额外获得原版生肉量的40%，至少1份，最多3份。",
+    "完整採集一具未被他人採過的野生動物時，額外獲得原版生肉量的40%，至少1份，最多3份。",
+    "Finish harvesting an intact wild animal to obtain 40% more of its stock raw meat, at least 1 and at most 3 extra."
+  ],
+  [
+    "留下能用的",
+    "留下能用的",
+    "Keep What You Can",
+    "完成采集符合条件的新鲜丧尸、动物或其他尸体时，在原版收获之外额外获得腐肉、动物脂肪和皮革。每类分别随机1至10份，每具尸体仅一次。",
+    "完成採集符合條件的新鮮殭屍、動物或其他屍體時，在原版收穫之外額外獲得腐肉、動物脂肪和皮革。每類分別隨機1至10份，每具屍體僅一次。",
+    "Completing an eligible fresh zombie, animal, or other corpse harvest adds 1–10 each of rotten flesh, animal fat, and leather. Each material rolls separately; once per corpse."
+  ],
+  [
+    "血战换气",
+    "血戰換氣",
+    "A Breath Between Kills",
+    "亲手用近战直接击杀丧尸时，回复最多12点体力，每6秒可触发一次。",
+    "親手用近戰直接擊殺殭屍時，回復最多12點體力，每6秒可觸發一次。",
+    "A direct melee killing blow against a zombie restores up to 12 stamina. Six-second cooldown."
+  ],
+  [
+    "留条退路",
+    "留條退路",
+    "Leave a Way Out",
+    "丧尸直接命中使你的生命从40%或以上降到40%以下时，跑速提高12%，持续3秒。冷却25秒，不与心率跑速增益叠加，取较高值。",
+    "殭屍直接命中使你的生命從40%或以上降到40%以下時，跑速提高12%，持續3秒。冷卻25秒，不與心率跑速增益疊加，取較高值。",
+    "A direct zombie hit that takes you from at least 40% to below 40% health increases run speed by 12% for 3 seconds. Twenty-five-second cooldown. Takes the greater of this and any Heartbeat run-speed bonus."
+  ],
+  [
+    "两轻一重",
+    "兩輕一重",
+    "Two Quick, One Heavy",
+    "2.5秒内用刀轻击同一丧尸两次，随后2秒内对它的下一次有效重击伤害提高20%。与刀具自身加成合计最多25%，冷却6秒。",
+    "2.5秒內用刀輕擊同一殭屍兩次，隨後2秒內對它的下一次有效重擊傷害提高20%。與刀具自身加成合計最多25%，冷卻6秒。",
+    "With a knife, land two light hits on the same zombie within 2.5 seconds, then a heavy hit within 2 seconds for 20% more direct damage. Total bonus with blade effects capped at 25%. Six-second cooldown."
+  ]
+]
