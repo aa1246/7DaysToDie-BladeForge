@@ -32,13 +32,14 @@ namespace MaryBladeForge.Gameplay
         {
             if(!IsManaged(child)||parent==null||parent.Name!="item"||A(parent,"name")!=Stock||
                parent.Attribute("extends")!=null||parent.Elements("property").Any(x=>A(x,"name")=="Extends")||
-               child.Elements("property").Count(x=>A(x,"name")=="Extends"&&A(x,"value")==Stock)!=1) return null;
+               !HasOnlyExpectedParent(child)) return null;
             var groups=child.Elements("effect_group").Where(g=>!g.Elements("requirement").Any()).ToArray();
             var rows=groups.SelectMany(g=>g.Elements("passive_effect")).ToArray();
             foreach(var phase in new[]{"primary","secondary"})
               foreach(var stat in PhaseStats)
-                if(rows.Count(x=>A(x,"name")==stat&&A(x,"operation")=="base_set"&&A(x,"tags")==phase&&IsPositive(x))!=1) return null;
-            if(rows.Count(x=>A(x,"name")=="MaxRange"&&A(x,"operation")=="base_set"&&A(x,"tags")=="perkDeepCuts"&&IsPositive(x))!=1) return null;
+                if(!SingleCanonicalBase(rows,stat,phase))return null;
+            var locations=rows.Where(x=>A(x,"name")=="MaxRange"&&A(x,"operation")=="base_set").ToArray();
+            if(locations.Length!=1||A(locations[0],"tags")!="perkDeepCuts"||!IsPositive(locations[0]))return null;
 
             var copy=new XElement(parent);
             var removals=new List<XElement>();
@@ -58,6 +59,24 @@ namespace MaryBladeForge.Gameplay
             foreach(var row in removals)row.Remove();
             foreach(var empty in affected)if(!empty.Elements().Any())empty.Remove();
             return copy;
+        }
+
+        private static bool HasOnlyExpectedParent(XElement child)
+        {
+            var parents=child.Elements("property").Where(x=>A(x,"name")=="Extends").ToArray();
+            return parents.Length==1&&A(parents[0],"value")==Stock;
+        }
+
+        private static bool SingleCanonicalBase(XElement[] rows,string stat,string phase)
+        {
+            bool CanSupplyPhase(XElement x)
+            {
+                var tags=A(x,"tags").Split(',').Select(t=>t.Trim()).ToArray();
+                return tags.Contains(phase,StringComparer.Ordinal)||
+                       (!tags.Contains("primary",StringComparer.Ordinal)&&!tags.Contains("secondary",StringComparer.Ordinal));
+            }
+            var matching=rows.Where(x=>A(x,"name")==stat&&A(x,"operation")=="base_set"&&CanSupplyPhase(x)).ToArray();
+            return matching.Length==1&&A(matching[0],"tags")==phase&&IsPositive(matching[0]);
         }
 
         private static bool Exact(XElement e,string stat,string modifier,string tags,string tier) =>
