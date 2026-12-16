@@ -138,20 +138,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Native harvest scanner failed to compile' }
           & $dotnet $scan $game 'dist/native-harvest.json'
           if ($LASTEXITCODE -ne 0) { throw 'Harvest scan failed' }
-          Get-Content -LiteralPath 'dist/native-harvest.json' -Raw | ConvertFrom-Json | Select-Object -ExpandProperty report | Where-Object {$_.name -match '^(HarvestOnAttack|collectHarvestedItem|ItemDropServer)          & $dotnet $csc @base @refs '-target:exe' "-out:$checks" 'research/V09/FinalHarvestChecks.cs' 'research/V09/FinalHarvest.cs' 'research/V09/CleanCut.cs'
-          if ($LASTEXITCODE -ne 0) { throw 'Final payout proposal compile failed' }
-          & $dotnet $checks
-          if ($LASTEXITCODE -ne 0) { throw 'Final payout reuse or authority regression failed' }
-          Copy-Item -LiteralPath (Join-Path $env:BLADE_STEAM_TEMP 'provenance.json') -Destination 'dist/provenance.json'
-      - name: Upload evidence only
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: BladeForge-v09-corpse-authority-proof
-          retention-days: 3
-          path: |
-            dist/native-harvest.json
-            dist/provenance.json
-} | ForEach-Object {$_.calls | ForEach-Object {Write-Host $_.offset $_.target}}
+          Get-Content -LiteralPath 'dist/native-harvest.json' -Raw | ConvertFrom-Json | Select-Object -ExpandProperty report | Where-Object {$_.name -match '^(HarvestOnAttack|collectHarvestedItem|ItemDropServer)$'} | ForEach-Object { Write-Host $_.type $_.name; $_.calls | ForEach-Object {Write-Host $_.offset $_.target}}
           & $dotnet $csc @base @refs '-target:exe' "-out:$checks" 'research/V09/FinalHarvestChecks.cs' 'research/V09/FinalHarvest.cs' 'research/V09/CleanCut.cs'
           if ($LASTEXITCODE -ne 0) { throw 'Final payout proposal compile failed' }
           & $dotnet $checks
@@ -160,7 +147,7 @@ jobs:
       - name: Upload evidence only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: BladeForge-v09-native-harvest-proof
+          name: BladeForge-v09-corpse-authority-proof
           retention-days: 3
           path: |
             dist/native-harvest.json
