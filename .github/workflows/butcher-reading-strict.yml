@@ -1,0 +1,22 @@
+name: Validate strict Butcher reading research model
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: ['.github/workflows/butcher-reading-strict.yml']
+permissions:
+  contents: read
+jobs:
+  model:
+    if: github.repository == 'aa1246/7DaysToDie-BladeForge'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 822770bfe1dd25a35075b1d3b3d1aa48de48648d
+          persist-credentials: false
+      - name: Validate owner proofs and unchanged research data
+        run: |
+          test "$(git rev-parse HEAD)" = '822770bfe1dd25a35075b1d3b3d1aa48de48648d'
+          python3 research/ButcherReading/test_reading_probe.py
