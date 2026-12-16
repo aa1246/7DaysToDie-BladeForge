@@ -202,7 +202,8 @@ def model_restore(saved):
 
 def model_read(saved, reader, owner, item, committed):
     result = model_restore(saved)
-    if committed and reader == owner and item == ITEM:
+    if (committed is True and type(owner) is str and bool(owner.strip())
+            and type(reader) is str and reader == owner and item == ITEM):
         result[PERK] = 1
     return result
 

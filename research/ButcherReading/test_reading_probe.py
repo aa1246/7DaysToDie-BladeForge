@@ -83,14 +83,22 @@ class Probe(unittest.TestCase):
                 original={STOCK_PERK:1,STOCK_COMPLETE:0,"perkDeepCuts":5,PERK:level}
                 reader="local" if same else "remote"
                 item=ITEM if right else STOCK_ITEM
-                updated=model_read(original,reader,"local",item,committed)
+                updated=model_read(original,reader,"local",item,bool(committed))
                 self.assertEqual(updated[PERK],int(level or (same and right and committed)))
                 self.assertEqual({k:v for k,v in updated.items() if k!=PERK},
                                  {k:v for k,v in original.items() if k!=PERK})
                 restored=model_restore(json.loads(json.dumps(updated)))
                 self.assertEqual(restored,updated)
-                self.assertEqual(model_read(restored,reader,"local",item,committed),updated)
+                self.assertEqual(model_read(restored,reader,"local",item,bool(committed)),updated)
                 self.assertEqual(original[PERK],level)
+    def test_invalid_identity_and_commit_never_grant(self):
+        for bad_id in (None,""," ","\t",0,False,[],{}):
+            with self.subTest(id=bad_id):
+                self.assertEqual(model_read({},bad_id,bad_id,ITEM,True),{})
+        for bad_commit in (0,1,"true","false",None,[],{}):
+            with self.subTest(commit=bad_commit):
+                self.assertEqual(model_read({},"local","local",ITEM,bad_commit),{})
+        self.assertEqual(model_read({},"local","local",ITEM,True),{PERK:1})
     def test_invalid_state_stops(self):
         for v in (-1,2,True,None,"1"):
             with self.subTest(v=v),self.assertRaises(ValueError):model_restore({PERK:v})
