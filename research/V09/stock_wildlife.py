@@ -17,9 +17,11 @@ def chain(name):
         x=node.find("property[@name='Extends']")
         name=node.get("extends") or (x.get("value") if x is not None else None)
 def group_members(node):
-    result={x.get("name") for x in node.iter("entity") if x.get("name")}
+    result={value for x in node.iter() if x.tag.lower() in {"e","entity"}
+            if (value:=x.get("n") or x.get("name"))}
     result.update(re.findall(r"\b(?:animal|zombie)[A-Za-z0-9_]+\b","\n".join(node.itertext())))
     return result
+assert group_members(E.fromstring('<entitygroup><e n="animalRabbit" p="5"/><entity name="animalStag"/></entitygroup>'))=={"animalRabbit","animalStag"}
 group_nodes={g.get("name").casefold():g for g in groups.iter() if g.tag.lower()=="entitygroup" and g.get("name") and (len(g) or (g.text or "").strip())}
 group_by_name={g:group_members(node) for g,node in group_nodes.items()}
 def nested_groups(node):
@@ -66,7 +68,7 @@ def profile(name):
 profiles={n:profile(n) for n in allowed_exact if n in items}
 negatives={n:profile(n) for n in items if n.startswith("animal") and any(s in n.lower() for s in ("template","zombie","vulture","dire","snake"))}
 assert len(profiles)>=5,"incomplete stock animal identification"
-if not any(p["native_biome_groups"] for p in profiles.values()):print("No native biome match proven; do not auto-authorize wildlife from this report.")
+assert all(profiles[k]["native_biome_groups"] for k in ("animalStag","animalRabbit")), "Expected both pinned stock animals in native biome lists"
 d={"scope":"Offline classes and native biome names only; not a runtime ownership/authority or taming check.",
    "stock_candidates":profiles,"excluded_or_requires_separate_policy":negatives}
 out.write_text(json.dumps(d,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
