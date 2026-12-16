@@ -136,6 +136,17 @@ jobs:
           $game=Join-Path $env:BLADE_STEAM_TEMP 'refs/7DaysToDieServer_Data/Managed/Assembly-CSharp.dll'
           & $dotnet $scan $game 'dist/native.json'
           if ($LASTEXITCODE -ne 0) { throw 'Observer scan failed' }
+          $unity=Join-Path $env:BLADE_STEAM_TEMP 'refs/7DaysToDieServer_Data/Managed/UnityEngine.CoreModule.dll'
+          $harmony=Join-Path $env:BLADE_STEAM_TEMP 'refs/Mods/0_TFP_Harmony/0Harmony.dll'
+          $binder=Join-Path $env:RUNNER_TEMP 'NativeBiomeObserver.dll'
+          & $dotnet $csc -nologo -noconfig -nostdlib+ @net "-r:$game" "-r:$unity" "-r:$harmony" '-target:library' "-out:$binder" 'research/ButcherVol1/NativeInstanceFence.cs' 'research/ButcherVol1/NativeBiomeObserver.cs'
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned-stock biome observer compilation failed' }
+          $check=Join-Path $env:RUNNER_TEMP 'NativeFenceChecks.dll'
+          Copy-Item -LiteralPath ([IO.Path]::ChangeExtension($scan,'runtimeconfig.json')) -Destination ([IO.Path]::ChangeExtension($check,'runtimeconfig.json'))
+          & $dotnet $csc -nologo -noconfig -nostdlib+ @net '-target:exe' "-out:$check" 'research/ButcherVol1/NativeInstanceFence.cs' 'research/ButcherVol1/NativeFenceChecks.cs'
+          if ($LASTEXITCODE -ne 0) { throw 'Native instance fence checks compilation failed' }
+          & $dotnet $check
+          if ($LASTEXITCODE -ne 0) { throw 'Native instance/reload checks failed' }
           $cfg=Join-Path $env:BLADE_STEAM_TEMP 'refs/Data/Config'
           python research/ButcherVol1/report.py $cfg 'dist/native.json' 'dist/opening-evidence.json'
           if ($LASTEXITCODE -ne 0) { throw 'Opening evidence collection failed' }
