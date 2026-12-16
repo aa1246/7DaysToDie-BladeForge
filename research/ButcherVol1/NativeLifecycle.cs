@@ -53,7 +53,7 @@ internal static class NativeScan {
     var list=new List<object>();var parsed=0;var errors=0;
     foreach(var h in r.TypeDefinitions) {
       var t=r.GetTypeDefinition(h);string type=r.GetString(t.Name);
-      if(!Match(type,@"^ItemAction|^Damage(?:Source|Response)|^Entity(?:Alive|Animal|Factory|Player|Class|Creation)|^World|^GameManager$|^NetPackage(?:Damage|RangeCheckDamage|Entity|Player)|^Projectile|^Chunk|^AIDirector|^MinEventAction.*(?:Damage|Buff)|^EffectManager$|^Stat$"))continue;
+      if(!Match(type,@"^ItemAction|^Damage(?:Source|Response)|^Entity(?:Alive|Animal|Factory|Player|Class|Creation)|^World|^EntitySpawner|^Biome|^SpawnManager|^GameManager$|^NetPackage(?:Damage|RangeCheckDamage|Entity|Player)|^Projectile|^Chunk|^AIDirector|^MinEventAction.*(?:Damage|Buff)|^EffectManager$|^Stat$"))continue;
       foreach(var mh in t.GetMethods()) {
         var m=r.GetMethodDefinition(mh);var name=r.GetString(m.Name);
         if(!Match(name,@"^Hit$|HitTarget|Damage|Shoot|Projectile|Entity|Spawn|Load|Unload|Update|^Read$|^Write$|^Init$|^Create$|ProcessPackage")) continue;
