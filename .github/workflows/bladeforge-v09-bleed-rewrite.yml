@@ -131,7 +131,7 @@ jobs:
           $unity=Join-Path $env:BLADE_STEAM_TEMP 'refs/7DaysToDieServer_Data/Managed/UnityEngine.CoreModule.dll'
           $target=Join-Path $env:RUNNER_TEMP 'NativeBleedWitness.dll'
           $harmony=Join-Path $env:BLADE_STEAM_TEMP 'refs/Mods/0_TFP_Harmony/0Harmony.dll'
-          & $dotnet $csc -nologo -noconfig -nostdlib+ -deterministic+ @refs "-r:$game" "-r:$unity" "-r:$harmony" '-target:library' "-out:$target" 'research/V09/NativeBleedWitness.cs' 'research/V09/NativeBleedRewrite.cs' 'research/V09/BleedFollowUp.cs' 'research/V09/BleedDamageBoundary.cs' 'research/V09/BleedCarryLedger.cs' 'research/V09/BleedStoreAdapter.cs'
+          & $dotnet $csc -nologo -noconfig -nostdlib+ -deterministic+ @refs "-r:$game" "-r:$unity" "-r:$harmony" '-target:library' "-out:$target" 'research/V09/NativeBleedWitness.cs' 'research/V09/NativeBleedRewrite.cs' 'research/V09/BleedFollowUp.cs' 'research/V09/BleedDamageBoundary.cs' 'research/V09/BleedCarryLedger.cs' 'research/V09/BleedStoreAdapter.cs' 'research/V09/Vol2EpisodeBridge.cs' 'research/V09/NativeVol2Session.cs'
           if ($LASTEXITCODE -ne 0) { throw 'Readonly bleeding witness failed native type verification' }
           Write-Host 'Native bleed observer verified against pinned game declarations; no hooks or package.'
 
