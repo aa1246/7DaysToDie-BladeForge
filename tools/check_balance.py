@@ -31,7 +31,7 @@ def profile(item):
 
 def validate():
     st=P["stages"]
-    need([s["rank"] for s in st]==list(range(6)),"Knife expertise ladder must advance one rank each stage")
+    need([s["forge_guides"] for s in st]==[10,15,25,40,55,75],"Forge Ahead thresholds must increase by stage")
     d=P["quality_damage_multipliers"]
     need(len(d)==6 and d[0]==1 and d[-1]<=1.2 and sorted(d)==d,"Quality must cap damage multiplier at 1.2")
     for a,b in zip(st,st[1:]):
@@ -56,12 +56,8 @@ def validate():
         need(len(groups)==1,f"Recipe unlock must be a single path: {ident}")
         g=groups[0];un=g.find("passive_effect[@name='RecipeTagUnlocked']")
         need(int(un.get("level").split(",")[0])==s["magazine"],f"Magazine gate mismatch: {ident}")
-        if s["rank"]:
-            req=g.find("requirement[@name='ProgressionLevel'][@progression_name='perkDeepCuts']")
-            need(req is not None and req.get("operation")=="GTE" and int(req.get("value"))==s["rank"],
-                 f"Perk and magazine must both gate the same recipe: {ident}")
-        else:
-            need(g.find("requirement") is None,f"Intro knife became gated: {ident}")
+        req=g.findall("requirement")
+        need(len(req)==1 and req[0].attrib==dict(name="ProgressionLevel",progression_name="craftingWorkstations",operation="GTE",value=str(s["forge_guides"])),f"Only Forge Ahead may supplement the blade magazine: {ident}")
         rate=[v/t for v,t in zip(dmg,cycle)]
         print(f"{ident}: nominal no-miss light/heavy damage/sec {rate[0]:.2f}/{rate[1]:.2f}; stamina {stamina}; reach {reach:.2f}")
     seax,tanto=(profile(code[i]) for i in ("maryBladeSeax","maryBladeTanto"))
