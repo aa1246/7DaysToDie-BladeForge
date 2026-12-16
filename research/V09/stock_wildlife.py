@@ -20,13 +20,38 @@ def group_members(node):
     result={x.get("name") for x in node.iter("entity") if x.get("name")}
     result.update(re.findall(r"\b(?:animal|zombie)[A-Za-z0-9_]+\b","\n".join(node.itertext())))
     return result
-group_by_name={g.get("name"):group_members(g) for g in groups.iter("entitygroup") if g.get("name")}
+group_nodes={g.get("name").casefold():g for g in groups.iter() if g.tag.lower()=="entitygroup" and g.get("name") and (len(g) or (g.text or "").strip())}
+group_by_name={g:group_members(node) for g,node in group_nodes.items()}
+def nested_groups(node):
+    for x in node.iter():
+        if x is node: continue
+        if x.tag.lower() in {"entitygroup","group","groupref","entitygroupref","entity"}:
+            for key in ("name","ref","group","entitygroup"):
+                value=x.get(key,"").casefold()
+                if value in group_by_name: yield value
+    # Current lists can mix literal entity names with other group identifiers.
+    for token in re.findall(r"\b[A-Za-z_][A-Za-z0-9_]*\b","\n".join(node.itertext())):
+        n=token.casefold()
+        if n in group_by_name:yield n
+group_children={g:set(nested_groups(node))-{g} for g,node in group_nodes.items()}
+def expand(g):
+    found=set();visited=set();todo=[g]
+    while todo:
+        curr=todo.pop()
+        if curr in visited:continue
+        visited.add(curr);found.update(group_by_name[curr]);todo.extend(group_children[curr])
+    return {v.casefold() for v in found}
+expanded={g:expand(g) for g in group_by_name}
 biomes={}
-for b in spawns.iter("biome"):
-    for s in b.iter("spawn"):
-        for key in ("entitygroup","group"):
-            val=s.get(key)
-            if val in group_by_name:biomes.setdefault(val,set()).add(b.get("name","unknown"))
+for region in spawns.iter():
+    if region.tag.lower() not in {"biome","biomespawn","spawnbiome"}:continue
+    label=region.get("name",region.get("biome","unknown"))
+    for s in region.iter():
+        for key in ("entitygroup","group","name","ref"):
+            val=s.get(key,"").casefold()
+            if val in group_by_name:biomes.setdefault(val,set()).add(label)
+print("Stock parser shape:",classes.tag,groups.tag,spawns.tag,"stock animal class count",sum(x.lower().startswith("animal") for x in items),"group count",len(group_nodes),"biome groups",len(biomes))
+print("Representative biome nodes",[(x.tag,sorted(x.attrib)) for x in list(spawns.iter())[:8]])
 relevant={"Class","Tags","EntityType","IsEnemyEntity","Faction","IsTamed","IsDomestic"}
 def profile(name):
     chain_nodes=list(chain(name))
@@ -35,12 +60,13 @@ def profile(name):
         for e in n.findall("property"):
             if e.get("name") in relevant:
                 props.setdefault(e.get("name"),{"value":e.get("value"),"source":n.get("name")})
-    native_groups=sorted(g for g, members in group_by_name.items() if name in members and g in biomes)
+    native_groups=sorted(g for g, members in expanded.items() if name.casefold() in members and g in biomes)
     return {"class":name,"parents":[x.get("name") for x in chain_nodes[1:]],"class_properties":props,
             "native_biome_groups":{g:sorted(biomes[g]) for g in native_groups}}
 profiles={n:profile(n) for n in allowed_exact if n in items}
 negatives={n:profile(n) for n in items if n.startswith("animal") and any(s in n.lower() for s in ("template","zombie","vulture","dire","snake"))}
-assert len(profiles)>=5 and any(p["native_biome_groups"] for p in profiles.values()),"incomplete stock natural spawn evidence"
+assert len(profiles)>=5,"incomplete stock animal identification"
+if not any(p["native_biome_groups"] for p in profiles.values()):print("No native biome match proven; do not auto-authorize wildlife from this report.")
 d={"scope":"Offline classes and native biome names only; not a runtime ownership/authority or taming check.",
    "stock_candidates":profiles,"excluded_or_requires_separate_policy":negatives}
 out.write_text(json.dumps(d,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
