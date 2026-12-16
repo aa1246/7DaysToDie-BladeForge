@@ -1,7 +1,6 @@
 using System;
 using System.Linq;
 using System.Reflection;
-using System.Threading;
 using System.Xml.Linq;
 using HarmonyLib;
 using UnityEngine;
@@ -10,8 +9,8 @@ namespace MaryBladeForge.Gameplay
 {
     internal static class CombatInheritanceHook
     {
-        private static int reported;
-        private static int successful;
+        private static readonly CombatProfileStatus Status = new CombatProfileStatus();
+        internal static (int isolated,int fallback) ReadStatus()=>Status.Snapshot();
         internal static void Install()
         {
             var type=AccessTools.TypeByName("MinEffectController");
@@ -34,17 +33,17 @@ namespace MaryBladeForge.Gameplay
             {
                 // Only the effect parser sees a private copy. Keep native item/action XML intact.
                 var adjusted=CombatInheritance.Filter(__0,__1);
-                if(adjusted==null){Warn();return;}
-                __1=adjusted;
-                if(Interlocked.Increment(ref successful)==1)
-                    Debug.Log("[MaryBladeForge] Scoped original attack inheritance active.");
+                if(adjusted!=null)__1=adjusted;
+                LogState(__0,adjusted!=null);
             }
-            catch(Exception){Warn();}
+            catch(Exception){LogState(__0,false);}
         }
-        private static void Warn()
+        private static void LogState(XElement item,bool isolated)
         {
-            if(Interlocked.Exchange(ref reported,1)==0)
-                Debug.LogWarning("[MaryBladeForge] Blade parent combat schema differs; unmodified inheritance retained.");
+            string name=(string)item.Attribute("name");
+            if(!Status.Report(name,isolated))return;
+            if(isolated)Debug.Log("[MaryBladeForge] combat profile "+name+": isolated");
+            else Debug.LogWarning("[MaryBladeForge] combat profile "+name+": compatibility fallback; original inheritance retained");
         }
     }
 }

@@ -121,9 +121,16 @@ namespace MaryBladeForge.Gameplay
 
     public static class MaryBridge
     {
-        public static Dictionary<string,string> Read() => new Dictionary<string,string>
-            { ["HarvestWearReductionPercent"] = HarvestWear.IsPatched ? "15" : "0" };
+        public static Dictionary<string,string> Read()
+        {
+            var state=CombatInheritanceHook.ReadStatus();
+            return new Dictionary<string,string> {
+                ["HarvestWearReductionPercent"] = HarvestWear.IsPatched ? "15" : "0",
+                ["CombatProfilesIsolated"] = state.isolated.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                ["CombatProfilesFallback"] = state.fallback.ToString(System.Globalization.CultureInfo.InvariantCulture)
+            };
+        }
         public static bool CanEdit() => false;
-        public static void Apply(Dictionary<string,string> settings) => throw new InvalidOperationException("萨克斯刀屠宰磨损为固定游戏规则。");
+        public static void Apply(Dictionary<string,string> settings) => throw new InvalidOperationException("刀系锻造的这组状态仅供查看。");
     }
 }

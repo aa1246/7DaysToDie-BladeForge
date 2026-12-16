@@ -40,6 +40,15 @@ static class CombatInheritanceChecks
       Require(CombatInheritance.Filter(unknown,stock)==null&&CombatInheritance.Filter(stock,stock)==null,"vanilla/unrelated items unchanged");
       var tagless=new XElement(e);tagless.Descendants("passive_effect").First(x=>(string)x.Attribute("tags")=="secondary").SetAttributeValue("tags","unknown");
       Require(CombatInheritance.Filter(tagless,stock)==null,"missing custom rows early failure");
+      var collision=new XElement(e);
+      collision.Elements("effect_group").First().Add(new XElement("passive_effect",new XAttribute("name","EntityDamage"),new XAttribute("operation","base_set"),new XAttribute("tags","primary,secondary"),new XAttribute("value","2")));
+      Require(CombatInheritance.Filter(collision,stock)==null,"overlapping base phase must retain native fallback");
+      var nonPositive=new XElement(e);
+      nonPositive.Elements("effect_group").First().Add(new XElement("passive_effect",new XAttribute("name","StaminaLoss"),new XAttribute("operation","base_set"),new XAttribute("tags","secondary"),new XAttribute("value","0")));
+      Require(CombatInheritance.Filter(nonPositive,stock)==null,"non-positive duplicate is still an ambiguity");
+      var secondParent=new XElement(e);
+      secondParent.Add(new XElement("property",new XAttribute("name","Extends"),new XAttribute("value","unknownParent")));
+      Require(CombatInheritance.Filter(secondParent,stock)==null,"do not accept two extends declarations");
       var wrong=new XElement(stock);wrong.SetAttributeValue("name","stockOther");
       Require(CombatInheritance.Filter(e,wrong)==null,"no arbitrary parent rewriting");
       var nested=new XElement(stock);nested.SetAttributeValue("extends","other");
@@ -52,6 +61,12 @@ static class CombatInheritanceChecks
       Base(addon).Add(new XElement("requirement",new XAttribute("name","ModAdded")));
       Require(CombatInheritance.Filter(e,addon)==null,"conditional changes fail closed");
     }
+    var report=new CombatProfileStatus();
+    Require(report.Snapshot()==(0,0),"no claims before loading");
+    Require(report.Report("blade1",true)&&!report.Report("blade1",true),"same successful callback counted once");
+    Require(report.Report("blade2",false)&&report.Snapshot()==(1,1),"independent fallback logged");
+    Require(report.Report("blade1",false)&&report.Snapshot()==(0,2),"later reload state replaces previous status");
+    Require(!report.Report("",true),"missing item never counted");
     Console.WriteLine($"Verified {count} read-only exact-stock and rejection assertions (no game runtime).");
   }
 }
