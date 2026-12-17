@@ -38,9 +38,22 @@ static class Checks
         WorldStaticData.BuffOrigin.WasReceivedFromServer=source;
         if(marker)BuffManager.Buffs[ButcherMeal.RemoteRules]=new object();
     }
+    sealed class PathStub : ButcherMeal.IMealPath
+    {
+        internal bool Reject, FailRollback;
+        internal int Calls,Rollbacks;
+        public void Install(){Calls++;if(Reject)throw new InvalidOperationException();}
+        public void Rollback(){Rollbacks++;if(FailRollback)throw new InvalidOperationException();}
+    }
     static void Main()
     {
         typeof(ButcherMeal).GetField("gameThread",BindingFlags.Static|BindingFlags.NonPublic).SetValue(null,Environment.CurrentManagedThreadId);
+        var heldPath=new PathStub();
+        var inventoryPath=new PathStub {Reject=true, FailRollback=true};
+        Check(!ButcherMeal.InstallVerifiedPath(false,inventoryPath)&&inventoryPath.Calls==0&&inventoryPath.Rollbacks==0,"unknown stock signature never installs");
+        Check(ButcherMeal.InstallVerifiedPath(true,heldPath)&&heldPath.Calls==1&&heldPath.Rollbacks==0,"verified held path installs");
+        Check(!ButcherMeal.InstallVerifiedPath(true,inventoryPath)&&inventoryPath.Calls==1&&inventoryPath.Rollbacks==1,"failed inventory hook rolls back itself");
+        Check(heldPath.Rollbacks==0,"inventory failure cannot remove held hook");
         Check(ButcherMealRules.Books.Length==7 && new HashSet<string>(ButcherMealRules.Books).Count==7,"seven distinct books");
         Check(ButcherMealRules.StockNutrition("foodRawMeat")==0 && ButcherMealRules.StockNutrition("foodVegetableStew")==0 &&
             ButcherMealRules.StockNutrition("drinkJarBeer")==0 && ButcherMealRules.StockNutrition(null)==0,"no raw, vegetable, drink or unknown items");

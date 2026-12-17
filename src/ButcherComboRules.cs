@@ -7,17 +7,30 @@ namespace BladeForgeButcherResearch
     {
         internal const long PairMs=2500, FollowMs=2000, CooldownMs=6000;
         private WeakReference<object> target;
-        private int weapon;
+        internal readonly record struct Weapon(int Type,int Slot,ushort Seed,ushort Quality)
+        {
+            internal bool Valid=>Type>0&&Slot>=0;
+        }
+        private Weapon weapon;
         private long first=-1,second=-1,lastSwing;
         private long cooldown;
-        internal void Broken(){target=null;weapon=0;first=second=-1;}
-        internal bool Begin(object candidate,int type,long swing,long now,bool heavy,int power,int baseline,out int extra)
+        internal long SlotRevision{get;private set;}
+        internal bool InvalidateForSlotChange(int before,int requested,int actual)
+        {
+            if(before==actual||requested!=actual)return false;
+            SlotRevision++;
+            Broken();
+            return true;
+        }
+
+        internal void Broken(){target=null;weapon=default;first=second=-1;}
+        internal bool Begin(object candidate,Weapon held,long swing,long now,bool heavy,int power,int baseline,out int extra)
         {
             extra=0;
-            if(candidate==null||type<=0||swing<=lastSwing||now<0||power<=0||baseline<=0)return false;
+            if(candidate==null||!held.Valid||swing<=lastSwing||now<0||power<=0||baseline<=0)return false;
             lastSwing=swing;
-            if(target==null||!target.TryGetTarget(out var original)||!ReferenceEquals(candidate,original)||weapon!=type){
-                Broken();target=new WeakReference<object>(candidate);weapon=type;
+            if(target==null||!target.TryGetTarget(out var original)||!ReferenceEquals(candidate,original)||weapon!=held){
+                Broken();target=new WeakReference<object>(candidate);weapon=held;
             }
             if(heavy&&first>=0&&second>=first&&second-first<=PairMs&&now>=second&&now-second<=FollowMs&&now>=cooldown){
                 int basis=Math.Min(power,baseline);

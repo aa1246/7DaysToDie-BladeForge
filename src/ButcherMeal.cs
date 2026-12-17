@@ -21,28 +21,53 @@ namespace BladeForgeButcherResearch
             internal int Slot, Count, Type, Nutrition;
             internal float Before;
         }
+        internal static bool HeldHook{get;private set;}
+        internal static bool InstantHook{get;private set;}
         internal static bool TryInstall()
         {
-            var delayed=AccessTools.DeclaredMethod(typeof(ItemActionEat),"consume",new[]{typeof(ItemActionData)});
-            var instant=AccessTools.DeclaredMethod(typeof(ItemActionEat),nameof(ItemActionEat.ExecuteInstantAction),
-                new[]{typeof(EntityAlive),typeof(ItemStack),typeof(bool),typeof(XUiC_ItemStack)});
-            if (!Matches(delayed,"bfda55180fc7bfb513387be0f6f5e1c8e93926015cb8a225a2a7720779ca37f9") ||
-                !Matches(instant,"4b3f8aabe551e0142a6f8c9035b72e65e5db555f4c65702e1f7b340d9ec6d557"))
-                return false;
-            var harmony=new Harmony(Owner);
-            HarmonyMethod Method(string name) => new HarmonyMethod(typeof(ButcherMeal),name);
-            try
+            gameThread=Thread.CurrentThread.ManagedThreadId;
+            // Independent transactions. An incompatible UI transaction cannot
+            // disable stock held eating, and vice versa. Each keeps its own pin.
+            HeldHook=TryPath("held",()=>AccessTools.DeclaredMethod(typeof(ItemActionEat),"consume",new[]{typeof(ItemActionData)}),"bfda55180fc7bfb513387be0f6f5e1c8e93926015cb8a225a2a7720779ca37f9",
+                nameof(BeforeHeld),nameof(AfterHeld));
+            InstantHook=TryPath("instant",()=>AccessTools.DeclaredMethod(typeof(ItemActionEat),
+                nameof(ItemActionEat.ExecuteInstantAction),new[]{typeof(EntityAlive),typeof(ItemStack),typeof(bool),typeof(XUiC_ItemStack)}),"4b3f8aabe551e0142a6f8c9035b72e65e5db555f4c65702e1f7b340d9ec6d557",
+                nameof(BeforeInstant),nameof(AfterInstant));
+            return HeldHook||InstantHook;
+        }
+        static bool TryPath(string path,Func<MethodInfo> resolve,string signature,string before,string after)
+        {
+            try {
+                var method=resolve();
+                return InstallVerifiedPath(Matches(method,signature),new HarmonyMealPath(path,method,before,after));
+            }catch{return false;}
+        }
+        internal interface IMealPath
+        {
+            void Install();
+            void Rollback();
+        }
+        internal static bool InstallVerifiedPath(bool matching, IMealPath path)
+        {
+            if(!matching)return false;
+            try {path.Install();return true;}
+            catch {try {path.Rollback();}catch {} return false;}
+        }
+
+        sealed class HarmonyMealPath : IMealPath
+        {
+            readonly string path,before,after;
+            readonly MethodInfo method;
+            Harmony harmony;
+            internal HarmonyMealPath(string path,MethodInfo method,string before,string after)
+            {this.path=path;this.method=method;this.before=before;this.after=after;}
+            public void Install()
             {
-                gameThread=Thread.CurrentThread.ManagedThreadId;
-                harmony.Patch(delayed,prefix:Method(nameof(BeforeHeld)),postfix:Method(nameof(AfterHeld)));
-                harmony.Patch(instant,prefix:Method(nameof(BeforeInstant)),postfix:Method(nameof(AfterInstant)));
-                return true;
+                harmony=new Harmony(Owner+"."+path);
+                harmony.Patch(method,prefix:new HarmonyMethod(typeof(ButcherMeal),before),
+                    postfix:new HarmonyMethod(typeof(ButcherMeal),after));
             }
-            catch
-            {
-                harmony.UnpatchSelf();
-                return false;
-            }
+            public void Rollback()=>harmony?.UnpatchSelf();
         }
         static bool Matches(MethodInfo method,string signature)
         {
