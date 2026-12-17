@@ -25,6 +25,10 @@ source = (root / loc).read_bytes()
 rows = list(csv.DictReader(io.StringIO(source.decode('utf-8'))))
 by_key = {r['Key']: r for r in rows}
 assert len(by_key) == len(rows)
+for key in ('skillMaryBladeButcherDesc','skillMaryBladeButcherLongDesc'):
+    for lang,text_marker in [('english','All seven volumes and the set'),('schinese','七卷与套装均有同版联机实现'),('tchinese','七卷與套裝均有同版連線實作')]:
+        assert text_marker in by_key[key][lang], (key,lang)
+        assert '只在本地主机' not in by_key[key][lang]
 for vol in range(1, 8):
     for key in (f'maryBladeButcherRead{vol:02d}Desc',
                 f'perkMaryBladeButcher{vol:02d}Desc',
