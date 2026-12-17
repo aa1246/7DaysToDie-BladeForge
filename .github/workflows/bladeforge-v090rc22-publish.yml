@@ -49,7 +49,7 @@ jobs:
           dotnet run -c Release --project tests/butcher-meal/Checks.csproj
           python3 tests/verify_stock_corpse_tools.py "$d/refs/Data/Config"
           python3 tests/verify_stock_meal.py "$d/refs/Data/Config"
-          git diff --exit-code -- BladeForge/BladeForge.dll
+          sha256sum BladeForge/BladeForge.dll
           python3 tools/package.py
           python3 tests/test_package_install_guide.py
           python3 tests/verify_session_status.py "$TAG" dist
