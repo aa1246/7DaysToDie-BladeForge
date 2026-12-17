@@ -39,7 +39,12 @@ namespace MaryBladeForge.Gameplay
               foreach(var stat in PhaseStats)
                 if(!SingleCanonicalBase(rows,stat,phase))return null;
             var locations=rows.Where(x=>A(x,"name")=="MaxRange"&&A(x,"operation")=="base_set").ToArray();
-            if(locations.Length!=1||A(locations[0],"tags")!="perkDeepCuts"||!IsPositive(locations[0]))return null;
+            if(locations.Length>1 || (locations.Length==1 &&
+                (A(locations[0],"tags")!="perkDeepCuts"||!IsPositive(locations[0]))))return null;
+            var organic=rows.Where(x=>A(x,"name")=="DamageModifier"&&A(x,"operation")=="perc_add"&&
+                A(x,"tags").Split(',').Any(t=>t.Trim()=="organic")).ToArray();
+            if(organic.Length>1 || (organic.Length==1 &&
+                (!Exact(organic[0],"DamageModifier","perc_add","organic","")||!IsPositive(organic[0]))))return null;
 
             var copy=new XElement(parent);
             var removals=new List<XElement>();
@@ -53,8 +58,17 @@ namespace MaryBladeForge.Gameplay
             }
             var stockBase=copy.Elements("effect_group").Single(g=>A(g,"name")==Stock);
             var stockRange=stockBase.Elements("passive_effect").Where(e=>Exact(e,"MaxRange","base_set","perkDeepCuts","")).ToArray();
-            if(stockRange.Length>1)return null;
-            removals.AddRange(stockRange);
+            if(stockRange.Length>1 || (locations.Length==0 && (stockRange.Length!=1 || !IsPositive(stockRange[0]))))return null;
+            // A default-range blade inherits the single original range.
+            if(locations.Length==1)removals.AddRange(stockRange);
+            if(organic.Length==1)
+            {
+                // Replace only the exact V3.5 hunting-knife row, not other mods' groups.
+                // Material modifiers are additive in the native evaluator.
+                var stockOrganic=stockBase.Elements("passive_effect").Where(e=>Exact(e,"DamageModifier","perc_add","organic","")).ToArray();
+                if(stockOrganic.Length==1 && float.TryParse(A(stockOrganic[0],"value"),NumberStyles.Float,
+                    CultureInfo.InvariantCulture,out float value) && value==.6f)removals.Add(stockOrganic[0]);
+            }
             var affected=removals.Select(x=>x.Parent).Distinct().ToArray();
             foreach(var row in removals)row.Remove();
             foreach(var empty in affected)if(!empty.Elements().Any())empty.Remove();

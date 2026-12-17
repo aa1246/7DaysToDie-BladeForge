@@ -68,14 +68,11 @@ namespace MaryBladeForge
                     !(_actionData is ItemActionDynamicMelee.ItemActionDynamicMeleeData data) ||
                     !data.Attacking || !data.HasExecuted || data.IsHarvesting || data.lastUseTime == __state.OldStamp)
                     return;
-                foreach (var node in __state.Held.GetComponentsInChildren<Transform>(true))
-                {
-                    if (node == null || !string.Equals(node.name, __state.Tang ? SeaxAppearance.TangMarker : __state.Kukri ? SeaxAppearance.KukriMarker : __state.Bowie ? SeaxAppearance.BowieMarker : __state.Clearing ? SeaxAppearance.ClearingMarker : __state.Tanto ? SeaxAppearance.TantoMarker : SeaxAppearance.Marker, StringComparison.Ordinal)) continue;
-                    var player = node.GetComponent<SeaxPosePlayer>();
-                    if (player == null) player = node.gameObject.AddComponent<SeaxPosePlayer>();
-                    player.StartPose(__state.Heavy, __state.Tanto, data.lastUseTime, __state.Clearing, __state.Bowie, __state.Kukri, __state.Tang);
-                    return;
-                }
+                var holder = __state.Held.GetComponent<SeaxHeldMotion>();
+                var player = holder != null ? holder.Player : null;
+                if (player != null && player.gameObject.activeInHierarchy)
+                    player.StartPose(__state.Heavy, __state.Tanto, data.lastUseTime,
+                        __state.Clearing, __state.Bowie, __state.Kukri, __state.Tang);
             }
             catch (Exception error) { DisableMotion(error); }
         }
@@ -84,6 +81,26 @@ namespace MaryBladeForge
             if (failed) return;
             failed = true;
             Debug.LogWarning("[MaryBladeForge] custom blade visual motion disabled; native actions unchanged: " + error.GetType().Name);
+        }
+    }
+
+    // Owned by the stock held instance: released automatically with it, no world cache.
+    public sealed class SeaxHeldMotion : MonoBehaviour
+    {
+        [SerializeField] private SeaxPosePlayer player;
+        internal SeaxPosePlayer Player => player;
+
+        internal static void Bind(GameObject root, GameObject decoration)
+        {
+            var pose = decoration.GetComponent<SeaxPosePlayer>();
+            if (pose == null)
+            {
+                pose = decoration.AddComponent<SeaxPosePlayer>();
+                pose.enabled = false;
+            }
+            var holder = root.GetComponent<SeaxHeldMotion>();
+            if (holder == null) holder = root.AddComponent<SeaxHeldMotion>();
+            holder.player = pose;
         }
     }
 

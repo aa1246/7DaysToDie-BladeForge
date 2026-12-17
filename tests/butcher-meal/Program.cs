@@ -55,8 +55,8 @@ static class Checks
         Check(!ButcherMeal.InstallVerifiedPath(true,inventoryPath)&&inventoryPath.Calls==1&&inventoryPath.Rollbacks==1,"failed inventory hook rolls back itself");
         Check(heldPath.Rollbacks==0,"inventory failure cannot remove held hook");
         Check(ButcherMealRules.Books.Length==7 && new HashSet<string>(ButcherMealRules.Books).Count==7,"seven distinct books");
-        Check(ButcherMealRules.StockNutrition("foodRawMeat")==0 && ButcherMealRules.StockNutrition("foodVegetableStew")==0 &&
-            ButcherMealRules.StockNutrition("drinkJarBeer")==0 && ButcherMealRules.StockNutrition(null)==0,"no raw, vegetable, drink or unknown items");
+        Check(!ButcherMealRules.IsCookedMeat("foodRawMeat") && !ButcherMealRules.IsCookedMeat("foodVegetableStew") &&
+            !ButcherMealRules.IsCookedMeat("drinkJarBeer") && !ButcherMealRules.IsCookedMeat(null),"no raw, vegetable, drink or unknown items");
         var (p,d)=Setup();
         Eat(p,d,10);Check(Same(p.Buffs.Pending,12) && p.Buffs.Cool && p.inventory.Stack.count==1,"grilled held +2 native queue, removes only stock item");
         Eat(p,d,10);Check(Same(p.Buffs.Pending,22),"once per cooldown");
@@ -74,7 +74,8 @@ static class Checks
         }
         (p,d)=Setup("foodRawMeat");Eat(p,d,2);Check(Same(p.Buffs.Pending,2),"raw excluded");
         (p,d)=Setup();Eat(p,d,10,false);Check(Same(p.Buffs.Pending,10)&&!p.Buffs.Cool,"unconsumed stack rejected");
-        (p,d)=Setup();Eat(p,d,9);Check(Same(p.Buffs.Pending,9),"unexpected queue change remains vanilla");
+        (p,d)=Setup();Eat(p,d,9);Check(Same(p.Buffs.Pending,10.8f),"uses actual points, even if native recipe values change");
+        (p,d)=Setup();Eat(p,d,0);Check(Same(p.Buffs.Pending,0)&&!p.Buffs.Cool,"no queue increase does not award bonus");
         (p,d)=Setup();Eat(p,d,10,digest:false);Check(Same(p.Buffs.Pending,10),"cannot create a new digester");
         (p,d)=Setup();p.Buffs.Processor=new BuffValue();
         Eat(p,d,10,digest:false);Check(Same(p.Buffs.Pending,12),"first meal digests when stock processor starts next tick");
@@ -113,14 +114,14 @@ static class Checks
         Check(Same(p.Buffs.Pending,12),"instant inventory consume on last stack");
         ButcherMeal.AfterInstant(true,ctl,witness);
         Check(Same(p.Buffs.Pending,12),"no double award on re-entry");
-        Check(ButcherMealRules.Bonus(10,float.NaN,10,5,100)==0&&ButcherMealRules.Bonus(10,0,float.PositiveInfinity,5,100)==0,"bad floats fail closed");
+        Check(ButcherMealRules.Bonus(float.NaN,10,5,100)==0&&ButcherMealRules.Bonus(0,float.PositiveInfinity,5,100)==0,"bad floats fail closed");
         var rand=new Random(703);
         for(int i=0;i<10000;i++)
         {
             int stock=1+rand.Next(125);float before=(float)rand.NextDouble()*150f;
             float after=before+stock, cap=100+rand.Next(100), food=(float)rand.NextDouble()*cap;
-            float extra=ButcherMealRules.Bonus(stock,before,after,food,cap);
-            Check(extra>=0&&extra<=8&&extra<=.2f*stock&&
+            float extra=ButcherMealRules.Bonus(before,after,food,cap);
+            Check(extra>=0&&extra<=8&&extra<=.2f*(after-before)&&
                 (extra==0||food+after+extra<=cap+.001f),"bonus bounds and no added overflow");
         }
         Console.WriteLine(tested+" meal scope, two native transactions and nutrition checks passed.");

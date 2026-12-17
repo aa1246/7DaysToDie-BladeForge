@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../CombatInheritanceChecks.cs" />
+    <Compile Include="../../src/CombatInheritance.cs" />
+    <Compile Include="../../src/CombatProfileStatus.cs" />
+  </ItemGroup>
+</Project>

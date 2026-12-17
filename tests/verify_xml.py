@@ -32,7 +32,8 @@ for t,cycle in [('primary',.64),('secondary',1.2)]:
     assert abs(.1+60/float(eff('AttacksPerMinute',tags=t).get('value'))-cycle)<1e-6
 assert eff('EntityDamage',operation='perc_add').attrib=={'name':'EntityDamage','operation':'perc_add','value':'.04,.20','tier':'2,6','tags':'perkDeepCuts'}
 assert eff('DegradationMax').get('value')=='500,800'
-assert eff('DegradationPerUse').get('value')=='1'
+assert not any(e.get('name')=='DegradationPerUse' for e in effects)
+assert st.find("effect_group/passive_effect[@name='DegradationPerUse']").get('value')=='1'
 recipe=mod['recipes'].find('append/recipe')
 assert recipe.get('name')==root and recipe.get('craft_area')=='workbench' and recipe.get('craft_time')=='40'
 seq=[('resourceForgedIron',8),('resourceWood',3),('resourceLeather',2),('resourceDuctTape',1),('resourceLegendaryParts',0)]

@@ -30,7 +30,33 @@ static class CombatInheritanceChecks
       var before=stock.Descendants("passive_effect").Select(Signature).ToArray();
       var after=v.Descendants("passive_effect").Select(Signature).ToArray();
       var removed=before.Where(x=>!after.Contains(x)).ToArray();
-      Require(removed.Length==8||removed.Length==9,"only known original rows absent");
+      bool hasOwnRange=e.Descendants("passive_effect").Any(x=>(string)x.Attribute("name")=="MaxRange");
+      var ownOrganic=e.Descendants("passive_effect").SingleOrDefault(x=>(string)x.Attribute("tags")=="organic");
+      Require(removed.Length==8+(hasOwnRange?1:0)+(ownOrganic!=null?1:0),"only known original rows absent");
+      foreach(string material in new[]{"earth","stone","metal","organic"})
+      {
+        var effective=e.Descendants("passive_effect").Concat(v.Descendants("passive_effect"))
+          .Where(x=>(string)x.Attribute("name")=="DamageModifier"&&(string)x.Attribute("tags")==material).ToArray();
+        Require(effective.Length==1,"one resolved material modifier per class "+material);
+        string expected=material=="organic"?((string)ownOrganic?.Attribute("value")??".6"):"-.8";
+        Require((string)effective[0].Attribute("value")==expected,"material value does not stack");
+      }
+      foreach(string stat in new[]{"ModSlots","DegradationPerUse","HarvestCount","MaxRange","BlockRange"})
+      {
+        var stockRow=stock.Descendants("passive_effect").Single(x=>(string)x.Attribute("name")==stat);
+        var rows=e.Descendants("passive_effect").Where(x=>(string)x.Attribute("name")==stat).ToArray();
+        Require(!rows.Any(x=>XNode.DeepEquals(x,stockRow)),"no copy of stock default "+stat);
+        Require(rows.Length!=0||v.Descendants("passive_effect").Any(x=>XNode.DeepEquals(x,stockRow)),
+          "default is still inherited "+stat);
+      }
+      if(ownOrganic!=null)
+      {
+        var moddedParent=new XElement(stock);
+        var changed=Base(moddedParent).Elements("passive_effect").Single(x=>(string)x.Attribute("tags")=="organic");
+        changed.SetAttributeValue("value",".7");
+        Require(CombatInheritance.Filter(e,moddedParent).Descendants("passive_effect").Any(x=>XNode.DeepEquals(x,changed)),
+          "do not remove a changed parent organic balance");
+      }
       Require(removed.All(x=>x.Item1==CombatInheritance.Stock||x.Item1=="Power Attack"),"do not alter stealth group");
       Require(!v.Descendants("passive_effect").Any(x=>(string)x.Attribute("name")=="AttacksPerMinute"&&(string)x.Attribute("operation")=="base_add"&&(string)x.Attribute("tags")=="secondary"),"no inherited heavy rate addition");
       var sneak=stock.Elements("effect_group").First(x=>x.Elements("requirement").Any());

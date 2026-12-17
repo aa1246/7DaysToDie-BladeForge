@@ -5,15 +5,16 @@ from pathlib import Path
 from xml.etree import ElementTree as E
 root = Path(__file__).resolve().parents[1]
 original = Path(sys.argv[1])
-meals = dict(re.findall(r'\{"(food\w+)", (\d+)\}',(root/"src/ButcherMealRules.cs").read_text()))
-assert len(meals)==12
+source=(root/"src/ButcherMealRules.cs").read_text().split("Cooked = ",1)[1].split("};",1)[0]
+meals = re.findall(r'"(food\w+)"',source)
+assert len(meals)==len(set(meals))==12
 items=E.parse(original/"items.xml")
-for name,qty in meals.items():
+for name in meals:
     stock=items.find(f"./item[@name='{name}']")
     events=stock.findall("./effect_group/triggered_effect[@trigger='onSelfPrimaryActionEnd']")
     additions=[e for e in events if e.get("cvar")=="$foodAmountAdd"]
     assert len(additions)==1 and additions[0].get("action")=="ModifyCVar"
-    assert additions[0].get("operation")=="add" and additions[0].get("value")==qty
+    assert additions[0].get("operation")=="add" and float(additions[0].get("value"))>0
     assert any(e.get("action")=="AddBuff" and "buffProcessConsumables" in e.get("buff","").split(",") for e in events)
 buffs=E.parse(original/"buffs.xml")
 process=buffs.find("./buff[@name='buffProcessConsumables']")

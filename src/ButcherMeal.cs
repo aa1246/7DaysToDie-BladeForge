@@ -18,7 +18,7 @@ namespace BladeForgeButcherResearch
         {
             internal EntityPlayerLocal Player;
             internal Inventory Belt;
-            internal int Slot, Count, Type, Nutrition;
+            internal int Slot, Count, Type;
             internal float Before;
         }
         internal static bool HeldHook{get;private set;}
@@ -104,12 +104,11 @@ namespace BladeForgeButcherResearch
         {
             if (action?.Consume!=true || lookup==null || lookup.count<=0 || lookup.itemValue==null ||
                 lookup.itemValue.type<=0 || lookup.itemValue.MaxUseTimes>0) return default;
-            int nutrition=ButcherMealRules.StockNutrition(lookup.itemValue.ItemClass?.GetItemName());
-            if (nutrition==0 || !Local(p) || p.Progression==null || p.Buffs==null || p.Buffs.HasBuff(Cooldown)) return default;
+            if (!ButcherMealRules.IsCookedMeat(lookup.itemValue.ItemClass?.GetItemName()) || !Local(p) || p.Progression==null || p.Buffs==null || p.Buffs.HasBuff(Cooldown)) return default;
             foreach(var entry in ButcherMealRules.Books)
                 if(p.Progression.GetProgressionValue(entry)?.Level!=1)return default;
             return new Witness {Player=p,Count=lookup.count,Type=lookup.itemValue.type,
-                Nutrition=nutrition,Before=p.Buffs.GetCustomVar(PendingFood)};
+                Before=p.Buffs.GetCustomVar(PendingFood)};
         }
         internal static void BeforeHeld(ItemActionEat __instance,ItemActionData __0,ref Witness __state)
         {
@@ -171,7 +170,9 @@ namespace BladeForgeButcherResearch
             if(!Local(p) || !ButcherMealRules.ConsumedOne(state.Count,state.Type,after?.count??0,after?.itemValue?.type??0))return;
             var buffs=p.Buffs; var food=p.Stats?.Food;
             if(buffs==null || food==null || !UsesNativeDigestion(buffs) || buffs.HasBuff(Cooldown))return;
-            float extra=ButcherMealRules.Bonus(state.Nutrition,state.Before,buffs.GetCustomVar(PendingFood),food.Value,food.ModifiedMax);
+            // The matched stock call consumed exactly one eligible item on the main thread.
+            // Use its net digestion-queue increase, not a copy of vanilla item values.
+            float extra=ButcherMealRules.Bonus(state.Before,buffs.GetCustomVar(PendingFood),food.Value,food.ModifiedMax);
             if(extra>0 && buffs.AddBuff(Cooldown,_netSync:false)==EntityBuffs.BuffStatus.Added)
                 buffs.SetCustomVar(PendingFood,extra,_netSync:false,_operation:CVarOperation.add);
         }

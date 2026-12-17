@@ -73,7 +73,12 @@ namespace MaryBladeForge {
    GameObject mount=null;MeshRenderer stock=null;bool wasHidden=false;
    try {
     // Held instances may be revived or inspected again; never duplicate a marker.
-    foreach(var child in _instance.GetComponentsInChildren<Transform>(true))if(child.name==profile.Mount)return;
+    foreach(var child in _instance.GetComponentsInChildren<Transform>(true)) {
+     if(child.name!=profile.Mount)continue;
+     var decoration=child.Find(profile.Marker);
+     if(decoration)SeaxHeldMotion.Bind(_instance,decoration.gameObject);
+     return;
+    }
     if(!FindStockVisual(_instance,profile,out stock,out var position,out var rotation,out float scale)) {
      Warn(profile,"The inherited held prefab did not expose a safely identifiable rigid visual.");
      return;
@@ -95,6 +100,7 @@ namespace MaryBladeForge {
     render.receiveShadows=stock.receiveShadows;
     render.sortingLayerID=stock.sortingLayerID;
     render.sortingOrder=stock.sortingOrder;
+    SeaxHeldMotion.Bind(_instance,art);
     mount.SetActive(true);
     // MeshRenderer disabling can affect animator-controlled components; use
     // only the drawing opt-out flag and leave all stock objects intact.

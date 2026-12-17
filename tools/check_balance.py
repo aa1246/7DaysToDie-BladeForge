@@ -1,6 +1,7 @@
 """Validate design and the values actually in the current mod XML. No gameplay claims."""
 import json
 import math
+import sys
 from pathlib import Path
 from xml.etree import ElementTree as XML
 
@@ -21,15 +22,21 @@ def passive(item,stat,tag,operation):
     need(len(entries)==1,f"{item.get('name')}: ambiguous {stat}/{tag}/{operation}")
     return entries[0]
 
-def profile(item):
+def profile(item, stock=None):
     q=lambda stat,tag:float(passive(item,stat,tag,"base_set").get("value"))
     phases=("primary","secondary")
     dmg=[q("EntityDamage",x) for x in phases]
     stam=[q("StaminaLoss",x) for x in phases]
     cycle=[.1+60/q("AttacksPerMinute",x) for x in phases]
-    return [dmg,stam,cycle,q("MaxRange","perkDeepCuts")]
+    own=any(e.get("name")=="MaxRange" for e in item.findall("effect_group/passive_effect"))
+    source=item if own else stock
+    need(source is not None,"Pass the V3.5.0 stock items.xml for inherited range verification")
+    reach=float(passive(source,"MaxRange","perkDeepCuts","base_set").get("value"))
+    return [dmg,stam,cycle,reach]
 
 def validate():
+    stock=(XML.parse(sys.argv[1]).find("./item[@name='meleeWpnBladeT1HuntingKnife']")
+           if len(sys.argv)>1 else None)
     st=P["stages"]
     need([s["forge_guides"] for s in st]==[10,15,25,40,55,75],"Forge Ahead thresholds must increase by stage")
     d=P["quality_damage_multipliers"]
@@ -38,17 +45,14 @@ def validate():
         need(b["magazine"]>a["magazine"],"Magazine gates must strictly increase")
         need(all(y>x for x,y in zip(a["base_damage"],b["base_damage"])),"Same-quality light/heavy damage must rise")
         need(all(x*d[-1]>y for x,y in zip(a["base_damage"],b["base_damage"])),"Fully upgraded earlier knife must overlap next Q1")
-    code={i.get("name"):i for i in elx("items.xml").findall("append/item")}
-    code.pop("maryBladeClearingBlank")  # The only intermediate item is not a weapon.
-    code.pop("maryBladeBowieAssembly")  # Intermediate item, not a weapon.
-    code.pop("maryBladeKukriCore")  # Intermediate item.
-    code.pop("maryBladeTangInsignia")  # Intermediate item.
+    code={i.get("name"):i for i in elx("items.xml").findall("append/item")
+          if i.find("./property[@name='Extends'][@value='meleeWpnBladeT1HuntingKnife']") is not None}
     prog=elx("progression.xml").find("append")
     plans={s["id"]:s for s in st if s["status"]!="planned"}
     need(set(code)==set(plans),"Unplanned or future knife present in current builds")
     for ident,s in plans.items():
         item=code[ident]
-        dmg,stamina,cycle,reach=profile(item)
+        dmg,stamina,cycle,reach=profile(item,stock)
         need(dmg==s["base_damage"],f"Design and current XML disagree for {ident}")
         boost=passive(item,"EntityDamage","perkDeepCuts","perc_add")
         need(boost.get("tier")=="2,6" and [float(x) for x in boost.get("value").split(",")]==[.04,.2],f"Quality scale changed: {ident}")

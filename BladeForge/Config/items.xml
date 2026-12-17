@@ -14,20 +14,12 @@
         <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts"/>
         <passive_effect name="BlockDamage" operation="base_set" value="6" tags="primary"/>
         <passive_effect name="BlockDamage" operation="base_set" value="12" tags="secondary"/>
-        <passive_effect name="DamageModifier" operation="perc_add" value="-.8" tags="earth"/>
-        <passive_effect name="DamageModifier" operation="perc_add" value="-.8" tags="stone"/>
-        <passive_effect name="DamageModifier" operation="perc_add" value="-.8" tags="metal"/>
-        <passive_effect name="DamageModifier" operation="perc_add" value=".6" tags="organic"/>
         <passive_effect name="AttacksPerMinute" operation="base_set" value="111.11111" tags="primary"/>
         <passive_effect name="AttacksPerMinute" operation="base_set" value="54.54545" tags="secondary"/>
         <passive_effect name="StaminaLoss" operation="base_set" value="7" tags="primary"/>
         <passive_effect name="StaminaLoss" operation="base_set" value="19" tags="secondary"/>
         <passive_effect name="MaxRange" operation="base_set" value="2" tags="perkDeepCuts"/>
-        <passive_effect name="BlockRange" operation="base_set" value="2.5" tags="perkDeepCuts"/>
         <passive_effect name="DegradationMax" operation="base_set" value="500,800" tier="1,6" tags="perkDeepCuts"/>
-        <passive_effect name="DegradationPerUse" operation="base_set" value="1" tags="perkDeepCuts"/>
-        <passive_effect name="ModSlots" operation="base_set" value="2,2,2,3,3,4" tier="1,2,3,4,5,6"/>
-        <passive_effect name="HarvestCount" operation="base_set" value="1" tags="butcherHarvest"/>
       </effect_group>
     </item>
     <item name="maryBladeTanto">
@@ -43,9 +35,6 @@
         <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts"/>
         <passive_effect name="BlockDamage" operation="base_set" value="5" tags="primary"/>
         <passive_effect name="BlockDamage" operation="base_set" value="10" tags="secondary"/>
-        <passive_effect name="DamageModifier" operation="perc_add" value="-.8" tags="earth"/>
-        <passive_effect name="DamageModifier" operation="perc_add" value="-.8" tags="stone"/>
-        <passive_effect name="DamageModifier" operation="perc_add" value="-.8" tags="metal"/>
         <passive_effect name="DamageModifier" operation="perc_add" value=".35" tags="organic"/>
         <passive_effect name="AttacksPerMinute" operation="base_set" value="127.65957" tags="primary"/>
         <passive_effect name="AttacksPerMinute" operation="base_set" value="58.82353" tags="secondary"/>
@@ -54,9 +43,6 @@
         <passive_effect name="MaxRange" operation="base_set" value="1.75" tags="perkDeepCuts"/>
         <passive_effect name="BlockRange" operation="base_set" value="2.1" tags="perkDeepCuts"/>
         <passive_effect name="DegradationMax" operation="base_set" value="380,608" tier="1,6" tags="perkDeepCuts"/>
-        <passive_effect name="DegradationPerUse" operation="base_set" value="1" tags="perkDeepCuts"/>
-        <passive_effect name="ModSlots" operation="base_set" value="2,2,2,3,3,4" tier="1,2,3,4,5,6"/>
-        <passive_effect name="HarvestCount" operation="base_set" value="1" tags="butcherHarvest"/>
       </effect_group>
     </item>
     <item name="maryBladeClearingMachete">
@@ -72,20 +58,13 @@
         <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts"/>
         <passive_effect name="BlockDamage" operation="base_set" value="5" tags="primary"/>
         <passive_effect name="BlockDamage" operation="base_set" value="10" tags="secondary"/>
-        <passive_effect name="DamageModifier" operation="perc_add" value="-.8" tags="earth"/>
-        <passive_effect name="DamageModifier" operation="perc_add" value="-.8" tags="stone"/>
-        <passive_effect name="DamageModifier" operation="perc_add" value="-.8" tags="metal"/>
         <passive_effect name="DamageModifier" operation="perc_add" value=".5" tags="organic"/>
         <passive_effect name="AttacksPerMinute" operation="base_set" value="103.44828" tags="primary"/>
         <passive_effect name="AttacksPerMinute" operation="base_set" value="48.38710" tags="secondary"/>
         <passive_effect name="StaminaLoss" operation="base_set" value="9" tags="primary"/>
         <passive_effect name="StaminaLoss" operation="base_set" value="22" tags="secondary"/>
         <passive_effect name="MaxRange" operation="base_set" value="2.15" tags="perkDeepCuts"/>
-        <passive_effect name="BlockRange" operation="base_set" value="2.5" tags="perkDeepCuts"/>
         <passive_effect name="DegradationMax" operation="base_set" value="560,896" tier="1,6" tags="perkDeepCuts"/>
-        <passive_effect name="DegradationPerUse" operation="base_set" value="1" tags="perkDeepCuts"/>
-        <passive_effect name="ModSlots" operation="base_set" value="2,2,2,3,3,4" tier="1,2,3,4,5,6"/>
-        <passive_effect name="HarvestCount" operation="base_set" value="1" tags="butcherHarvest"/>
       </effect_group>
     </item>
     <item name="maryBladeClearingBlank">
@@ -107,20 +86,12 @@
         <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts"/>
         <passive_effect name="BlockDamage" operation="base_set" value="5" tags="primary"/>
         <passive_effect name="BlockDamage" operation="base_set" value="10" tags="secondary"/>
-        <passive_effect name="DamageModifier" operation="perc_add" value="-.8" tags="earth"/>
-        <passive_effect name="DamageModifier" operation="perc_add" value="-.8" tags="stone"/>
-        <passive_effect name="DamageModifier" operation="perc_add" value="-.8" tags="metal"/>
         <passive_effect name="DamageModifier" operation="perc_add" value=".5" tags="organic"/>
         <passive_effect name="AttacksPerMinute" operation="base_set" value="100" tags="primary"/>
         <passive_effect name="AttacksPerMinute" operation="base_set" value="50.42017" tags="secondary"/>
         <passive_effect name="StaminaLoss" operation="base_set" value="10" tags="primary"/>
         <passive_effect name="StaminaLoss" operation="base_set" value="24" tags="secondary"/>
-        <passive_effect name="MaxRange" operation="base_set" value="2.0" tags="perkDeepCuts"/>
-        <passive_effect name="BlockRange" operation="base_set" value="2.5" tags="perkDeepCuts"/>
         <passive_effect name="DegradationMax" operation="base_set" value="620,992" tier="1,6" tags="perkDeepCuts"/>
-        <passive_effect name="DegradationPerUse" operation="base_set" value="1" tags="perkDeepCuts"/>
-        <passive_effect name="ModSlots" operation="base_set" value="2,2,2,3,3,4" tier="1,2,3,4,5,6"/>
-        <passive_effect name="HarvestCount" operation="base_set" value="1" tags="butcherHarvest"/>
       </effect_group>
     </item>
     <item name="maryBladeBowieAssembly">
@@ -142,20 +113,13 @@
         <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts"/>
         <passive_effect name="BlockDamage" operation="base_set" value="5" tags="primary"/>
         <passive_effect name="BlockDamage" operation="base_set" value="10" tags="secondary"/>
-        <passive_effect name="DamageModifier" operation="perc_add" value="-.8" tags="earth"/>
-        <passive_effect name="DamageModifier" operation="perc_add" value="-.8" tags="stone"/>
-        <passive_effect name="DamageModifier" operation="perc_add" value="-.8" tags="metal"/>
         <passive_effect name="DamageModifier" operation="perc_add" value=".5" tags="organic"/>
         <passive_effect name="AttacksPerMinute" operation="base_set" value="83.33333" tags="primary"/>
         <passive_effect name="AttacksPerMinute" operation="base_set" value="42.85714" tags="secondary"/>
         <passive_effect name="StaminaLoss" operation="base_set" value="12" tags="primary"/>
         <passive_effect name="StaminaLoss" operation="base_set" value="25" tags="secondary"/>
         <passive_effect name="MaxRange" operation="base_set" value="2.05" tags="perkDeepCuts"/>
-        <passive_effect name="BlockRange" operation="base_set" value="2.5" tags="perkDeepCuts"/>
         <passive_effect name="DegradationMax" operation="base_set" value="690,1104" tier="1,6" tags="perkDeepCuts"/>
-        <passive_effect name="DegradationPerUse" operation="base_set" value="1" tags="perkDeepCuts"/>
-        <passive_effect name="ModSlots" operation="base_set" value="2,2,2,3,3,4" tier="1,2,3,4,5,6"/>
-        <passive_effect name="HarvestCount" operation="base_set" value="1" tags="butcherHarvest"/>
       </effect_group>
     </item>
     <item name="maryBladeKukriCore">
@@ -177,20 +141,13 @@
         <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts"/>
         <passive_effect name="BlockDamage" operation="base_set" value="5" tags="primary"/>
         <passive_effect name="BlockDamage" operation="base_set" value="10" tags="secondary"/>
-        <passive_effect name="DamageModifier" operation="perc_add" value="-.8" tags="earth"/>
-        <passive_effect name="DamageModifier" operation="perc_add" value="-.8" tags="stone"/>
-        <passive_effect name="DamageModifier" operation="perc_add" value="-.8" tags="metal"/>
         <passive_effect name="DamageModifier" operation="perc_add" value=".5" tags="organic"/>
         <passive_effect name="AttacksPerMinute" operation="base_set" value="90.90909" tags="primary"/>
         <passive_effect name="AttacksPerMinute" operation="base_set" value="45.11278" tags="secondary"/>
         <passive_effect name="StaminaLoss" operation="base_set" value="11" tags="primary"/>
         <passive_effect name="StaminaLoss" operation="base_set" value="27" tags="secondary"/>
         <passive_effect name="MaxRange" operation="base_set" value="2.20" tags="perkDeepCuts"/>
-        <passive_effect name="BlockRange" operation="base_set" value="2.5" tags="perkDeepCuts"/>
         <passive_effect name="DegradationMax" operation="base_set" value="650,1040" tier="1,6" tags="perkDeepCuts"/>
-        <passive_effect name="DegradationPerUse" operation="base_set" value="1" tags="perkDeepCuts"/>
-        <passive_effect name="ModSlots" operation="base_set" value="2,2,2,3,3,4" tier="1,2,3,4,5,6"/>
-        <passive_effect name="HarvestCount" operation="base_set" value="1" tags="butcherHarvest"/>
       </effect_group>
     </item>
     <item name="maryBladeTangInsignia">
