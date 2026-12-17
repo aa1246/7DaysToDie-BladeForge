@@ -113,6 +113,7 @@ namespace MaryBladeForge.Gameplay
             global::BladeForgeButcherResearch.ButcherEntityMultiplayer.Install(guestBreath,wild);
             if (GameManager.IsDedicatedServer)
             {
+                global::BladeForgeButcherResearch.ButcherContinueBleed.TryInstall(false,guestBreath);
                 global::BladeForgeButcherResearch.ButcherSessionStatus.Install(guestBreath, false, false);
                 return;
             }
@@ -150,7 +151,7 @@ namespace MaryBladeForge.Gameplay
                 bool retreat = breath && retreatSpeed;
                 bool combo = breath && global::BladeForgeButcherResearch.ButcherCombo.TryInstall();
                 bool opening = global::BladeForgeButcherResearch.ButcherOpening.TryInstall(wild,breath);
-                bool bleed = global::BladeForgeButcherResearch.ButcherContinueBleed.TryInstall(breath,combo);
+                bool bleed = global::BladeForgeButcherResearch.ButcherContinueBleed.TryInstall(breath&&combo,guestBreath);
                 Debug.Log($"[MaryBladeForge] Butcher local-host: I={opening}; II={bleed}; V={breath}; VI={retreat}; VII={combo}");
             }
             catch (Exception ex)

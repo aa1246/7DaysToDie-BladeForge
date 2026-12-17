@@ -163,8 +163,8 @@ namespace BladeForgeButcherResearch
                      ButcherContinueBleed.Learned(player)||ButcherOpening.Enabled||player.Progression?.GetProgressionValue("perkMaryBladeButcher05")?.Level==1||
                     ButcherCombo.Enabled&&player.Progression?.GetProgressionValue("perkMaryBladeButcher07")?.Level==1))
                 {actor=player;meleeData=data;}
-                else if(holder is EntityPlayerLocal guest&&ButcherCombo.Enabled&&IsComboGuest(guest)&&
-                    guest.Progression?.GetProgressionValue(ButcherCombo.Book)?.Level==1)
+                else if(holder is EntityPlayerLocal guest&&ButcherCombo.Enabled&&
+                    (IsComboGuest(guest)&&guest.Progression?.GetProgressionValue(ButcherCombo.Book)?.Level==1||ButcherContinueBleed.Guest(guest)))
                 {actor=guest;meleeData=data;}
                 else if(holder is EntityPlayerLocal remote&&(ButcherMapMultiplayer.CanObserve(remote)||ButcherEntityMultiplayer.CanObserve(remote)))
                 {actor=remote;meleeData=data;}
@@ -216,7 +216,7 @@ namespace BladeForgeButcherResearch
             if(active!=null){if(ReferenceEquals(victim,active.Target))active.Noisy=true;}
             else try {
                 bool local=player!=null&&IsLocal(player);
-                guest=!local&&player!=null&&ButcherCombo.Enabled&&IsComboGuest(player);
+                guest=!local&&player!=null&&ButcherCombo.Enabled&&(IsComboGuest(player)||ButcherContinueBleed.Guest(player));
                 if(!graze&&!forced&&strength>0&&(local||guest)&&
                     victim is EntityZombie zombie&&ButcherComboRules.OwnsTarget(local,guest,zombie.isEntityRemote)&&
                     zombie.EntityClass.bIsEnemyEntity&&
@@ -232,6 +232,9 @@ namespace BladeForgeButcherResearch
             if(!graze&&!forced&&strength>0&&ButcherCombo.Enabled&&player!=null)try {
                 combo=ButcherCombo.StartHit(player,meleeData,f?.Target,source,strength,baseline);
             }catch(Exception){}
+            bool guestBleed=false;
+            if(f?.Guest==true&&ButcherContinueBleed.Guest(player))
+                try { guestBleed=ButcherCombo.TakeBleed(player,meleeData,source); }catch(Exception){}
             ButcherContinueBleed.Cut bleed=null;
             if(!graze&&!forced&&strength>0&&!guest&&ButcherContinueBleed.Enabled&&player!=null)
                 try {bleed=ButcherContinueBleed.BeforeHit(player,f?.Target,meleeData,source);}catch(Exception){}
@@ -256,6 +259,9 @@ namespace BladeForgeButcherResearch
                 if(opening!=null)try {ButcherOpening.Finish(opening,returned,result);}catch(Exception){}
                 if(combo!=null&&!returned)ButcherCombo.EndHit(combo,false);
             }
+            if(guestBleed&&f.Calls==1&&!f.Noisy&&f.Target.Health<f.Health)try {
+                ButcherContinueBleed.Report(player,f.Target,source);
+            }catch(Exception){}
             if(bleed!=null)try {
                 ButcherContinueBleed.AfterHit(bleed,f.Calls==1&&!f.Noisy&&result>0&&f.Target.Health<f.Health&&IsLocal(player));
             }catch(Exception){}

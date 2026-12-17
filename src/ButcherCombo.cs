@@ -98,7 +98,7 @@ namespace BladeForgeButcherResearch
             }catch(Exception){}
         }
 
-        static bool Knife(ItemValue value)
+        internal static bool Knife(ItemValue value)
         {
             string id=value?.ItemClass?.GetItemName();
             return id is "maryBladeSeax" or "maryBladeTanto" or "maryBladeClearingMachete" or "maryBladeBowie" or "maryBladeKukri" or "maryBladeTang"
@@ -124,7 +124,7 @@ namespace BladeForgeButcherResearch
                     d.invData?.holdingEntity is not EntityPlayerLocal p)return;
                 bool learned=p.Progression?.GetProgressionValue(Book)?.Level==1;
                 bool eligible=ButcherBloodBreath.IsLocal(p)?learned||ButcherContinueBleed.Learned(p):
-                    learned&&ButcherBloodBreath.IsComboGuest(p);
+                    learned&&ButcherBloodBreath.IsComboGuest(p)||ButcherContinueBleed.Guest(p);
                 if(!eligible){sessions.Remove(p);return;}
                 var value=d.invData.itemValue;
                 if(!Knife(value)){
@@ -173,7 +173,7 @@ namespace BladeForgeButcherResearch
         internal static Ticket StartHit(EntityPlayerLocal player,ItemActionData action,EntityZombie zombie,
             DamageSource src,int incoming,float originalBase)
         {
-            if(!Take(player,action,out var s))return null;
+            if(!ButcherBloodBreath.IsLocal(player)&&!ButcherBloodBreath.IsComboGuest(player)||!Take(player,action,out var s))return null;
             if(zombie==null||Identify(src?.AttackingItem,s.Weapon.Slot)!=s.Weapon||float.IsNaN(originalBase)||float.IsInfinity(originalBase)||
                 originalBase<1||originalBase>=int.MaxValue){s.Rules.Broken();return null;}
             long now=time.ElapsedMilliseconds;

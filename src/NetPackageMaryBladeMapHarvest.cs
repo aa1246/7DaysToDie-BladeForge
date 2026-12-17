@@ -25,6 +25,11 @@ public sealed class NetPackageMaryBladeMapHarvest : NetPackage
         X=type;Y=previous;Z=meat?1:0;Before=(uint)current;After=(uint)limit;
         return this;
     }
+    internal NetPackageMaryBladeMapHarvest BleedConfirmation(int target,int item,int strength,int random)
+    {
+        Kind=5;Rot=Fat=Leather=0;EntityId=target;X=item;Y=strength;Z=random;Before=After=0;
+        return this;
+    }
     internal NetPackageMaryBladeMapHarvest Award(int player,int rot,int fat,int leather)
     {
         Kind=2;EntityId=player;Rot=(byte)rot;Fat=(byte)fat;Leather=(byte)leather;X=Y=Z=0;Before=After=0;
@@ -50,6 +55,9 @@ public sealed class NetPackageMaryBladeMapHarvest : NetPackage
             else if(Kind==4&&Z is 0 or 1&&
                 ((Rot==0&&Fat==0&&Leather==0&&Z==1)||(Rot is >=1 and <=10&&Fat is >=1 and <=10&&Leather is >=1 and <=10)))
                 ButcherEntityMultiplayer.Deliver(world,callbacks,EntityId,X,Y,Before,After,Z,new HarvestReward(0,Rot,Fat,Leather));
+            else if(Kind==5&&Rot==0&&Fat==0&&Leather==0&&Before==0&&After==0&&
+                EntityId>0&&X>0&&Y is >0 and <=65535)
+                ButcherContinueBleed.Complete(world,callbacks,Sender,EntityId,X,Y,Z);
             else if(Kind==2&&X==0&&Y==0&&Z==0&&Before==0&&After==0&&
                 Rot is >=1 and <=10&&Fat is >=1 and <=10&&Leather is >=1 and <=10)
                 ButcherMapMultiplayer.Deliver(world,callbacks,EntityId,new HarvestReward(0,Rot,Fat,Leather));

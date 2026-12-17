@@ -372,6 +372,7 @@ namespace BladeForgeButcherResearch
     internal static class NativeLocalHarvestObservation
     {internal readonly record struct Evidence(World World,EntityPlayerLocal Owner,EntityAlive Corpse,int Previous,int Current,int Limit,bool Last,int ActualRawMeat=0,bool ExactRaw=true,bool TrackRaw=false);}
     internal static class ButcherWildOrigin {internal static bool Verified(World w,EntityAlive b)=>b.Wild;}
+    internal static class ButcherContinueBleed {internal static void Complete(World w,GameManager m,ClientInfo s,int a,int b,int c,int d){}}
     internal static class ButcherMeal
     {
         internal static bool Advertised=true;

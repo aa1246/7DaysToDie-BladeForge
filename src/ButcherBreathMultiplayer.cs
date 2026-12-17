@@ -21,7 +21,8 @@ namespace BladeForgeButcherResearch
         static int thread;
         static bool rewritten,enabled;
         internal static Func<Entity,DamageResponse,NetPackageDamageEntity,World,object> CaptureCorpse;
-        internal static Action<object> CreditCorpse;
+        internal static Action<object> CreditCorpse,CreditBleed;
+        internal static Func<Entity,DamageResponse,NetPackageDamageEntity,World,object> CaptureBleed;
 
         internal sealed class Witness
         {
@@ -121,7 +122,8 @@ namespace BladeForgeButcherResearch
                 victim.ProcessDamageResponse(response);
                 return;
             }
-            object corpse=null;
+            object corpse=null,bleed=null;
+            try {bleed=CaptureBleed?.Invoke(victim,response,packet,w);}catch(Exception){}
             try {corpse=CaptureCorpse?.Invoke(victim,response,packet,w);}catch(Exception){}
             Witness frame=null;
             try { frame=Begin(victim,response,packet,w); }
@@ -132,6 +134,7 @@ namespace BladeForgeButcherResearch
                 victim.ProcessDamageResponse(response);
             }
             finally { active=null; }
+            if(bleed!=null)try {CreditBleed?.Invoke(bleed);}catch(Exception){}
             if(corpse!=null)try {CreditCorpse?.Invoke(corpse);}catch(Exception){}
             try
             {
