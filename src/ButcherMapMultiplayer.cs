@@ -55,7 +55,7 @@ internal static class ButcherMapMultiplayer
         rewritten=true;
         return code;
     }
-    static bool Current(World w,GameManager manager)=>
+    internal static bool Current(World w,GameManager manager)=>
         enabled&&Environment.CurrentManagedThreadId==thread&&w!=null&&manager!=null&&
         !w.IsEditor()&&ReferenceEquals(manager,GameManager.Instance)&&ReferenceEquals(w,manager.World);
     static bool Mapped()
@@ -76,7 +76,7 @@ internal static class ButcherMapMultiplayer
         ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageMaryBladeMapHarvest>().Completion(stamp));
     }
 
-    static EntityPlayer Remote(World world,ClientInfo peer)
+    internal static EntityPlayer Remote(World world,ClientInfo peer)
     {
         var connection=ConnectionManager.Instance;
         if(world==null||world.IsRemote()||connection?.IsServer!=true||peer==null||!peer.loginDone||
@@ -152,6 +152,10 @@ internal static class ButcherMapMultiplayer
         var chunk=world.ChunkCache?.GetChunkFromWorldPos(at) as Chunk;
         if(chunk==null||world.GetBlock(at).rawData!=stamp.After||
             !receipt.Take(stamp,new ButcherMapReceipt.Context(world,player,chunk),Clock.ElapsedMilliseconds))return;
+        Award(peer,player);
+    }
+    internal static void Award(ClientInfo peer,EntityPlayer player)
+    {
         peer.SendPackage(NetPackageManager.GetPackage<NetPackageMaryBladeMapHarvest>()
             .Award(player.entityId,Material.Next(1,11),Material.Next(1,11),Material.Next(1,11)));
     }

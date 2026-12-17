@@ -79,6 +79,14 @@ internal static class NativeMapContract {
     var hit=Get("ItemActionAttack","Hit",26);
     Check(hit.Contains("Block.DamageBlock"),"native tool passes through DamageBlock before terminal");
     Check(hit.Contains("EntityAlive.get_DeathHealth"),"original melee tracks the same entity corpse");
+    var damage=Get("EntityAlive","DamageEntity",4);
+    Check(Ordered(damage,"EntityAlive.damageEntityLocal","NetPackageDamageEntity.Setup","ConnectionManager.SendToServer"),
+          "local prediction precedes the native entity packet");
+    var damageIn=Get("NetPackageDamageEntity","ProcessPackage",2);
+    Check(damageIn.Any(c=>c.EndsWith(".GetEntity"))&&Ordered(damageIn,"Entity.FireAttackedEvents","Entity.ProcessDamageResponse")&&
+          damageIn.Count(c=>c=="Entity.ProcessDamageResponse")==1,"original entity hit boundary");
+    var deathHealth=Get("EntityAlive","ProcessDamageResponseLocal",1);
+    Check(Ordered(deathHealth,"EntityAlive.get_DeathHealth","EntityAlive.set_DeathHealth"),"stock corpse health setter");
     var death=Get("EntityAlive","OnDeathUpdate",0);
     Check(death.Contains("EntityAlive.get_DeathHealth"),"native retirement uses corpse damage");
     Check(!death.Any(c=>c.Contains("SetBlock")||c.Contains("SpawnEntity")),

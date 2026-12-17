@@ -33,7 +33,7 @@ for vol in range(1, 8):
         assert None not in row, key
         flags = ('matching BladeForge builds', '支持联机', '支援連線') if vol in (5, 6, 7) else ('Local host only', '联机客机不生效', '連線客機不生效')
         if vol == 4:
-            flags = ('map corpse blocks only', '联机仅地图可采尸体', '連線僅地圖可採屍體')
+            flags = ('eligible fresh zombies', '联机支持符合条件的丧尸', '連線支援符合條件的殭屍')
         for lang, flag in zip(('english','schinese','tchinese'), flags):
             assert flag in row[lang], (key, lang)
 for side in ('client','server'):
@@ -47,6 +47,8 @@ for side in ('client','server'):
         assert definitions[0].find('duration').get('value') == '1'
         flags=ElementTree.fromstring(archive.read(buffs)).findall(".//buff[@name='buffMaryBladeButcherMapRemoteV1']")
         assert len(flags)==1 and flags[0].get('hidden')=='true'
+        entity=ElementTree.fromstring(archive.read(buffs)).findall(".//buff[@name='buffMaryBladeButcherEntityRemoteV1']")
+        assert len(entity)==1 and entity[0].get('hidden')=='true'
         assembly = archive.read(dll)
         assert b'NetPackageMaryBladeMapHarvest' in assembly
         assert assembly == (root / dll).read_bytes()

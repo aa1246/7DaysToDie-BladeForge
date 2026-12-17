@@ -21,7 +21,7 @@ namespace BladeForgeButcherResearch
             ItemActionAttack.AttackHitInfo details)
         {
             if(player==null||action==null||details==null||!ReferenceEquals(action.attackDetails,details)||
-               victim is not EntityAlive body||body is EntityPlayer||!body.IsDead()||body.isEntityRemote||
+               victim is not EntityAlive body||body is EntityPlayer||!body.IsDead()||(!player.world.IsRemote()&&body.isEntityRemote)||
                body.Health>0||source?.GetType()!=typeof(DamageSourceEntity)||source.BuffClass!=null||
                source.CreatorEntityId>=0||source.GetSource()!=EnumDamageSource.External||source.getEntityId()!=player.entityId||
                !ReferenceEquals(action.invData?.world,player.world)||

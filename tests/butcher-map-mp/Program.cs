@@ -112,7 +112,71 @@ foreach(long delta in new long[]{-1,0,1,4999,5000,5001,long.MaxValue})
     Check(receipt.Take(key,ctx,delta)==(delta>=1&&delta<=5001),"timeout");
     Check(!receipt.Take(key,ctx,delta),"never reuse a receipt");
 }
-Console.WriteLine($"{total} paired native-map and bounded wire/delivery checks passed.");
+int mapTotal=total;
+ButcherEntityMultiplayer.Install(true);
+EntityAlive Body(bool animal=false)
+{
+    EntityAlive b=animal?new EntityAlive():new EntityZombie();
+    b.entityId=30;b.entityClass=12;b.EntityClass.DeadBodyHitPoints=50;b.DeathHealth=-30;
+    if(animal){b.EntityClass.bIsAnimalEntity=true;b.EntityClass.itemsToDrop.Add(EnumDropEvent.Harvest,new(){new()});}
+    return b;
+}
+void EntityHit(ClientInfo peer,EntityAlive body,bool changes=true,int amount=21,EnumDamageTypes kind=EnumDamageTypes.Bashing,int? senderId=null)
+{
+    var source=new DamageSourceEntity{AttackingItem=new(),Id=senderId??peer.entityId,Kind=kind};
+    var witness=ButcherBreathMultiplayer.CaptureCorpse(body,new DamageResponse(amount,source),
+        new NetPackageDamageEntity{Sender=peer,entityId=body.entityId,attackerEntityId=source.Id},GameManager.Instance.World);
+    if(changes)body.DeathHealth-=amount;
+    ButcherBreathMultiplayer.CreditCorpse(witness);
+}
+void EntityComplete(ClientInfo peer,int body=30,int before=30)
+{
+    var mgr=GameManager.Instance;
+    using var stream=new MemoryStream();
+    new NetPackageMaryBladeMapHarvest{Sender=peer}.EntityCompletion(body,12,before,50,50)
+        .write(new PooledBinaryWriter(stream));
+    Check(stream.Length==30,"entity completion same bounded native packet length");
+    stream.Position=2;
+    var decoded=new NetPackageMaryBladeMapHarvest{Sender=peer};decoded.read(new PooledBinaryReader(stream));
+    decoded.ProcessPackage(mgr.World,mgr);
+}
+foreach(bool animal in new[]{false,true})
+{
+    p=Setup();var b=Body(animal);GameManager.Instance.World.Body=b;
+    EntityComplete(p);Check(p.Sent.Count==0,"entity report alone cannot award");
+    EntityHit(p,b);Check(p.Sent.Count==0,"native hit without local harvest does not award");
+    EntityComplete(p,body:31);EntityComplete(p,before:29);Check(p.Sent.Count==0,"entity and original counter must match");
+    EntityComplete(p);Check(p.Sent.Count==1&&p.Sent[0] is NetPackageMaryBladeMapHarvest{Kind:2,Rot:>=1 and <=10,Fat:>=1 and <=10,Leather:>=1 and <=10},"paired terminal reward");
+    EntityComplete(p);EntityHit(p,b);EntityComplete(p);Check(p.Sent.Count==1,"no repeat for already finished corpse");
+}
+foreach(var mode in new[]{"kill","little","noMutation","wrongAttacker","notMelee","unread","replaced","expiredOrNewWorld","reconnect","wrongHeld"})
+{
+    p=Setup(mode!="unread");var b=Body();GameManager.Instance.World.Body=b;
+    if(mode=="kill")b.Health=20;
+    if(mode=="wrongHeld")GameManager.Instance.World.Primary.inventory.holdingItemItemValue.type=9;
+    EntityHit(p,b,mode!="noMutation",mode=="little"?10:21,
+        mode=="notMelee"?EnumDamageTypes.Heat:EnumDamageTypes.Bashing,mode=="wrongAttacker"?99:null);
+    if(mode=="kill")b.Health=0;
+    if(mode=="replaced")GameManager.Instance.World.Body=Body();
+    if(mode=="expiredOrNewWorld"){var old=GameManager.Instance.World;GameManager.Instance.World=new World{Primary=old.Primary,Body=b};}
+    if(mode=="reconnect"){p=new ClientInfo{entityId=11,loginDone=true,bAttachedToEntity=true};c.Clients.map[11]=p;}
+    EntityComplete(p);
+    Check(p.Sent.Count==0,mode+" cannot award");
+}
+p=Setup();var finished=Body();GameManager.Instance.World.Body=finished;EntityHit(p,finished);
+GameManager.Instance.World.Body=null;EntityComplete(p);Check(p.Sent.Count==1,"normal native retirement after proved terminal harvest");
+p=Setup();finished=Body();GameManager.Instance.World.Body=finished;
+var peer2=new ClientInfo{entityId=12,loginDone=true,bAttachedToEntity=true};
+GameManager.Instance.World.Other=new EntityPlayer{entityId=12,isEntityRemote=true};
+c.Clients.map[12]=peer2;
+EntityHit(p,finished);EntityHit(peer2,finished);EntityComplete(peer2);EntityComplete(p);
+Check(peer2.Sent.Count==0&&p.Sent.Count==1,"two players competing for final native crossing");
+p=Setup(true,true);w=GameManager.Instance.World;
+ButcherEntityMultiplayer.Report(new NativeLocalHarvestObservation.Evidence(w.Primary,Body(),30,49,50,false));
+Check(c.Sent.Count==0,"nonterminal client harvest does not report");
+ButcherEntityMultiplayer.Report(new NativeLocalHarvestObservation.Evidence(w.Primary,Body(),30,50,50,true));
+Check(c.Sent.Count==1&&c.Sent[0] is NetPackageMaryBladeMapHarvest{Kind:3},"completing client harvest sends matching observation");
+Console.WriteLine($"{mapTotal} native-map checks and {total-mapTotal} native-entity and delivery checks passed.");
 
 public class PooledBinaryWriter : BinaryWriter { public PooledBinaryWriter(Stream s):base(s){} }
 public class PooledBinaryReader : BinaryReader { public PooledBinaryReader(Stream s):base(s){} }
@@ -155,20 +219,55 @@ public class Progression
     public Rank GetProgressionValue(string s)=>new(Read?1:0);
     public record Rank(int Level);
 }
-public class EntityPlayer
+public class Entity
+{
+    public int entityId,entityClass,Health;
+    public bool isEntityRemote;
+    public bool IsDead()=>Health<=0;
+    public Vector3 GetPosition()=>new(12,50,15);
+}
+public class EntityAlive:Entity
+{
+    public int DeathHealth;
+    public EntityClass EntityClass=new();
+}
+public class EntityZombie:EntityAlive {}
+public class EntityClass
+{
+    public bool bIsAnimalEntity;
+    public int DeadBodyHitPoints;
+    public Dictionary<EnumDropEvent,List<object>> itemsToDrop=new();
+}
+public enum EnumDamageTypes { Bashing,Piercing,Heat }
+public enum EnumDamageSource { External }
+public class DamageSourceEntity
+{
+    public ItemValue AttackingItem;
+    public int CreatorEntityId=-1,Id;
+    public EnumDamageTypes Kind;
+    public object BuffClass;
+    public bool bTrapKillXP;
+    public int getEntityId()=>Id;
+    public EnumDamageSource GetSource()=>EnumDamageSource.External;
+    public EnumDamageTypes GetDamageType()=>Kind;
+}
+public record struct DamageResponse(int Strength,DamageSourceEntity Source);
+public class NetPackageDamageEntity:NetPackage
+{
+    public int entityId,attackerEntityId;
+    public override void ProcessPackage(World w,GameManager m){}
+}
+public class EntityPlayer:EntityAlive
 {
     public Progression Progression;
-    public int entityId;
-    public bool isEntityRemote;
     public Inventory inventory=new();
-    public bool IsDead()=>false;
-    public Vector3 GetPosition()=>new(12,50,15);
+    public EntityPlayer(){Health=100;Progression=new(){Read=true};}
 }
 public class EntityPlayerLocal:EntityPlayer { public World world; }
 public class Inventory {public ItemValue holdingItemItemValue=new();}
-public class ItemValue {public ItemClass ItemClass=new();}
+public class ItemValue {public int type=1;public ItemClass ItemClass=new();}
 public class ItemClass {public ItemActionAttack[] Actions={new ItemActionMelee()};}
-public class ItemActionAttack {public object ToolBonuses=new();}
+public class ItemActionAttack {public record Bonus(float Damage);public Dictionary<string,Bonus> ToolBonuses=new(){{"Butcher",new(2)}};}
 public class ItemActionMelee:ItemActionAttack {}
 public class ItemActionDynamicMelee:ItemActionAttack {}
 public enum BlockValueRefType { Block }
@@ -204,7 +303,8 @@ public sealed class World
     public bool IsEditor()=>false;
     public bool IsRemote()=>Remote;
     public EntityPlayerLocal GetPrimaryPlayer()=>Primary;
-    public EntityPlayer GetEntity(int id)=>id==Primary?.entityId?Primary:null;
+    public EntityAlive Body; public EntityPlayer Other;
+    public Entity GetEntity(int id)=>id==Primary?.entityId?Primary:id==Other?.entityId?Other:id==Body?.entityId?Body:null;
     public BlockValue GetBlock(BlockValueRef p)=>Block;
 }
 public sealed class PlatformUserIdentifierAbs {}
@@ -216,9 +316,18 @@ public class GameManager
     public void ChangeBlocks(PlatformUserIdentifierAbs p,List<BlockChangeInfo> changes)
     {if(Accept)foreach(var x in changes)World.Block=x.blockValue;}
 }
-namespace UnityEngine { public readonly record struct Vector3(float x,float y,float z); }
+namespace UnityEngine { public readonly record struct Vector3(float x,float y,float z)
+{ public static Vector3 operator -(Vector3 a,Vector3 b)=>new(a.x-b.x,a.y-b.y,a.z-b.z);
+  public float sqrMagnitude=>x*x+y*y+z*z; } }
 namespace BladeForgeButcherResearch
 {
+    internal static class ButcherBreathMultiplayer
+    {
+        internal static Func<Entity,DamageResponse,NetPackageDamageEntity,World,object> CaptureCorpse;
+        internal static Action<object> CreditCorpse;
+    }
+    internal static class NativeLocalHarvestObservation
+    {internal readonly record struct Evidence(EntityPlayerLocal Owner,EntityAlive Corpse,int Previous,int Current,int Limit,bool Last);}
     internal static class ButcherMeal
     {
         internal static bool Advertised=true;

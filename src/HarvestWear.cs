@@ -107,6 +107,7 @@ namespace MaryBladeForge.Gameplay
             catch(Exception ex) { Debug.LogWarning("[MaryBladeForge] Butcher guest V unavailable: " + ex.Message); }
             try { Debug.Log("[MaryBladeForge] Butcher guest IV-map="+global::BladeForgeButcherResearch.ButcherMapMultiplayer.TryInstall()); }
             catch(Exception ex){ Debug.LogWarning("[MaryBladeForge] Butcher guest IV-map unavailable: "+ex.Message); }
+            global::BladeForgeButcherResearch.ButcherEntityMultiplayer.Install(guestBreath);
             if (GameManager.IsDedicatedServer)
             {
                 global::BladeForgeButcherResearch.ButcherSessionStatus.Install(guestBreath, false, false);
@@ -124,6 +125,7 @@ namespace MaryBladeForge.Gameplay
                 var ready = global::BladeForgeButcherResearch.NativeHostCorpseRouter.TryInstall(breath,wild,
                     (world, animal) => wild && global::BladeForgeButcherResearch.ButcherWildOrigin.Verified(world, animal),
                     () => butcherRoll.Next(1, 11));
+                global::BladeForgeButcherResearch.ButcherSessionStatus.EntityGuestReady = ready.entity;
                 Debug.Log($"[MaryBladeForge] Butcher local-host: IV-entity={ready.entity}; IV-block={ready.block}; III={ready.receipt && wild}");
             }
             catch (Exception ex)

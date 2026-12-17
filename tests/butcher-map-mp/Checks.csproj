@@ -2,6 +2,8 @@
   <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType></PropertyGroup>
   <ItemGroup>
     <Compile Include="../../src/ButcherMapReceipt.cs" />
+    <Compile Include="../../src/ButcherStockCorpseRules.cs" />
+    <Compile Include="../../src/ButcherEntityMultiplayer.cs" />
     <Compile Include="../../src/ButcherMapMultiplayer.cs" />
     <Compile Include="../../src/NetPackageMaryBladeMapHarvest.cs" />
   </ItemGroup>

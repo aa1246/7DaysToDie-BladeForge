@@ -241,7 +241,7 @@ namespace BladeForgeButcherResearch
             }catch(Exception){}
             var trace=harvestTrace;
             if(trace!=null){trace.Valid=false;trace.Calls=-100;}
-            else if(!graze&&!forced&&strength>0&&meleeData!=null&&IsLocal(player))
+            else if(!graze&&!forced&&strength>0&&meleeData!=null&&(IsLocal(player)||ButcherEntityMultiplayer.CanObserve(player)))
                 try {harvestTrace=trace=ButcherStockCorpseStrike.Start(player,meleeData,victim,source,details);}catch(Exception){}
             int result=0;
             bool returned=false;

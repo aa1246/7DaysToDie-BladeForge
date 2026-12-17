@@ -20,6 +20,8 @@ namespace BladeForgeButcherResearch
         static readonly MethodInfo Wrapped=AccessTools.DeclaredMethod(typeof(ButcherBreathMultiplayer),nameof(ObserveNative));
         static int thread;
         static bool rewritten,enabled;
+        internal static Func<Entity,DamageResponse,NetPackageDamageEntity,World,object> CaptureCorpse;
+        internal static Action<object> CreditCorpse;
 
         internal sealed class Witness
         {
@@ -119,6 +121,8 @@ namespace BladeForgeButcherResearch
                 victim.ProcessDamageResponse(response);
                 return;
             }
+            object corpse=null;
+            try {corpse=CaptureCorpse?.Invoke(victim,response,packet,w);}catch(Exception){}
             Witness frame=null;
             try { frame=Begin(victim,response,packet,w); }
             catch {}
@@ -128,6 +132,7 @@ namespace BladeForgeButcherResearch
                 victim.ProcessDamageResponse(response);
             }
             finally { active=null; }
+            if(corpse!=null)try {CreditCorpse?.Invoke(corpse);}catch(Exception){}
             try
             {
                 if(frame==null||frame.Credits!=1||!InCurrentWorld(w)||frame.Before<=0||

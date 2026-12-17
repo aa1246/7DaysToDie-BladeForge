@@ -10,7 +10,7 @@ using UnityEngine;
 namespace BladeForgeButcherResearch
 {
     // The original local owner handles harvest GUI. Remote world capture is
-    // limited to map blocks; host validation independently requires a native mutation.
+    // paired with an independent original host mutation.
     internal static class NativeLocalHarvestObservation
     {
         internal readonly record struct Evidence(World World,EntityPlayerLocal Owner,EntityAlive Corpse,
@@ -102,9 +102,10 @@ namespace BladeForgeButcherResearch
                     active=__state=new Frame{World=world,Owner=player,Action=__0,Details=info,Block=block};
                     return;
                 }
-                if(remote||report==null||info==null||info.bBlockHit||
-                    info.entityHit is not EntityAlive body||body is EntityPlayer||!body.IsDead()||body.isEntityRemote||
+                if((remote?!ButcherEntityMultiplayer.CanObserve(player):report==null)||info==null||info.bBlockHit||
+                    info.entityHit is not EntityAlive body||body is EntityPlayer||!body.IsDead()||(!remote&&body.isEntityRemote)||
                     info.itemsToDrop==null)return;
+                if(remote&&(!info.bKilled||body is not EntityZombie&&body.EntityClass?.bIsAnimalEntity!=true))return;
                 var strike=ButcherBloodBreath.TakeHarvestStrike();
                 bool deferred=strike?.Deferred==true;
                 if(!ButcherStockDeferredHarvest.CanUseCorpse(world.GetEntity(body.entityId),body,deferred,info.bKilled))return;
@@ -115,7 +116,7 @@ namespace BladeForgeButcherResearch
                 if(!stockHarvest&&(!(body is EntityZombie)||__1==null||!__1.TryGetValue("Butcher",out var corpseTool)||
                     !ButcherStockCorpseRules.CorpsesTool(corpseTool.Damage)))return;
                 var progression=player.Progression;
-                bool needRaw=receiptReady&&collectRewritten&&stockHarvest&&EntityClass.list[body.entityClass].bIsAnimalEntity&&
+                bool needRaw=!remote&&receiptReady&&collectRewritten&&stockHarvest&&EntityClass.list[body.entityClass].bIsAnimalEntity&&
                     progression?.GetProgressionValue(ButcherHarvestInterest.Book3)?.Level==1;
                 if(progression==null||!ButcherHarvestInterest.ObserveEntity(
                     needRaw,
@@ -151,8 +152,10 @@ namespace BladeForgeButcherResearch
                     __state.Details.bKilled!=(__state.Current==__state.Limit)||
                     !ButcherStockDeferredHarvest.CanUseCorpse(__state.World.GetEntity(__state.Corpse.entityId),__state.Corpse,
                         __state.Deferred,__state.Current==__state.Limit))return __exception;
-                report?.Invoke(new Evidence(__state.World,__state.Owner,__state.Corpse,
-                    __state.Previous,__state.Current,__state.Limit,__state.Raw,__state.Current==__state.Limit,__state.Deferred,__state.NaturalAtHit,!__state.RawUncertain,__state.NeedRaw));
+                var evidence=new Evidence(__state.World,__state.Owner,__state.Corpse,
+                    __state.Previous,__state.Current,__state.Limit,__state.Raw,__state.Current==__state.Limit,__state.Deferred,__state.NaturalAtHit,!__state.RawUncertain,__state.NeedRaw);
+                if(__state.World.IsRemote())ButcherEntityMultiplayer.Report(evidence);
+                else report?.Invoke(evidence);
             }catch(Exception){}
             return __exception;
         }
