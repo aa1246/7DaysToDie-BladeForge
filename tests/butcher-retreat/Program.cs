@@ -16,3 +16,12 @@ for(int pct=-30;pct<=90;pct++){
     Check(extra>=0 && extra<=.12f);
 }
 Console.WriteLine($"{assertions} retreat threshold and Heartbeat arbitration checks passed.");
+int old=assertions;
+for(uint ticks=0;ticks<=120;ticks++)
+ foreach(bool removed in new[]{false,true})
+ foreach(bool paused in new[]{false,true})
+    Check(ButcherRetreatRules.StatusActive(ticks,removed,paused)==(ticks<60&&!removed&&!paused));
+for(int i=-25;i<75;i++)Check(ButcherRetreatRules.PositivePulseBand("hbBandP"+i)==(i>=1&&i<=20));
+foreach(var name in new[]{null,"","hbBandP01","hbBandP10test","hbBandN12","hbPulseHighBoost","hbBandp1"})
+ Check(!ButcherRetreatRules.PositivePulseBand(name));
+Console.WriteLine($"{assertions-old} native status and Heartbeat band identity checks passed.");

@@ -51,6 +51,7 @@ static class Checks
             ("different raw strength",(w,p,z,s,b)=>b.strength=17),
             ("blocked native hit",(w,p,z,s,b)=>p.Block=true),
             ("no HP loss",(w,p,z,s,b)=>p.NoLoss=true),
+            ("nested unrelated damage",(w,p,z,s,b)=>p.ForeignResponse=true),
             ("death",(w,p,z,s,b)=>p.Stats.Health.Value=2),
             ("does not cross",(w,p,z,s,b)=>p.Stats.Health.Value=68),
             ("already under",(w,p,z,s,b)=>p.Stats.Health.Value=38),
@@ -100,12 +101,13 @@ public class DamageSource {public int CreatorEntityId=-1,Id;public object BuffCl
  public int getEntityId()=>Id;public EnumDamageTypes GetDamageType()=>Damage;public EnumDamageSource GetSource()=>Source;
 }
 public class DamageSourceEntity:DamageSource {}
+public struct DamageResponse {public DamageSource Source;}
 public class Entity {public int entityId;public bool isEntityRemote,Dead;public virtual bool IsDead()=>Dead;
  public virtual int DamageEntity(DamageSource s,int amount,bool crit,float impulse=1)=>amount;
 }
 public class EntityPlayerLocal:Entity {
- public World world;public Stats Stats=new();public Progression Progression=new();public int Hits,Strength;public bool Block,NoLoss,ChangeMax,Critical;public float Impulse;
- public override int DamageEntity(DamageSource s,int amount,bool crit,float impulse=1){Hits++;Strength=amount;Critical=crit;Impulse=impulse;if(Block)return -1;if(!NoLoss)Stats.Health.Value-=amount;Dead=Stats.Health.Value<=0;if(ChangeMax)Stats.Health.ModifiedMax-=10;return amount;}
+ public World world;public Stats Stats=new();public Progression Progression=new();public int Hits,Strength;public bool Block,NoLoss,ChangeMax,Critical,ForeignResponse;public DamageResponse RecordedDamage;public float Impulse;
+ public override int DamageEntity(DamageSource s,int amount,bool crit,float impulse=1){Hits++;Strength=amount;Critical=crit;Impulse=impulse;if(Block)return -1;RecordedDamage=new DamageResponse{Source=ForeignResponse?new DamageSource():s};if(!NoLoss)Stats.Health.Value-=amount;Dead=Stats.Health.Value<=0;if(ChangeMax)Stats.Health.ModifiedMax-=10;return amount;}
 }
 public class EntityZombie:Entity {public EC EntityClass=new();public Inventory inventory=new();}
 public class EC {public bool bIsEnemyEntity=true;}

@@ -112,7 +112,7 @@ namespace BladeForgeButcherResearch
             int applied=victim.DamageEntity(source,amount,critical,impulse);
             try
             {
-                if(applied>0&&p!=null&&OwnGuest(p,world))
+                if(applied>0&&p!=null&&OwnGuest(p,world)&&ReferenceEquals(p.RecordedDamage.Source,source))
                     ButcherRetreat.StartWindow(p,before,maxBefore);
             }
             catch { /* A skipped bonus may never disrupt the engine's combat outcome. */ }

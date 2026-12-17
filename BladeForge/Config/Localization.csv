@@ -60,3 +60,5 @@ perkMaryBladeButcher02Desc,"Land two direct knife hits within 2.5 seconds on the
 perkMaryBladeButcher02LongDesc,"Land two direct knife hits within 2.5 seconds on the same zombie already bleeding from your effect. The next native damage tick from that effect can deal 50% more (rounded down, up to 6 extra). Four-second target cooldown. Adds no stacks or duration. Works with matching BladeForge builds when the host confirms the same damage and bleed.",对同一只已受你流血影响的丧尸，用刀在2.5秒内直接命中两次。同一次流血下一次原版有效伤害增加50%（向下取整，额外最多6点），同目标冷却4秒。不加层或延时。 支持联机，两端需同版，由主机核对原版扣血及同一次流血。,對同一隻已受你流血影響的殭屍，用刀在2.5秒內直接命中兩次。同一次流血下一次原版有效傷害增加50%（向下取整，額外最多6點），同目標冷卻4秒。不加層或延時。 支援連線，兩端需同版，由主機核對原版扣血及同一次流血。
 maryBladeKillSpeedName,Hunting Momentum,开猎·乘势,開獵·乘勢
 maryBladeKillSpeedDesc,+10% melee attack speed for 5 seconds,近战攻速 +10%（5 秒）,近戰攻速 +10%（5 秒）
+maryBladeRetreatStatusName,Make an Exit,留条退路,留條退路
+maryBladeRetreatStatusDesc,Run speed +12% for 3 seconds; only the greater positive Heartbeat bonus applies.,跑速 +12%（3 秒）；与正心率跑速增益只取较高值。,跑速 +12%（3 秒）；與正心率跑速增益只取較高值。

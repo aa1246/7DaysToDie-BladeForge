@@ -60,6 +60,12 @@ for side in ('client','server'):
         assert cooldown.find('duration').get('value')=='20'
         assert speed.find(".//passive_effect").attrib=={'name':'AttacksPerMinute','operation':'perc_add','value':'.10','tags':'melee'}
         assert speed.find('stack_type').get('value')=='ignore'
+        retreat=effects.find(".//buff[@name='buffMaryBladeButcherRetreatActive']")
+        assert retreat.get("hidden")=="false" and retreat.find("duration").get("value")=="3"
+        assert retreat.find(".//passive_effect") is None
+        if side=="client":
+            module=ElementTree.fromstring(archive.read("BladeForge/MaryModule.xml"))
+            assert module.find("./Status[@id='buffMaryBladeButcherRetreatActive']") is not None
         assembly = archive.read(dll)
         assert b'NetPackageMaryBladeMapHarvest' in assembly
         assert assembly == (root / dll).read_bytes()

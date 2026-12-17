@@ -6,7 +6,7 @@ namespace BladeForgeButcherResearch
     // Diagnostics only. No polling, packet, player tracking or gameplay change.
     internal static class ButcherSessionStatus
     {
-        internal const string Build = "v0.9.0-rc.32";
+        internal const string Build = "v0.9.0-rc.33";
         internal static bool EntityGuestReady,MeatGuestReady;
         static bool guestV, guestVI, guestSet;
 

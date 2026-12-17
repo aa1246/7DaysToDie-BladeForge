@@ -12,6 +12,10 @@
       <duration value="1"/>
     </buff>
     <!-- Inert host rule flag; not added to a player or displayed. -->
+    <buff name="buffMaryBladeButcherRetreatActive" name_key="maryBladeRetreatStatusName" description_key="maryBladeRetreatStatusDesc" icon="ui_game_symbol_stress_enrage_zombies" hidden="false" remove_on_death="true">
+      <stack_type value="replace"/>
+      <duration value="3"/>
+    </buff>
     <buff name="buffMaryBladeButcherRetreatRemoteV1" hidden="true">
       <stack_type value="ignore"/>
       <duration value="1"/>

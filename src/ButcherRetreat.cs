@@ -12,10 +12,11 @@ namespace BladeForgeButcherResearch
     internal static class ButcherRetreat
     {
         const string Id="aa1246.mary.bladeforge.butcher.v06";
+        internal const string Visible="buffMaryBladeButcherRetreatActive";
         static readonly Stopwatch clock=Stopwatch.StartNew();
         static readonly ConditionalWeakTable<EntityPlayerLocal,Window> windows=new();
         internal static bool Enabled {get;private set;}
-        sealed class Window {internal long Until,Next;internal World World;internal readonly Query Speed=new();}
+        sealed class Window {internal long Next;internal World World;internal BuffValue Active;internal readonly Query Speed=new();}
         internal sealed class Witness
         {
             internal EntityPlayerLocal Player;
@@ -89,7 +90,7 @@ namespace BladeForgeButcherResearch
 
         internal static void EndStrike(Witness hit,int result)
         {
-            if(hit==null||hit.Ambiguous||hit.Calls!=1||result<=0||hit.Player.IsDead()||
+            if(hit==null||hit.Ambiguous||hit.Calls!=1||result<=0||hit.Player.IsDead()||!ReferenceEquals(hit.Player.RecordedDamage.Source,hit.Source)||
                !ReferenceEquals(GameManager.Instance?.World,hit.World)||!ReferenceEquals(hit.World.GetPrimaryPlayer(),hit.Player))return;
             StartWindow(hit.Player,hit.Health,hit.Max);
         }
@@ -100,18 +101,24 @@ namespace BladeForgeButcherResearch
             var now=clock.ElapsedMilliseconds;
             if(windows.TryGetValue(player,out var current)&&current.World==player.world&&now<current.Next)return;
             if(!ButcherRetreatRules.Crossed(health,player.Stats.Health.Value,maxHealth,player.Stats.Health.ModifiedMax,now,0))return;
+            if(player.Buffs==null||BuffManager.GetBuff(Visible)==null||
+                player.Buffs.AddBuff(Visible,_netSync:false)!=EntityBuffs.BuffStatus.Added)return;
+            var status=player.Buffs.GetBuff(Visible);
+            if(status==null||status.Remove||status.Paused)return;
             var window=windows.GetValue(player,_=>new Window());
             window.World=player.world;
-            window.Until=now+ButcherRetreatRules.DurationMs;
+            window.Active=status;
             window.Next=now+ButcherRetreatRules.CooldownMs;
         }
 
         static void BeginSpeed(EntityBuffs __instance,PassiveEffects __0,out Query __state)
         {
             __state=null;
-            if(activeQuery!=null){activeQuery.Invalid=true;return;}
-            if(__0!=PassiveEffects.RunSpeed||__instance.parent is not EntityPlayerLocal p||
-                p.isEntityRemote||p.IsDead()||!windows.TryGetValue(p,out var w)||w.World!=p.world||clock.ElapsedMilliseconds>=w.Until)return;
+            if(__0!=PassiveEffects.RunSpeed)return;
+            if(activeQuery!=null){if(ReferenceEquals(activeQuery.Buffs,__instance))activeQuery.Invalid=true;return;}
+            if(__instance.parent is not EntityPlayerLocal p||p.isEntityRemote||p.IsDead()||
+                !windows.TryGetValue(p,out var w)||w.World!=p.world||w.Active==null||
+                !ButcherRetreatRules.StatusActive(w.Active.DurationInTicks,w.Active.Remove,w.Active.Paused))return;
             var q=w.Speed;
             q.Buffs=__instance;q.Positive=0;q.Invalid=false;
             activeQuery=__state=q;
@@ -137,7 +144,7 @@ namespace BladeForgeButcherResearch
             __state=default;
             var q=activeQuery;
             if(q!=null&&__1==PassiveEffects.RunSpeed&&ReferenceEquals(__0,q.Buffs.parent)&&
-               __instance.Name?.StartsWith("hbBandP",StringComparison.Ordinal)==true)
+               ButcherRetreatRules.PositivePulseBand(__instance.Name))
                 __state=new Contribution(q,__4);
         }
         static void EndContribution(ref float __4,Contribution __state)
