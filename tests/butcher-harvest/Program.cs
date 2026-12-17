@@ -158,6 +158,18 @@ static class BusySwingChecks
             Ensure(uc==(actual.entity||actual.block?0:1)&&ue==(common==1&&entity!=1?1:0)&&
                 ub==(common==1&&block!=1?1:0),"only failed owner removed");
         }
+        for(int entity=0;entity<2;entity++)
+        for(int receipt=0;receipt<3;receipt++)
+        {
+            int calls=0,undo=0;
+            bool available=ButcherHarvestInstall.InstallOptionalReceipt(entity==1,()=>{
+                calls++;
+                if(receipt==2)throw new InvalidOperationException();
+                return receipt==1;
+            },()=>undo++);
+            Ensure(available==(entity==1&&receipt==1),"receipt may fall back separately from IV");
+            Ensure(calls==entity&&undo==(entity==1&&receipt!=1?1:0),"only receipt hook is attempted and rolled back");
+        }
         int uninstalled=0;
         Ensure(ButcherHarvestInstall.Install(()=>true,()=>uninstalled++,null,()=>throw new Exception(),
             null,()=>throw new Exception())==default&&uninstalled==1,"absent routes never installed");

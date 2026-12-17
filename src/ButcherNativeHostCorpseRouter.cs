@@ -14,11 +14,12 @@ namespace BladeForgeButcherResearch
             internal NativeHostHarvestLedger Ledger;
         }
 
-        internal static (bool entity, bool block) TryInstall(Func<World,EntityAlive,bool> confirmedWildSpawn,Func<int> rollMaterial)
+        internal static (bool entity,bool block,bool receipt) TryInstall(bool entityReady,bool wildReady,
+            Func<World,EntityAlive,bool> confirmedWildSpawn,Func<int> rollMaterial)
         {
             if(confirmedWildSpawn==null||rollMaterial==null)return default;
             var sessions=new ConditionalWeakTable<World,Session>();
-            return NativeLocalHarvestObservation.TryInstall(e=>{
+            Action<NativeLocalHarvestObservation.Evidence> entity=entityReady?e=>{
                 if(GameManager.IsDedicatedServer||ConnectionManager.Instance?.IsServer!=true||
                     e.World==null||e.Owner==null||!ReferenceEquals(GameManager.Instance?.World,e.World)||
                     !ReferenceEquals(e.World.GetPrimaryPlayer(),e.Owner))return;
@@ -41,13 +42,14 @@ namespace BladeForgeButcherResearch
                     session.Player=player;
                 }
                 session.Ledger.Observe(e);
-            }, block=>{
+            }:null;
+            return NativeLocalHarvestObservation.TryInstall(entity,block=>{
                 if(block.Owner.Progression?.GetProgressionValue(ButcherHarvestInterest.Book4)?.Level!=1)return;
                 int rot=rollMaterial(),fat=rollMaterial(),leather=rollMaterial();
                 if(rot is <1 or >10||fat is <1 or >10||leather is <1 or >10)return;
                 NativeCorpseBackpack.TrySettleHostOverflow(new CorpseOverflowEvent(),block.World,block.Owner,
                     new HarvestReward(0,rot,fat,leather));
-            });
+            },wildReady);
         }
     }
 }

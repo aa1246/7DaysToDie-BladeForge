@@ -16,6 +16,9 @@ namespace BladeForgeButcherResearch
             return false;
         }
 
+        internal static bool InstallOptionalReceipt(bool entityReady,Func<bool> install,Action undo)
+            =>entityReady&&install!=null&&TryRoute(install,undo);
+
         internal static (bool entity, bool block) Install(Func<bool> common, Action undoCommon,
             Func<bool> entity, Action undoEntity, Func<bool> block, Action undoBlock)
         {

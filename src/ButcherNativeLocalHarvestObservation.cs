@@ -39,12 +39,12 @@ namespace BladeForgeButcherResearch
             typeof(ItemStack),typeof(Vector3),typeof(Vector3),typeof(int),typeof(float),typeof(bool));
         static readonly MethodInfo InspectDrop=Find(typeof(NativeLocalHarvestObservation),nameof(ObserveOriginalDrop),
             typeof(GameManager),typeof(ItemStack),typeof(Vector3),typeof(Vector3),typeof(int),typeof(float),typeof(bool));
-        static bool collectRewritten;
+        static bool collectRewritten,receiptReady;
         static Action<Evidence> report;
         static Action<NativeCorpseBlockHarvest.Evidence> reportBlock;
 
-        internal static (bool entity, bool block) TryInstall(Action<Evidence> consumer,
-            Action<NativeCorpseBlockHarvest.Evidence> blockConsumer=null)
+        internal static (bool entity,bool block,bool receipt) TryInstall(Action<Evidence> consumer,
+            Action<NativeCorpseBlockHarvest.Evidence> blockConsumer,bool wantReceipt)
         {
             if ((consumer==null && blockConsumer==null)||report!=null||reportBlock!=null) return default;
             var harvest=Find(typeof(GameUtils),"HarvestOnAttack",typeof(ItemActionData),
@@ -52,24 +52,26 @@ namespace BladeForgeButcherResearch
             var collect=Find(typeof(GameUtils),"collectHarvestedItem",typeof(ItemActionData),
                 typeof(ItemValue),typeof(int),typeof(float),typeof(bool));
             var common=new Harmony(HookId);
-            var entities=new Harmony(HookId+".entity");
+            var receipts=new Harmony(HookId+".receipt");
             var blocks=new Harmony(HookId+".block");
             var installed=ButcherHarvestInstall.Install(() => {
                 if (!Matches(harvest, NativeHarvestHash)) return false;
                 common.Patch(harvest,prefix:Hook(nameof(EnterHarvest)),finalizer:Hook(nameof(FinishHarvest)));
                 return true;
-            },common.UnpatchSelf,
-            consumer==null ? null : () => {
-                if(!Matches(collect,NativeCollectHash)||StockAdd?.ReturnType!=typeof(bool)||InspectAdd==null||StockDrop?.ReturnType!=typeof(void)||InspectDrop==null)return false;
+            },common.UnpatchSelf,consumer==null?null:()=>true,()=>{},
+            blockConsumer==null ? null : () => NativeCorpseBlockHarvest.Install(blocks),blocks.UnpatchSelf);
+
+            receiptReady=ButcherHarvestInstall.InstallOptionalReceipt(installed.entity&&wantReceipt,()=>{
+                if(!Matches(collect,NativeCollectHash)||StockAdd?.ReturnType!=typeof(bool)||InspectAdd==null||
+                    StockDrop?.ReturnType!=typeof(void)||InspectDrop==null)return false;
                 collectRewritten=false;
-                entities.Patch(collect,prefix:Hook(nameof(EnterCollect)),postfix:Hook(nameof(CompleteCollect)),
+                receipts.Patch(collect,prefix:Hook(nameof(EnterCollect)),postfix:Hook(nameof(CompleteCollect)),
                     transpiler:Hook(nameof(RewriteStockCollect)),finalizer:Hook(nameof(FinishCollect)),ilmanipulator:null);
                 return collectRewritten;
-            },entities.UnpatchSelf,
-            blockConsumer==null ? null : () => NativeCorpseBlockHarvest.Install(blocks),blocks.UnpatchSelf);
+            },receipts.UnpatchSelf);
             if(installed.entity)report=consumer;
             if(installed.block)reportBlock=blockConsumer;
-            return installed;
+            return(installed.entity,installed.block,receiptReady);
         }
 
         static MethodInfo Find(Type t,string name,params Type[] parameters)=>t.GetMethod(name,Flags,null,parameters,null);
@@ -111,7 +113,7 @@ namespace BladeForgeButcherResearch
                 if(!stockHarvest&&(!(body is EntityZombie)||__1==null||!__1.TryGetValue("Butcher",out var corpseTool)||
                     !ButcherStockCorpseRules.CorpsesTool(corpseTool.Damage)))return;
                 var progression=player.Progression;
-                bool needRaw=stockHarvest&&EntityClass.list[body.entityClass].bIsAnimalEntity&&
+                bool needRaw=receiptReady&&collectRewritten&&stockHarvest&&EntityClass.list[body.entityClass].bIsAnimalEntity&&
                     progression?.GetProgressionValue(ButcherHarvestInterest.Book3)?.Level==1;
                 if(progression==null||!ButcherHarvestInterest.ObserveEntity(
                     needRaw,
@@ -122,7 +124,7 @@ namespace BladeForgeButcherResearch
                     info.damageGiven,maximum,info.damageMax,info.bKilled,out int previous,out int current))return;
                 if(!ButcherStockCorpseStrike.Match(strike,player,__0,body,maximum,previous,current))return;
                 active=__state=new Frame{World=world,Owner=player,Corpse=body,Action=__0,Details=info,
-                    Previous=previous,Current=current,Limit=maximum,Deferred=deferred,NaturalAtHit=strike.NaturalAtHit,NeedRaw=needRaw};
+                    Previous=previous,Current=current,Limit=maximum,Deferred=deferred,NaturalAtHit=strike.NaturalAtHit,NeedRaw=needRaw,RawUncertain=!needRaw};
             }catch(Exception) {active=null;__state=null;}
         }
 
