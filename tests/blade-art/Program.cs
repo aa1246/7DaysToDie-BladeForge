@@ -1,0 +1,56 @@
+using MaryBladeForge;
+using System.Security.Cryptography;
+var models=new HashSet<string>();
+var geometry=new HashSet<string>();
+var textures=new HashSet<string>();
+var poses=new HashSet<string>();
+int n=0;
+void Check(bool condition){if(!condition)throw new InvalidDataException("Art check "+n);n++;}
+string[] work={"Seax","Tanto","ClearingMachete","Bowie","Kukri","Tang"};
+for(int k=0;k<work.Length;k++)
+{
+    var file=Path.Combine(args[0],work[k]+".mse");
+    byte[] bytes=File.ReadAllBytes(file);
+    Check(models.Add(Convert.ToHexString(SHA256.HashData(bytes))));
+    using var content=new MemoryStream(bytes);var art=SeaxAsset.Read(content);
+    Check(art.Surfaces.Length==8);Check(art.Length>=.64f&&art.Length<=1.35f);
+    Check(art.Vertices.Length/8>=3);
+    var positions=art.Vertices.Where((_,index)=>index%8<3).ToArray();
+    byte[] coordinates=new byte[positions.Length*sizeof(float)];
+    Buffer.BlockCopy(positions,0,coordinates,0,coordinates.Length);
+    Check(geometry.Add(Convert.ToHexString(SHA256.HashData(coordinates))));
+    for(int i=0;i<8;i++)
+    {
+        var a=art.Surfaces[i];var map=BladeSurfaceArt.Albedo(k,i,a.Metal,a.R,a.G,a.B);
+        Check(map.Length==128*128*4);
+        Check(textures.Add(Convert.ToHexString(SHA256.HashData(map))));
+        int nonOpaque=0,variation=0;
+        for(int px=0;px<map.Length;px+=4){if(map[px+3]!=255)nonOpaque++;if(map[px]!=map[0])variation++;}
+        Check(nonOpaque==0&&variation>4000);
+        Check(map.SequenceEqual(BladeSurfaceArt.Albedo(k,i,a.Metal,a.R,a.G,a.B)));
+    }
+    foreach(var heavy in new[]{false,true})
+    {
+        double duration=SeaxPose.Duration(heavy,k==1,k==2,k==3,k==4,k==5);
+        string marker="";
+        for(int j=0;j<=100;j++)
+        {
+            var key=SeaxPose.Evaluate(heavy,j*duration/100,k==1,k==2,k==3,k==4,k==5);
+            Check(Math.Abs(key.Roll)<7&&Math.Abs(key.Tilt)<3);
+            if(j==0||j==100)Check(Math.Abs(key.Roll)+Math.Abs(key.Tilt)<.0000001);
+            marker+=key.Roll.ToString("f3",System.Globalization.CultureInfo.InvariantCulture)+",";
+        }
+        Check(poses.Add(marker));
+    }
+    foreach(int mode in new[]{0,1,2})
+    {
+        var invalid=(byte[])bytes.Clone();
+        if(mode==0)invalid[0]^=255;
+        else if(mode==1)BitConverter.GetBytes(int.MaxValue).CopyTo(invalid,4);
+        else BitConverter.GetBytes(float.NaN).CopyTo(invalid,12);
+        try{SeaxAsset.Read(new MemoryStream(invalid));Check(false);}
+        catch(InvalidDataException){n++;}
+    }
+}
+Check(models.Count==6&&textures.Count==48&&poses.Count==12);
+Console.WriteLine($"{n} offline art assertions: six distinct meshes, 48 distinct original textures, twelve light/heavy pose curves. Unity was not started.");

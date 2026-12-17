@@ -7,13 +7,14 @@ namespace MaryBladeForge
     internal static class SeaxMotion
     {
         private static bool failed;
+        private static readonly System.Collections.Generic.HashSet<string> started=new(StringComparer.Ordinal);
 
         internal static void Install(Harmony harmony)
         {
             if (GameManager.IsDedicatedServer) return;
             var entry = AccessTools.Method(typeof(ItemActionDynamicMelee), nameof(ItemActionDynamicMelee.ExecuteAction),
                 new[] { typeof(ItemActionData), typeof(bool) });
-            if (entry == null) return;
+            if (entry == null){Debug.LogError("[MaryBladeForge] custom motion hook unavailable: original melee entry missing.");return;}
             harmony.Patch(entry,
                 prefix: new HarmonyMethod(typeof(SeaxMotion), nameof(Before)),
                 postfix: new HarmonyMethod(typeof(SeaxMotion), nameof(After)));
@@ -71,8 +72,12 @@ namespace MaryBladeForge
                 var holder = __state.Held.GetComponent<SeaxHeldMotion>();
                 var player = holder != null ? holder.Player : null;
                 if (player != null && player.gameObject.activeInHierarchy)
+                {
                     player.StartPose(__state.Heavy, __state.Tanto, data.lastUseTime,
                         __state.Clearing, __state.Bowie, __state.Kukri, __state.Tang);
+                    string key=data.invData.item?.GetItemName()+(__state.Heavy?":heavy":":light");
+                    if(started.Add(key))Debug.Log("[MaryBladeForge] custom visual pose started "+key);
+                }
             }
             catch (Exception error) { DisableMotion(error); }
         }
