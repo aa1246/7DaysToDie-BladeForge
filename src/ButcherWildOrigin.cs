@@ -47,14 +47,14 @@ namespace BladeForgeButcherResearch
             return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","").ToLowerInvariant()==expected;
         }
 
-        static void AfterSpawn(Entity __0)
+        static void AfterSpawn(SpawnManagerBiomes __instance,Entity __0)
         {
             try {
                 var world=GameManager.Instance?.World;
-                if(world==null||world.IsEditor()||GameManager.IsDedicatedServer||
-                    ConnectionManager.Instance?.IsServer!=true||__0 is not EntityAlive animal||animal is EntityPlayer||
-                    animal.isEntityRemote||animal.entityId<=0||animal.IsDead()||!animal.EntityClass.bIsAnimalEntity||
-                    animal.GetSpawnerSource()!=EnumSpawnerSource.Biome)return;
+                if(world==null||!ReferenceEquals(world,__instance?.world)||__0 is not EntityAlive animal||animal is EntityPlayer||
+                    !OriginalBiomeInstance.CanObserve(ConnectionManager.Instance?.IsServer==true,
+                        world.IsRemote(),world.IsEditor(),animal.isEntityRemote,animal.EntityClass?.bIsAnimalEntity==true,
+                        !animal.IsDead(),animal.GetSpawnerSource()==EnumSpawnerSource.Biome,animal.entityId))return;
                 // Repeated notification for this exact native instance must not
                 // restore a consumed first hit. No per-ID history is saved.
                 OriginalBiomeInstance.Remember(origins,animal,_=>new Origin(world,animal.entityId));
@@ -70,8 +70,8 @@ namespace BladeForgeButcherResearch
 
         static Origin Find(World world,EntityAlive animal)=>
             world!=null&&animal!=null&&origins.TryGetValue(animal,out var origin)&&
-            ReferenceEquals(world,origin.World)&&origin.Id==animal.entityId&&
-            ReferenceEquals(world.GetEntity(animal.entityId),animal)?origin:null;
+            OriginalBiomeInstance.SameGeneration(world,origin.World,world.GetEntity(animal.entityId),animal,
+                origin.Id,animal.entityId)?origin:null;
 
         internal static ButcherOpeningAnimal Opening(World world,EntityAlive animal)=>Find(world,animal)?.FirstHit;
     }

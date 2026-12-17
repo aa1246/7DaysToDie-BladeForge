@@ -54,18 +54,92 @@ static class BusySwingChecks
             int after=Math.Min(total,limit);
             for(int prior=0;prior<after;prior++)
             {
-                Ensure(NativeHarvestActionFence.TryNativeInterval(-total,total,after-prior,limit,limit,
+                Ensure(ButcherStockCorpseRules.Capture(-total,total,after-prior,limit,limit,
                     after==limit,out int before,out int current)&&before==prior&&current==after,"native interval");
             }
         }
         static bool Accepted(int hp,float total,int given,int cap,float reported,bool terminal)
-            => NativeHarvestActionFence.TryNativeInterval(hp,total,given,cap,reported,terminal,out _,out _);
+            => ButcherStockCorpseRules.Capture(hp,total,given,cap,reported,terminal,out _,out _);
         Ensure(!Accepted(-40,40,int.MinValue,40,40,true),"negative increment rejected");
         Ensure(!Accepted(int.MinValue,float.PositiveInfinity,30,40,40,true),"overflow and infinity rejected");
         Ensure(!Accepted(-40,40,41,40,40,true),"not more than cumulative applied");
         Ensure(!Accepted(-39,39,10,40,40,true),"not finished on a nonterminal hit");
         Ensure(!Accepted(-39,39,1,40,39,false),"different native limit rejected");
         Ensure(!Accepted(0,0,1,40,40,false),"living/initial state rejected");
+        Ensure(!Accepted(-40,40,0,40,40,true),"already spent body and passive removal do not complete an action");
+        Ensure(ButcherStockCorpseRules.CorpsesTool(4.5f)&&ButcherStockCorpseRules.CorpsesTool(5f)&&
+            ButcherStockCorpseRules.CorpsesTool(4.7f)&&!ButcherStockCorpseRules.ResourceYield(0f),
+            "stock bone knife, hunting knife and machete have damage but zero base Butcher yield");
+        Ensure(ButcherStockCorpseRules.SameAction(-19,-42,40,19,40),"one real terminal strike retains native overflow");
+        Ensure(!ButcherStockCorpseRules.SameAction(-40,-42,40,19,40),"stale last-hit details cannot revive a finished body");
+        Ensure(!ButcherStockCorpseRules.SameAction(-19,-19,40,19,40),"no native damage never consumes a corpse");
+        Ensure(!ButcherStockCorpseRules.SameAction(1,-40,40,0,40),"living pre-hit value is not a corpse");
+        Ensure(!ButcherStockCorpseRules.CorpsesTool(1f)&&!ButcherStockCorpseRules.CorpsesTool(float.PositiveInfinity)&&
+            !ButcherStockCorpseRules.CorpsesTool(float.NaN),"ordinary, invalid or nonfinite damage bonuses do not qualify");
+    }
+
+    static void CheckExactStockMaterialReceipts()
+    {
+        int scenarios=0;
+        for(int total=1;total<=50;total++)
+        for(int left=0;left<=total;left++)
+        for(int flags=0;flags<4;flags++)
+        {
+            bool rawBag=(flags&1)!=0,rawDrop=(flags&2)!=0;
+            var receipt=new ButcherStockHarvestReceipt();
+            receipt.Add(total,left,left==0,rawBag);
+            if(left>0)receipt.Drop(left,rawDrop);
+            Ensure(receipt.TryRead(true,out var actual)&&actual==(rawBag?total-left:0)+(rawDrop?left:0),
+                "reconcile the actual original bag and drop item types independently");
+            if(left>0){
+                receipt.Drop(left,rawDrop);
+                Ensure(!receipt.TryRead(true,out _),"a second drop is not counted");
+            }
+            scenarios++;
+        }
+        var missed=new ButcherStockHarvestReceipt();
+        Ensure(missed.TryRead(false,out var noMeat)&&noMeat==0&&!missed.TryRead(true,out _),"native RNG failure is not harvest");
+        missed.Add(8,3,false,true);
+        Ensure(!missed.TryRead(true,out _),"claimed overflow must have an original drop");
+        missed.Drop(4,true);
+        Ensure(!missed.TryRead(true,out _),"unmatched overflow cannot count as original meat");
+        var invalid=new ButcherStockHarvestReceipt();
+        invalid.Add(8,3,true,true);
+        Ensure(!invalid.TryRead(true,out _),"an inconsistent native handoff is uncertain");
+        Console.WriteLine($"{scenarios} exact stock harvest receipt scenarios passed.");
+    }
+
+    static void CheckStockDeferredCallback()
+    {
+        int original=0, verified=0;
+        var corpse=new object();
+        var next=new object();
+        var action=ButcherStockDeferredHarvest.Wrap(()=>original++,corpse,(proof,call)=>{
+            Ensure(ReferenceEquals(proof,corpse),"only exact native proof");
+            verified++;
+            call();
+        });
+        Ensure(original==0&&verified==0,"mod does not start or hurry the stock coroutine");
+        action();
+        action();
+        Ensure(original==2&&verified==1,"native always runs, proof only attaches once");
+        Action throwing=()=>{original++;throw new InvalidOperationException("stock failure");};
+        var bad=ButcherStockDeferredHarvest.Wrap(throwing,corpse,(proof,call)=>{verified++;call();});
+        for(int i=0;i<2;i++){try{bad();}catch(InvalidOperationException){}}
+        Ensure(original==4&&verified==2,"failed original callback cannot retry a proof");
+        Ensure(ButcherStockDeferredHarvest.SameDeferredAction(corpse,corpse,18f,18f),"same native action can resume");
+        Ensure(!ButcherStockDeferredHarvest.SameDeferredAction(corpse,next,18f,18f),"different action cannot resume");
+        Ensure(!ButcherStockDeferredHarvest.SameDeferredAction(corpse,corpse,18f,19f),"reused action cannot inherit old proof");
+        Ensure(!ButcherStockDeferredHarvest.SameDeferredAction(corpse,corpse,float.PositiveInfinity,float.PositiveInfinity),
+            "invalid timestamp cannot claim deferred proof");
+        for(int mask=0;mask<4;mask++)
+        {
+            bool defer=(mask&1)!=0,terminal=(mask&2)!=0;
+            Ensure(ButcherStockDeferredHarvest.CanUseCorpse(corpse,corpse,defer,terminal),"correct live instance");
+            Ensure(!ButcherStockDeferredHarvest.CanUseCorpse(next,corpse,defer,terminal),"reused id is never same body");
+            Ensure(ButcherStockDeferredHarvest.CanUseCorpse(null,corpse,defer,terminal)==(defer&&terminal),
+                "original consumed corpse accepted only in the matching delayed terminal action");
+        }
     }
 
     static void CheckInstallIsolation()
@@ -89,11 +163,56 @@ static class BusySwingChecks
             null,()=>throw new Exception())==default&&uninstalled==1,"absent routes never installed");
     }
 
+    static void CheckNativeDeliveryConservation()
+    {
+        var rng=new Random(7119);
+        for(int trial=0;trial<1200;trial++)
+        {
+            int cap=ItemClass.Model.MaxCount=rng.Next(1,101);
+            LootContainer.Size=(8,8);
+            var player=new EntityPlayerLocal();
+            var world=new World{Player=player};
+            var manager=GameManager.Instance=new GameManager{World=world};
+            var grid=player.bag.ItemGrid=new Grid(12);
+            for(int i=0;i<grid.Length;i++)
+            {
+                int type=rng.Next(0,6);
+                grid.Items[i]=type==0?null:new ItemStack(new ItemValue(type),rng.Next(1,cap+1));
+                grid.Lock[i]=rng.Next(0,4)==0;
+            }
+            int[] total(ItemStack[] items)=>Enumerable.Range(1,5).Select(type=>
+                items.Where(x=>x?.itemValue.type==type).Sum(x=>x.count)).ToArray();
+            var before=total(grid.Items);
+            var locked=grid.Items.Select(s=>s==null?null:new ItemStack(s.itemValue.Clone(),s.count)).ToArray();
+            var reward=new HarvestReward(rng.Next(0,4),rng.Next(1,11),rng.Next(1,11),rng.Next(1,11));
+            var expected=new[]{reward.Meat,reward.Rot,reward.Fat,reward.Leather,0};
+            var action=new CorpseOverflowEvent();
+            Ensure(NativeCorpseBackpack.TrySettleHostOverflow(action,world,player,reward),"one native delivery");
+            Ensure(!NativeCorpseBackpack.TrySettleHostOverflow(action,world,player,reward),"repeat cannot pay");
+            var got=total(grid.Items);
+            var spill=total(manager.Drops.SingleOrDefault()??Array.Empty<ItemStack>());
+            for(int i=0;i<expected.Length;i++)
+                Ensure(got[i]+spill[i]-before[i]==expected[i],"native bag and one spill conserve each material");
+            for(int i=0;i<grid.Length;i++)
+                if(grid.Lock[i]||locked[i]?.itemValue.type==5)
+                    Ensure(Equals(grid.Items[i],locked[i]),"locked and unrelated slots do not change");
+            Ensure(manager.Drops.Count<=1&&manager.Syncs==0&&
+                manager.Drops.SelectMany(x=>x).All(x=>x.count>0&&x.count<=cap),
+                "at most one bag, no manual sync and native stack limits");
+        }
+        ItemClass.Model.MaxCount=100;
+        LootContainer.Size=(3,3);
+        Console.WriteLine("1,200 seeded native-slot delivery simulations passed.");
+    }
+
     public static void Main()
     {
         CheckCaptureScope();
         CheckNativeIntervals();
+        CheckStockDeferredCallback();
+        CheckExactStockMaterialReceipts();
         CheckInstallIsolation();
+        CheckNativeDeliveryConservation();
         var player = new EntityPlayerLocal();
         var world = new World { Player = player };
         var manager = new GameManager { World = world };
@@ -112,12 +231,12 @@ static class BusySwingChecks
                manager.LastDropPosition == player.GetDropPosition(), "one stock bag at the stock position");
         Ensure(manager.Drops[0].Select(x => (x.itemValue.type, x.count))
             .SequenceEqual(new[]{(2,3),(3,2),(4,8)}), "one bag contains all exact material overflow");
-        Ensure(player.bag.Updates == 1 && manager.Syncs == 1, "one backpack update and native sync");
+        Ensure(player.bag.ItemGrid.Updates == 1 && manager.Syncs == 0, "native slot notification only; no manual sync");
         Ensure(!Hit(player, once) && manager.Drops.Count == 1, "same terminal action cannot pay twice");
 
         grid.Items[1] = new ItemStack(new ItemValue(20), 1);
         Ensure(Hit(player, new CorpseOverflowEvent()) &&
-              manager.Drops.Count == 2 && player.bag.Updates == 1 && manager.Syncs == 1,
+              manager.Drops.Count == 2 && player.bag.ItemGrid.Updates == 1 && manager.Syncs == 0,
               "completely full bag gets one ground package and no backpack event");
         ItemClass.Model.MaxCount = 2;
         Ensure(Hit(player, new CorpseOverflowEvent()), "one bag accepts re-stacked overflow");
@@ -129,7 +248,7 @@ static class BusySwingChecks
         LootContainer.Size = (2,2);
         grid.Items[0] = null; // would admit 2 rotten meat if an unsafe partial write were allowed
         Ensure(!Hit(player, new CorpseOverflowEvent()), "undersized bag rejected before any payout");
-        Ensure(grid[0]==null && manager.Drops.Count==3 && player.bag.Updates==1 && manager.Syncs==1,
+        Ensure(grid[0]==null && manager.Drops.Count==3 && player.bag.ItemGrid.Updates==1 && manager.Syncs==0,
             "no partial inventory edit or second bag on rejection");
         ItemClass.Model.MaxCount = 100;
         LootContainer.Size = (65536,65536);
@@ -148,7 +267,7 @@ static class BusySwingChecks
         GameManager.IsDedicatedServer = false;
         ConnectionManager.Instance.IsServer = false;
         Ensure(!Hit(player, new CorpseOverflowEvent()), "non-host unchanged");
-        Console.WriteLine("Harvest interest, complete-corpse proof, and stock overflow: 125 baseline checks plus exhaustive stock-interval cases passed.");
+        Console.WriteLine("Harvest interest, stock termination, delay, and native-slot overflow checks passed.");
     }
 }
 
@@ -186,17 +305,31 @@ sealed class Bag
 {
     internal Grid ItemGrid = new();
     internal int StackLocation => 1;
-    internal int Updates;
-    internal void SetSlots(ItemStack[] slots,bool _resize) { ItemGrid.Items = slots; ++Updates; }
+
 }
 sealed class Grid
 {
-    internal readonly bool[] Lock = new bool[2];
-    internal ItemStack[] Items = new ItemStack[2];
+    internal readonly bool[] Lock;
+    internal ItemStack[] Items;
+    internal Grid(int size=2){Lock=new bool[size];Items=new ItemStack[size];}
     internal int Length => Items.Length;
     internal ItemStack this[int i] => Items[i];
     internal bool IsLocked(int i) => Lock[i];
-    internal ItemStack[] CloneItems() => Items.Select(s => s == null ? null : new ItemStack(s.itemValue.Clone(),s.count)).ToArray();
+    internal int Updates;
+    internal int ChangeCount(int i,int delta)
+    {
+        if(Lock[i])throw new Exception("caller touched a locked slot");
+        var slot=Items[i];
+        int moved=Math.Max(0,Math.Min(delta,slot.itemValue.ItemClass.MaxCount-slot.count));
+        if(moved>0){slot.count+=moved;Updates++;}
+        return moved;
+    }
+    internal void SetItem(int i,ItemStack value)
+    {
+        if(Lock[i])throw new Exception("caller touched a locked slot");
+        Items[i]=new ItemStack(value.itemValue.Clone(),value.count);
+        Updates++;
+    }
 }
 sealed class ItemClass
 {
@@ -220,7 +353,12 @@ sealed class ItemStack
     internal bool CanMoveTo(int location) => location!=1||itemValue.type!=NoBackpackType;
     internal ItemStack(ItemValue v, int n) {itemValue=v;count=n;}
     internal readonly ItemValue itemValue;
-    internal readonly int count;
+    internal int count;
+    internal bool CanStackPartlyWith(ItemStack other,out int moved)
+    {
+        moved=itemValue.Equals(other.itemValue)?Math.Max(0,Math.Min(other.count,itemValue.ItemClass.MaxCount-count)):0;
+        return moved>0;
+    }
     internal bool IsEmpty() => count==0;
     public override bool Equals(object o) => o is ItemStack s && s.count==count && s.itemValue.Equals(itemValue);
     public override int GetHashCode() => HashCode.Combine(count,itemValue);

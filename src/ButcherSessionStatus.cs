@@ -6,7 +6,7 @@ namespace BladeForgeButcherResearch
     // Diagnostics only. No polling, packet, player tracking or gameplay change.
     internal static class ButcherSessionStatus
     {
-        internal const string Build = "v0.9.0-rc.21";
+        internal const string Build = "v0.9.0-rc.22";
         static bool guestV, guestVI, guestSet;
 
         internal static void Install(bool v, bool vi, bool set)
@@ -15,7 +15,7 @@ namespace BladeForgeButcherResearch
             guestVI = vi;
             guestSet = set;
             bool dedicated = GameManager.IsDedicatedServer;
-            Debug.Log($"[MaryBladeForge] {Build}; process={(dedicated ? "dedicated-server" : "client")}; V-hook={v}; VI-hook={vi}; set-hook={set}; set-held={ButcherMeal.HeldHook}; set-inventory={ButcherMeal.InstantHook}; VII-slot={ButcherCombo.SlotHookEnabled}");
+            Debug.Log($"[MaryBladeForge] {Build}; process={(dedicated ? "dedicated-server" : "client")}; V-hook={v}; VI-hook={vi}; set-hook={set}; set-held={ButcherMeal.HeldHook}; set-inventory={ButcherMeal.InstantHook}; VII-action={ButcherCombo.Enabled}; VII-slot={ButcherCombo.SlotHookEnabled}");
             if (!dedicated) ModEvents.PlayerSpawnedInWorld.RegisterHandler(OnSpawn);
         }
 
@@ -33,7 +33,7 @@ namespace BladeForgeButcherResearch
                     return;
                 }
                 bool mealRemote=ButcherMeal.HostEnablesRemote(ButcherMeal.RemoteRules);
-                Debug.Log($"[MaryBladeForge] {Build} guest rules: V={Result(guestV, ButcherMeal.HostEnablesRemote(ButcherBreathMultiplayer.Credit))}; VI={Result(guestVI, ButcherMeal.HostEnablesRemote(ButcherRetreatRemote.Rules))}; set={Result(guestSet, mealRemote)}; set-held={Result(ButcherMeal.HeldHook, mealRemote)}; set-inventory={Result(ButcherMeal.InstantHook, mealRemote)}");
+                Debug.Log($"[MaryBladeForge] {Build} guest rules: V={Result(guestV, ButcherMeal.HostEnablesRemote(ButcherBreathMultiplayer.Credit))}; VI={Result(guestVI, ButcherMeal.HostEnablesRemote(ButcherRetreatRemote.Rules))}; VII={Result(ButcherCombo.Enabled && ButcherCombo.SlotHookEnabled, ButcherMeal.HostEnablesRemote(ButcherCombo.RemoteRules))}; set={Result(guestSet, mealRemote)}; set-held={Result(ButcherMeal.HeldHook, mealRemote)}; set-inventory={Result(ButcherMeal.InstantHook, mealRemote)}");
             }
             catch (Exception ex) { Debug.LogWarning("[MaryBladeForge] Could not read guest rule status: " + ex.Message); }
         }

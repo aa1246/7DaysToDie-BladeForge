@@ -9,6 +9,8 @@ namespace BladeForgeButcherResearch
 {
     internal static class ButcherCombo
     {
+        internal const string Book="perkMaryBladeButcher07";
+        internal const string RemoteRules="buffMaryBladeButcherComboRemoteV1";
         const string Id="aa1246.mary.bladeforge.butcher.v07";
         const string SlotHookId="aa1246.mary.bladeforge.butcher.v07.slot";
         static readonly Stopwatch time=Stopwatch.StartNew();
@@ -23,6 +25,8 @@ namespace BladeForgeButcherResearch
             internal ButcherComboRules.Weapon Weapon;
             internal long Swing;
             internal bool Used,UsedBleed,Heavy;
+            internal readonly World World;
+            internal Session(World world){World=world;}
         }
         readonly struct Start
         {
@@ -117,9 +121,11 @@ namespace BladeForgeButcherResearch
             __state=default;
             try {
                 if(__1||__0 is not ItemActionDynamicMelee.ItemActionDynamicMeleeData d||d.Attacking||
-                    d.invData?.holdingEntity is not EntityPlayerLocal p||!ButcherBloodBreath.IsLocal(p)||
-                    (p.Progression?.GetProgressionValue("perkMaryBladeButcher07")?.Level!=1&&
-                     !ButcherContinueBleed.Learned(p)))return;
+                    d.invData?.holdingEntity is not EntityPlayerLocal p)return;
+                bool learned=p.Progression?.GetProgressionValue(Book)?.Level==1;
+                bool eligible=ButcherBloodBreath.IsLocal(p)?learned||ButcherContinueBleed.Learned(p):
+                    learned&&ButcherBloodBreath.IsComboGuest(p);
+                if(!eligible){sessions.Remove(p);return;}
                 var value=d.invData.itemValue;
                 if(!Knife(value)){
                     if(sessions.TryGetValue(p,out var old)){old.Used=true;old.Rules.Broken();}
@@ -134,7 +140,10 @@ namespace BladeForgeButcherResearch
                 if(__state.Player==null||__0 is not ItemActionDynamicMelee.ItemActionDynamicMeleeData d||
                     !d.Attacking||!d.HasExecuted||d.lastUseTime==__state.Stamp||
                     d.indexInEntityOfAction is <0 or >1||d.invData.itemValue.type!=__state.Weapon.Type)return;
-                var s=sessions.GetValue(__state.Player,_=>new Session());
+                var p=__state.Player;
+                if(!ReferenceEquals(d.invData.world,p.world)||p.world==null)return;
+                if(sessions.TryGetValue(p,out var old)&&!ReferenceEquals(old.World,p.world))sessions.Remove(p);
+                var s=sessions.GetValue(p,_=>new Session(p.world));
                 if((s.Swing!=0&&!s.Used)||s.Weapon!=__state.Weapon||d.IsHarvesting)s.Rules.Broken();
                 if(d.IsHarvesting){s.Used=true;s.UsedBleed=true;return;}
                 s.Swing++;s.Used=false;s.UsedBleed=false;s.Heavy=d.indexInEntityOfAction==1;s.Weapon=__state.Weapon;
@@ -154,8 +163,8 @@ namespace BladeForgeButcherResearch
         static bool Take(EntityPlayerLocal player,ItemActionData action,out Session s)
         {
             s=null;
-            if(!Enabled||player==null||action==null||player.Progression?.GetProgressionValue("perkMaryBladeButcher07")?.Level!=1||
-                !sessions.TryGetValue(player,out var candidate)||candidate.Used||
+            if(!Enabled||player==null||action==null||player.Progression?.GetProgressionValue(Book)?.Level!=1||
+                !sessions.TryGetValue(player,out var candidate)||candidate.Used||!ReferenceEquals(candidate.World,player.world)||
                 candidate.Data==null||!candidate.Data.TryGetTarget(out var d)||!ReferenceEquals(action,d)||
                 action.lastUseTime!=candidate.Stamp||CurrentKnife(player,action)!=candidate.Weapon)return false;
             candidate.Used=true;s=candidate;

@@ -16,6 +16,23 @@ for(int power=1;power<=2000;power++) {
  C(ButcherOpeningRules.Extra(power,8000,8000,true)==power/4);
  C(ButcherOpeningRules.Extra(power,7999,8000,true)==0);
 }
+// Exactly one authoritative, live, original wildlife combination is valid.
+for(int flags=0;flags<128;flags++){
+    bool Has(int bit)=>(flags&(1<<bit))!=0;
+    foreach(int id in new[]{-1,0,1,int.MaxValue}){
+        bool ok=OriginalBiomeInstance.CanObserve(Has(0),Has(1),Has(2),Has(3),Has(4),Has(5),Has(6),id);
+        C(ok==(flags==113&&id>0));
+    }
+}
+var world=new object();
+var animal=new object();
+var laterWorld=new object();
+var reusedId=new object();
+C(OriginalBiomeInstance.SameGeneration(world,world,animal,animal,1,1));
+C(!OriginalBiomeInstance.SameGeneration(laterWorld,world,animal,animal,1,1));
+C(!OriginalBiomeInstance.SameGeneration(world,world,reusedId,animal,1,1));
+C(!OriginalBiomeInstance.SameGeneration(world,world,null,animal,1,1));
+C(!OriginalBiomeInstance.SameGeneration(world,world,animal,animal,1,2));
 var nativeInstances=new ConditionalWeakTable<object,ButcherOpeningAnimal>();
 var original=new object();
 var originalHit=OriginalBiomeInstance.Remember(nativeInstances,original,_=>new());

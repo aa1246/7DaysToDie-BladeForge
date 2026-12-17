@@ -32,6 +32,24 @@ for(int basis=1;basis<=400;basis++) for(int ext=0;ext<=140;ext+=4){
     C(bonus>=0&&bonus<=(basis+ext)*20/100);
     C(bonus==0||ext+bonus<=basis*25/100);
 }
+// Ownership of a native target is distinct in host and authorized guest modes.
+for(int mask=0;mask<8;mask++)
+{
+    bool host=(mask&1)!=0, guest=(mask&2)!=0, remote=(mask&4)!=0;
+    C(ButcherComboRules.OwnsTarget(host,guest,remote)==(mask==1||mask==6));
+}
+rules=new(); count=0;
+int Play(bool host,bool guest,bool remote,long at,bool heavy)=>
+    ButcherComboRules.OwnsTarget(host,guest,remote)?Hit(at,heavy):0;
+C(Play(false,false,true,0,false)==0);
+C(Play(false,false,true,100,false)==0);
+C(Play(false,true,true,200,true)==0); // old-host strokes did not prime it
+C(Play(false,true,true,300,false)==0);
+C(Play(false,true,true,400,false)==0);
+C(Play(false,true,true,500,true)==20);
+C(Play(false,true,true,600,false)==0);
+C(Play(false,true,true,700,false)==0);
+C(Play(false,true,true,800,true)==0);
 // Native selection does not change on a no-op or an unaccepted request.
 rules=new();count=0;
 Hit(1,false);Hit(500,false);

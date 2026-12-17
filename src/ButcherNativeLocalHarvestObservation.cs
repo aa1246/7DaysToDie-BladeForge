@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Reflection.Emit;
 using System.Security.Cryptography;
 using HarmonyLib;
+using UnityEngine;
 
 namespace BladeForgeButcherResearch
 {
@@ -12,7 +14,7 @@ namespace BladeForgeButcherResearch
     internal static class NativeLocalHarvestObservation
     {
         internal readonly record struct Evidence(World World,EntityPlayerLocal Owner,EntityAlive Corpse,
-            int Previous,int Current,int Limit,int ActualRawMeat,bool Last);
+            int Previous,int Current,int Limit,int ActualRawMeat,bool Last,bool Deferred,bool NaturalAtHit,bool ExactRaw);
         sealed class Frame
         {
             internal World World;
@@ -20,8 +22,9 @@ namespace BladeForgeButcherResearch
             internal EntityAlive Corpse;
             internal ItemActionData Action;
             internal ItemActionAttack.AttackHitInfo Details;
-            internal int Previous,Current,Limit,Raw,CurrentRaw,Events;
-            internal bool InCollect,Invalid;
+            internal int Previous,Current,Limit,Raw;
+            internal ButcherStockHarvestReceipt Receipt;
+            internal bool InCollect,Invalid,Deferred,NaturalAtHit,NeedRaw,RawUncertain;
             internal NativeCorpseBlockHarvest.Evidence? Block;
         }
         const BindingFlags Flags=BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static|BindingFlags.Instance;
@@ -29,6 +32,14 @@ namespace BladeForgeButcherResearch
         const string NativeHarvestHash="935bf33856536b5b801dd944ec4b99364f9ffd981173baf7bd2525aa4f8d6ef4";
         const string NativeCollectHash="4c9f4e2dd6756e22f8a13bf7659e10ef289300a2f98256417b64a227cf56a963";
         [ThreadStatic] static Frame active;
+        static readonly MethodInfo StockAdd=Find(typeof(XUiM_PlayerInventory),"AddItem",typeof(ItemStack));
+        static readonly MethodInfo InspectAdd=Find(typeof(NativeLocalHarvestObservation),nameof(ObserveOriginalInventoryAdd),
+            typeof(XUiM_PlayerInventory),typeof(ItemStack));
+        static readonly MethodInfo StockDrop=Find(typeof(GameManager),"ItemDropServer",
+            typeof(ItemStack),typeof(Vector3),typeof(Vector3),typeof(int),typeof(float),typeof(bool));
+        static readonly MethodInfo InspectDrop=Find(typeof(NativeLocalHarvestObservation),nameof(ObserveOriginalDrop),
+            typeof(GameManager),typeof(ItemStack),typeof(Vector3),typeof(Vector3),typeof(int),typeof(float),typeof(bool));
+        static bool collectRewritten;
         static Action<Evidence> report;
         static Action<NativeCorpseBlockHarvest.Evidence> reportBlock;
 
@@ -40,11 +51,6 @@ namespace BladeForgeButcherResearch
                 typeof(Dictionary<string,ItemActionAttack.Bonuses>));
             var collect=Find(typeof(GameUtils),"collectHarvestedItem",typeof(ItemActionData),
                 typeof(ItemValue),typeof(int),typeof(float),typeof(bool));
-            var events=typeof(QuestEventManager).GetMethods(Flags)
-                .Where(x=>x.Name=="HarvestedItem"&&x.GetParameters().Length==3&&
-                    x.GetParameters()[0].ParameterType==typeof(ItemValue)&&
-                    x.GetParameters()[1].ParameterType==typeof(ItemStack)&&
-                    x.GetParameters()[2].ParameterType==typeof(BlockValue)).ToArray();
             var common=new Harmony(HookId);
             var entities=new Harmony(HookId+".entity");
             var blocks=new Harmony(HookId+".block");
@@ -54,11 +60,11 @@ namespace BladeForgeButcherResearch
                 return true;
             },common.UnpatchSelf,
             consumer==null ? null : () => {
-                if(!Matches(collect,NativeCollectHash)||events.Length!=1)return false;
+                if(!Matches(collect,NativeCollectHash)||StockAdd?.ReturnType!=typeof(bool)||InspectAdd==null||StockDrop?.ReturnType!=typeof(void)||InspectDrop==null)return false;
+                collectRewritten=false;
                 entities.Patch(collect,prefix:Hook(nameof(EnterCollect)),postfix:Hook(nameof(CompleteCollect)),
-                    finalizer:Hook(nameof(FinishCollect)));
-                entities.Patch(events[0],prefix:Hook(nameof(ObserveNativeStack)));
-                return true;
+                    transpiler:Hook(nameof(RewriteStockCollect)),finalizer:Hook(nameof(FinishCollect)),ilmanipulator:null);
+                return collectRewritten;
             },entities.UnpatchSelf,
             blockConsumer==null ? null : () => NativeCorpseBlockHarvest.Install(blocks),blocks.UnpatchSelf);
             if(installed.entity)report=consumer;
@@ -94,22 +100,29 @@ namespace BladeForgeButcherResearch
                 if(report==null||world==null||world.IsEditor()||!ReferenceEquals(world,__0.invData.world)||
                     !ReferenceEquals(world.GetPrimaryPlayer(),player)||info==null||info.bBlockHit||
                     info.entityHit is not EntityAlive body||body is EntityPlayer||!body.IsDead()||body.isEntityRemote||
-                    !ReferenceEquals(world.GetEntity(body.entityId),body)||info.itemsToDrop==null)return;
+                    info.itemsToDrop==null)return;
+                var strike=ButcherBloodBreath.TakeHarvestStrike();
+                bool deferred=strike?.Deferred==true;
+                if(!ButcherStockDeferredHarvest.CanUseCorpse(world.GetEntity(body.entityId),body,deferred,info.bKilled))return;
                 bool stockHarvest=info.itemsToDrop.TryGetValue(EnumDropEvent.Harvest,out var stock)&&stock!=null&&stock.Count>0;
                 // Ordinary deer/rabbit etc. keep vanilla tool behavior. A fresh zombie
                 // has no vanilla harvest table; require an actual harvesting tool here
                 // rather than treat any cosmetic destruction as material collection.
-                if(!stockHarvest&&(!(body is EntityZombie)||__1==null||!__1.ContainsKey("Butcher")))return;
+                if(!stockHarvest&&(!(body is EntityZombie)||__1==null||!__1.TryGetValue("Butcher",out var corpseTool)||
+                    !ButcherStockCorpseRules.CorpsesTool(corpseTool.Damage)))return;
                 var progression=player.Progression;
+                bool needRaw=stockHarvest&&EntityClass.list[body.entityClass].bIsAnimalEntity&&
+                    progression?.GetProgressionValue(ButcherHarvestInterest.Book3)?.Level==1;
                 if(progression==null||!ButcherHarvestInterest.ObserveEntity(
-                    progression.GetProgressionValue(ButcherHarvestInterest.Book3)?.Level==1,
+                    needRaw,
                     progression.GetProgressionValue(ButcherHarvestInterest.Book4)?.Level==1,
                     stockHarvest&&EntityClass.list[body.entityClass].bIsAnimalEntity,info.bKilled))return;
                 int maximum=EntityClass.list[body.entityClass].DeadBodyHitPoints;
-                if(!NativeHarvestActionFence.TryNativeInterval(body.DeathHealth,info.damageTotalOfTarget,
+                if(!ButcherStockCorpseRules.Capture(body.DeathHealth,info.damageTotalOfTarget,
                     info.damageGiven,maximum,info.damageMax,info.bKilled,out int previous,out int current))return;
+                if(!ButcherStockCorpseStrike.Match(strike,player,__0,body,maximum,previous,current))return;
                 active=__state=new Frame{World=world,Owner=player,Corpse=body,Action=__0,Details=info,
-                    Previous=previous,Current=current,Limit=maximum};
+                    Previous=previous,Current=current,Limit=maximum,Deferred=deferred,NaturalAtHit=strike.NaturalAtHit,NeedRaw=needRaw};
             }catch(Exception) {active=null;__state=null;}
         }
 
@@ -131,35 +144,72 @@ namespace BladeForgeButcherResearch
                     !ReferenceEquals(__state.World.GetPrimaryPlayer(),__state.Owner)||
                     !ReferenceEquals(__state.Action.attackDetails,__state.Details)||
                     __state.Details.bKilled!=(__state.Current==__state.Limit)||
-                    !ReferenceEquals(__state.World.GetEntity(__state.Corpse.entityId),__state.Corpse))return __exception;
+                    !ButcherStockDeferredHarvest.CanUseCorpse(__state.World.GetEntity(__state.Corpse.entityId),__state.Corpse,
+                        __state.Deferred,__state.Current==__state.Limit))return __exception;
                 report?.Invoke(new Evidence(__state.World,__state.Owner,__state.Corpse,
-                    __state.Previous,__state.Current,__state.Limit,__state.Raw,__state.Current==__state.Limit));
+                    __state.Previous,__state.Current,__state.Limit,__state.Raw,__state.Current==__state.Limit,__state.Deferred,__state.NaturalAtHit,!__state.RawUncertain));
             }catch(Exception){}
             return __exception;
         }
 
         static void EnterCollect(ItemActionData __0,out Frame __state)
         {
-            __state=null;var f=active;if(f==null||f.Invalid||f.Block.HasValue)return;
+            __state=null;var f=active;if(f==null||f.Invalid||!f.NeedRaw||f.Block.HasValue)return;
             if(f.InCollect||!ReferenceEquals(f.Action,__0)){f.Invalid=true;return;}
-            __state=f;f.InCollect=true;f.Events=0;f.CurrentRaw=0;
+            __state=f;f.InCollect=true;f.Receipt=default;
         }
 
-        static void ObserveNativeStack(ItemStack __1)
+        static IEnumerable<CodeInstruction> RewriteStockCollect(IEnumerable<CodeInstruction> input)
         {
-            var f=active;if(f==null||!f.InCollect||f.Invalid)return;
-            try {
-                if(++f.Events!=1||__1==null||__1.count<=0||__1.itemValue==null){f.Invalid=true;return;}
-                if(__1.itemValue.type==ItemClass.GetItem("foodRawMeat").type)f.CurrentRaw=__1.count;
-            }catch(Exception){f.Invalid=true;}
+            var code=input.ToList();
+            var add=code.Where(i=>i.opcode==OpCodes.Callvirt&&Equals(i.operand,StockAdd)).ToArray();
+            var drop=code.Where(i=>i.opcode==OpCodes.Callvirt&&Equals(i.operand,StockDrop)).ToArray();
+            collectRewritten=false;
+            if(add.Length!=1||drop.Length!=1||add[0].blocks.Count!=0||drop[0].blocks.Count!=0||
+                code.IndexOf(add[0])>=code.IndexOf(drop[0]))return code;
+            add[0].opcode=OpCodes.Call;
+            add[0].operand=InspectAdd;
+            drop[0].opcode=OpCodes.Call;
+            drop[0].operand=InspectDrop;
+            collectRewritten=true;
+            return code;
+        }
+
+        static bool IsRawMeat(ItemStack stack)=>stack?.itemValue?.type==ItemClass.GetItem("foodRawMeat").type;
+
+        static bool ObserveOriginalInventoryAdd(XUiM_PlayerInventory inventory,ItemStack stack)
+        {
+            var f=active;
+            if(f==null||!f.InCollect||f.Invalid||f.RawUncertain)return inventory.AddItem(stack);
+            int requested=stack?.count??0;
+            bool raw=false;
+            try {raw=IsRawMeat(stack);}
+            catch(Exception){f.RawUncertain=true;}
+            bool result=inventory.AddItem(stack);
+            f.Receipt.Add(requested,stack?.count??0,result,raw);
+            return result;
+        }
+
+        static void ObserveOriginalDrop(GameManager manager,ItemStack stock,Vector3 pos,Vector3 force,int owner,float life,bool remote)
+        {
+            var f=active;
+            int count=stock?.count??0;
+            bool raw=false;
+            if(f!=null&&f.InCollect&&!f.Invalid&&!f.RawUncertain)
+            {
+                try {raw=IsRawMeat(stock);}
+                catch(Exception){f.RawUncertain=true;}
+            }
+            manager.ItemDropServer(stock,pos,force,owner,life,remote);
+            if(f!=null&&f.InCollect&&!f.Invalid&&!f.RawUncertain)f.Receipt.Drop(count,raw);
         }
 
         static void CompleteCollect(bool __result,Frame __state)
         {
-            var f=__state;if(f==null||f.Invalid)return;
-            if((__result&&f.Events!=1)||(!__result&&f.Events!=0)||f.CurrentRaw>int.MaxValue-f.Raw)
-                f.Invalid=true;
-            else if(__result)f.Raw+=f.CurrentRaw;
+            var f=__state;if(f==null||f.Invalid||f.RawUncertain)return;
+            if(!f.Receipt.TryRead(__result,out int amount)||amount>int.MaxValue-f.Raw)
+                f.RawUncertain=true; // III loses its proof; IV still follows exact completion
+            else f.Raw+=amount;
         }
 
         static Exception FinishCollect(Frame __state,Exception __exception)

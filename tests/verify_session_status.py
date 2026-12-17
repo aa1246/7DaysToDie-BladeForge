@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import sys
 import zipfile
+from xml.etree import ElementTree
 
 root = Path(__file__).resolve().parents[1]
 status = (root / 'src/ButcherSessionStatus.cs').read_text()
@@ -13,8 +14,12 @@ assert tag == sys.argv[1]
 assert 'PlayerSpawnedInWorld.RegisterHandler(OnSpawn)' in status
 assert 'if (!data.IsLocalPlayer) return;' in status
 assert 'WorldStaticData.AllConfigsReceivedAndLoaded()' in status
+assert 'ButcherCombo.Enabled && ButcherCombo.SlotHookEnabled' in status
+assert 'ButcherMeal.HostEnablesRemote(ButcherCombo.RemoteRules)' in status
 assert 'GameUpdate' not in status and 'NetPackage' not in status
 loc = 'BladeForge/Config/Localization.csv'
+buffs = 'BladeForge/Config/buffs.xml'
+marker = 'buffMaryBladeButcherComboRemoteV1'
 dll = 'BladeForge/BladeForge.dll'
 source = (root / loc).read_bytes()
 rows = list(csv.DictReader(io.StringIO(source.decode('utf-8'))))
@@ -26,7 +31,7 @@ for vol in range(1, 8):
                 f'perkMaryBladeButcher{vol:02d}LongDesc'):
         row = by_key[key]
         assert None not in row, key
-        flags = ('matching BladeForge builds', '支持联机', '支援連線') if vol in (5, 6) else ('Local host only', '联机客机不生效', '連線客機不生效')
+        flags = ('matching BladeForge builds', '支持联机', '支援連線') if vol in (5, 6, 7) else ('Local host only', '联机客机不生效', '連線客機不生效')
         for lang, flag in zip(('english','schinese','tchinese'), flags):
             assert flag in row[lang], (key, lang)
 for side in ('client','server'):
@@ -34,6 +39,10 @@ for side in ('client','server'):
     assert len(archives) == 1
     with zipfile.ZipFile(archives[0]) as archive:
         assert archive.read(loc) == source
+        definitions = ElementTree.fromstring(archive.read(buffs)).findall(f".//buff[@name='{marker}']")
+        assert len(definitions) == 1 and definitions[0].get('hidden') == 'true'
+        assert [child.tag for child in definitions[0]] == ['stack_type','duration']
+        assert definitions[0].find('duration').get('value') == '1'
         assembly = archive.read(dll)
         assert assembly == (root / dll).read_bytes()
         assert tag.encode('utf-16le') in assembly, side

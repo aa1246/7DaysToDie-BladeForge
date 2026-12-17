@@ -36,17 +36,20 @@ namespace BladeForgeButcherResearch
         {
             if(Environment.CurrentManagedThreadId!=mainThread||
                 GameManager.IsDedicatedServer||ConnectionManager.Instance?.IsServer!=true||
-                observed.Corpse==null||!ReferenceEquals(GameManager.Instance?.World,world)||
+                ReferenceEquals(observed.Corpse,null)||!ReferenceEquals(GameManager.Instance?.World,world)||
                 !ReferenceEquals(observed.World,world)||!ReferenceEquals(observed.Owner,owner)||
                 !ReferenceEquals(world.GetPrimaryPlayer(),owner)||
-                !ReferenceEquals(world.GetEntity(observed.Corpse.entityId),observed.Corpse)||
+                !ButcherStockDeferredHarvest.CanUseCorpse(world.GetEntity(observed.Corpse.entityId),observed.Corpse,
+                    observed.Deferred,observed.Last)||
                 observed.ActualRawMeat<0)return;
             var eligible=resolve(observed.Corpse);
             if(!eligible.EligibleCorpse)return;
+            bool natural=eligible.WildAnimal||observed.Deferred&&observed.Last&&observed.NaturalAtHit;
             var lane=lanes.GetValue(observed.Corpse,_=>new Lane());
             if(!lane.Fence.Observe(observed.Previous,observed.Current,observed.Limit,observed.Last))return;
 
-            if(eligible.WildAnimal) {
+            if(natural) {
+                if(!observed.ExactRaw)lane.Exact=false;
                 if(observed.ActualRawMeat>int.MaxValue-lane.StockMeat)lane.Exact=false;
                 else lane.StockMeat+=(int)observed.ActualRawMeat;
             }
@@ -54,7 +57,7 @@ namespace BladeForgeButcherResearch
 
             bool book3=owner.Progression?.GetProgressionValue(ButcherHarvestInterest.Book3)?.Level==1;
             bool book4=owner.Progression?.GetProgressionValue(ButcherHarvestInterest.Book4)?.Level==1;
-            int meat=CleanCut.AdditionalRawMeat(lane.StockMeat,book3,true,true,true,eligible.WildAnimal,
+            int meat=CleanCut.AdditionalRawMeat(lane.StockMeat,book3,true,true,true,natural,
                 lane.Exact&&lane.Fence.Exact);
             int rot=0,fat=0,leather=0;
             if(book4){

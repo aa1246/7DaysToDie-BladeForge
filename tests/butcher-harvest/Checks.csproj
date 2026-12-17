@@ -7,9 +7,11 @@
   <Compile Include="../../src/ButcherHarvestInterest.cs"/>
   <Compile Include="../../src/ButcherHarvestInstall.cs"/>
   <Compile Include="../../src/ButcherNativeHarvestActionFence.cs"/>
+  <Compile Include="../../src/ButcherStockCorpseRules.cs"/>
+  <Compile Include="../../src/ButcherStockHarvestReceipt.cs"/>
+  <Compile Include="../../src/ButcherStockDeferredHarvest.cs"/>
   <Compile Include="../../src/ButcherCleanCut.cs"/>
   <Compile Include="../../src/ButcherTypes.cs"/>
   <Compile Include="../../src/ButcherCorpseOverflowEvent.cs"/>
-  <Compile Include="../../src/ButcherBundleDelivery.cs"/>
  </ItemGroup>
 </Project>

@@ -16,7 +16,7 @@ namespace BladeForgeButcherResearch
             internal bool StillRemoved()=>ReferenceEquals(World.ChunkCache?.GetChunkFromWorldPos(At),Chunk)&&
                 MatchesRemains(World.GetBlock(At),Remains);
         }
-        sealed class HitFrame
+        internal sealed class HitFrame
         {
             internal World World;
             internal EntityPlayerLocal Owner;
@@ -28,6 +28,8 @@ namespace BladeForgeButcherResearch
             internal string Remains;
             internal bool Began,Destroyed,Invalid;
             internal int Stamp;
+            internal ItemActionData DeferredAction;
+            internal float DeferredUse;
         }
 
         // Exact V3.5.0 identities with the inherited stock Butcher flesh drop.
@@ -131,7 +133,8 @@ namespace BladeForgeButcherResearch
             var remains=ExpectedRemains(__instance.GetBlockName());
             if(remains==null||
                 !__instance.itemsToDrop.TryGetValue(EnumDropEvent.Harvest,out var harvest)||harvest==null||
-                !harvest.Any(drop=>!string.IsNullOrEmpty(drop.toolCategory)&&s.Tools.TryGetValue(drop.toolCategory,out var tool)&&tool.Tool>0))
+                !harvest.Any(drop=>!string.IsNullOrEmpty(drop.toolCategory)&&s.Tools.TryGetValue(drop.toolCategory,out var tool)&&(ButcherStockCorpseRules.ResourceYield(tool.Tool)||
+                    string.Equals(drop.toolCategory,"Butcher",StringComparison.Ordinal)&&ButcherStockCorpseRules.CorpsesTool(tool.Damage))))
                 return;
             var chunk=s.World.ChunkCache?.GetChunkFromWorldPos(__1) as Chunk;
             if(chunk==null)return;
@@ -166,14 +169,46 @@ namespace BladeForgeButcherResearch
             return __exception;
         }
 
+        // Used only inside the exact stock deferred callback; all geometry,
+        // expected remains and one-shot capture are the same as the normal path.
+        internal static HitFrame TakeForDelay(ItemActionData action)
+        {
+            if(!MatchesAction(ready,action))return null;
+            var token=ready;
+            ready=null;
+            token.DeferredAction=action;
+            token.DeferredUse=action.lastUseTime;
+            return token;
+        }
+
+        internal static void ResumeDeferred(HitFrame token,Action original)
+        {
+            var previous=ready;
+            ready=token;
+            try {original();}
+            finally {ready=previous;}
+        }
+
+        internal static void ClearAction(ItemActionData action)
+        {
+            if(action!=null&&ReferenceEquals(ready?.Details,action.attackDetails))ready=null;
+        }
+
+        static bool MatchesAction(HitFrame s,ItemActionData action)
+            =>s!=null&&ReferenceEquals(action?.attackDetails,s.Details)&&s.Details.bBlockHit&&s.Details.bKilled&&
+                s.Details.hitRef.Equals(s.At)&&ReferenceEquals(action.invData?.world,s.World)&&
+                ReferenceEquals(action.invData.holdingEntity,s.Owner)&&StillRemoved(s);
+
         internal static bool TryTake(ItemActionData action,out Evidence evidence)
         {
             evidence=default;
             var s=ready;ready=null;
-            if(s==null||unchecked((uint)(Environment.TickCount-s.Stamp))>1500||
-                !ReferenceEquals(action?.attackDetails,s.Details)||!s.Details.bBlockHit||!s.Details.bKilled||
-                !s.Details.hitRef.Equals(s.At)||!ReferenceEquals(action.invData?.world,s.World)||
-                !ReferenceEquals(action.invData.holdingEntity,s.Owner)||!StillRemoved(s))return false;
+            if(!MatchesAction(s,action))return false;
+            if(s.DeferredAction==null)
+            {
+                if(unchecked((uint)(Environment.TickCount-s.Stamp))>1500)return false;
+            }
+            else if(!ButcherStockDeferredHarvest.SameDeferredAction(s.DeferredAction,action,s.DeferredUse,action.lastUseTime))return false;
             evidence=new Evidence(s.World,s.Owner,s.At,s.Chunk,s.Remains);
             return true;
         }

@@ -5,6 +5,9 @@ namespace BladeForgeButcherResearch
     // One short combo lane per local player. No per-target collection or scan.
     internal sealed class ButcherComboRules
     {
+        internal static bool OwnsTarget(bool localHost,bool optedInGuest,bool remoteZombie)
+            =>localHost!=optedInGuest&&optedInGuest==remoteZombie;
+
         internal const long PairMs=2500, FollowMs=2000, CooldownMs=6000;
         private WeakReference<object> target;
         internal readonly record struct Weapon(int Type,int Slot,ushort Seed,ushort Quality)
