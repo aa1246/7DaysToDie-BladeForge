@@ -16,7 +16,7 @@ namespace BladeForgeButcherResearch
         {
             if(nativeEvent==null||world==null||ConnectionManager.Instance?.IsServer!=true||
                 !ReferenceEquals(GameManager.Instance?.World,world))return false;
-            return WithBag(local,(read,cap,replace)=>nativeEvent.TrySettle(read(),extra,cap,
+            return WithBag(local,extra,(read,cap,replace)=>nativeEvent.TrySettle(read(),extra,cap,
                 (before,split)=>replace(before,split.Slots,split.Overflow))
                 ?DeliveryResult.Applied:DeliveryResult.Uncertain)==DeliveryResult.Applied;
         }
@@ -24,7 +24,7 @@ namespace BladeForgeButcherResearch
         delegate DeliveryResult BagAction(Func<RewardSlot[]> read,Func<RewardMaterial,int> cap,
             Func<RewardSlot[],RewardSlot[],HarvestReward,bool> replace);
 
-        static DeliveryResult WithBag(EntityPlayerLocal local,BagAction apply)
+        static DeliveryResult WithBag(EntityPlayerLocal local,HarvestReward extra,BagAction apply)
         {
             if(local==null||GameManager.IsDedicatedServer||
                 !ReferenceEquals(GameManager.Instance?.World?.GetPrimaryPlayer(),local)||
@@ -34,12 +34,17 @@ namespace BladeForgeButcherResearch
             // Revalidate the backpack grid below; never reconcile the held item.
             var bag=local.bag;var grid=bag?.ItemGrid;
             if(grid==null||grid.Length<=0||grid.Length>512)return DeliveryResult.Deferred;
+            int[] requested={extra.Meat,extra.Rot,extra.Fat,extra.Leather};
             var values=new ItemValue[Items.Length];
             for(int k=0;k<values.Length;k++){
                 values[k]=ItemClass.GetItem(Items[k]);
                 if(values[k]==null||values[k].type<=0||values[k].ItemClass==null)
                     return DeliveryResult.Deferred;
                 for(int j=0;j<k;j++)if(values[j].type==values[k].type)return DeliveryResult.Deferred;
+                // Stock Bag.AddItem checks this before moving items. SetSlots is
+                // a raw batch write and would otherwise bypass the restriction.
+                if(requested[k]>0&&!new ItemStack(values[k],1).CanMoveTo(bag.StackLocation))
+                    return DeliveryResult.Rejected;
             }
             var before=grid.CloneItems();
             var locks=new bool[before.Length];
@@ -81,10 +86,26 @@ namespace BladeForgeButcherResearch
                     var loot=LootContainer.GetLootContainer(kind.Properties.GetString(EntityClass.PropLootList));
                     if(loot==null)return false;
                     int[] counts={overflow.Meat,overflow.Rot,overflow.Fat,overflow.Leather};
+                    if(loot.size.x<=0||loot.size.y<=0)return false;
+                    long dropSlots=(long)loot.size.x*loot.size.y;
+                    if(dropSlots>int.MaxValue)return false; // stock uses an int slot count
                     drops=new(4);
                     for(int k=0;k<counts.Length;k++)
-                        if(counts[k]>0)drops.Add(new ItemStack(values[k].Clone(),counts[k]));
-                    if((long)loot.size.x*loot.size.y<drops.Count)return false; // one vanilla bag or none
+                    {
+                        int left=counts[k];
+                        if(left<=0)continue;
+                        int ceiling=values[k].ItemClass.MaxCount;
+                        if(ceiling<1||ceiling>65535)return false;
+                        while(left>0)
+                        {
+                            // Respect packs with reduced native stack sizes, still using
+                            // one vanilla bag. Capacity failure occurs before any bag write.
+                            if(drops.Count>=dropSlots)return false;
+                            int count=Math.Min(left,ceiling);
+                            drops.Add(new ItemStack(values[k].Clone(),count));
+                            left-=count;
+                        }
+                    }
                 }
                 for(int i=0;i<before.Length;i++){
                     if(grid.IsLocked(i)!=locks[i]||!Equals(grid[i],before[i]))return false;

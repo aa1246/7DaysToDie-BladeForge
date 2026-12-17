@@ -106,12 +106,8 @@ namespace BladeForgeButcherResearch
                     progression.GetProgressionValue(ButcherHarvestInterest.Book4)?.Level==1,
                     stockHarvest&&EntityClass.list[body.entityClass].bIsAnimalEntity,info.bKilled))return;
                 int maximum=EntityClass.list[body.entityClass].DeadBodyHitPoints;
-                if(maximum<=0||info.damageMax!=maximum||float.IsNaN(info.damageTotalOfTarget)||
-                    float.IsInfinity(info.damageTotalOfTarget)||body.DeathHealth==int.MinValue||
-                    info.damageTotalOfTarget!=-(float)body.DeathHealth)return;
-                int current=Math.Min(maximum,-body.DeathHealth);
-                int previous=current-info.damageGiven;
-                if(previous<0||previous>=current||info.bKilled!=(current==maximum))return;
+                if(!NativeHarvestActionFence.TryNativeInterval(body.DeathHealth,info.damageTotalOfTarget,
+                    info.damageGiven,maximum,info.damageMax,info.bKilled,out int previous,out int current))return;
                 active=__state=new Frame{World=world,Owner=player,Corpse=body,Action=__0,Details=info,
                     Previous=previous,Current=current,Limit=maximum};
             }catch(Exception) {active=null;__state=null;}

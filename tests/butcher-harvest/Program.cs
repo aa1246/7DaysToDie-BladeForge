@@ -46,6 +46,28 @@ static class BusySwingChecks
             "full original meat bonus unchanged");
     }
 
+    static void CheckNativeIntervals()
+    {
+        for(int limit=1;limit<=50;limit++)
+        for(int total=1;total<=limit+6;total++)
+        {
+            int after=Math.Min(total,limit);
+            for(int prior=0;prior<after;prior++)
+            {
+                Ensure(NativeHarvestActionFence.TryNativeInterval(-total,total,after-prior,limit,limit,
+                    after==limit,out int before,out int current)&&before==prior&&current==after,"native interval");
+            }
+        }
+        static bool Accepted(int hp,float total,int given,int cap,float reported,bool terminal)
+            => NativeHarvestActionFence.TryNativeInterval(hp,total,given,cap,reported,terminal,out _,out _);
+        Ensure(!Accepted(-40,40,int.MinValue,40,40,true),"negative increment rejected");
+        Ensure(!Accepted(int.MinValue,float.PositiveInfinity,30,40,40,true),"overflow and infinity rejected");
+        Ensure(!Accepted(-40,40,41,40,40,true),"not more than cumulative applied");
+        Ensure(!Accepted(-39,39,10,40,40,true),"not finished on a nonterminal hit");
+        Ensure(!Accepted(-39,39,1,40,39,false),"different native limit rejected");
+        Ensure(!Accepted(0,0,1,40,40,false),"living/initial state rejected");
+    }
+
     static void CheckInstallIsolation()
     {
         for (int common=0;common<3;common++)
@@ -70,6 +92,7 @@ static class BusySwingChecks
     public static void Main()
     {
         CheckCaptureScope();
+        CheckNativeIntervals();
         CheckInstallIsolation();
         var player = new EntityPlayerLocal();
         var world = new World { Player = player };
@@ -96,6 +119,27 @@ static class BusySwingChecks
         Ensure(Hit(player, new CorpseOverflowEvent()) &&
               manager.Drops.Count == 2 && player.bag.Updates == 1 && manager.Syncs == 1,
               "completely full bag gets one ground package and no backpack event");
+        ItemClass.Model.MaxCount = 2;
+        Ensure(Hit(player, new CorpseOverflowEvent()), "one bag accepts re-stacked overflow");
+        var split = manager.Drops.Last();
+        Ensure(manager.Drops.Count == 3 && split.Length == 8, "all split stacks are in exactly one native bag");
+        Ensure(split.All(i => i.count is >0 and <=2), "no oversized native stacks");
+        Ensure(split.GroupBy(i => i.itemValue.type).Select(g => (g.Key,g.Sum(i => i.count)))
+            .SequenceEqual(new[]{(2,3),(3,4),(4,8)}), "split keeps all exact amounts");
+        LootContainer.Size = (2,2);
+        grid.Items[0] = null; // would admit 2 rotten meat if an unsafe partial write were allowed
+        Ensure(!Hit(player, new CorpseOverflowEvent()), "undersized bag rejected before any payout");
+        Ensure(grid[0]==null && manager.Drops.Count==3 && player.bag.Updates==1 && manager.Syncs==1,
+            "no partial inventory edit or second bag on rejection");
+        ItemClass.Model.MaxCount = 100;
+        LootContainer.Size = (65536,65536);
+        Ensure(!Hit(player, new CorpseOverflowEvent())&&grid[0]==null&&manager.Drops.Count==3,
+            "reject values that overflow original container size before payout");
+        LootContainer.Size = (3,3);
+        ItemStack.NoBackpackType = 2;
+        Ensure(!Hit(player, new CorpseOverflowEvent())&&grid[0]==null&&manager.Drops.Count==3,
+            "native backpack movement restrictions fail closed before inventory and ground writes");
+        ItemStack.NoBackpackType = 0;
         player.isEntityRemote = true;
         Ensure(!Hit(player, new CorpseOverflowEvent()), "remote actor cannot trigger payout");
         player.isEntityRemote = false;
@@ -104,7 +148,7 @@ static class BusySwingChecks
         GameManager.IsDedicatedServer = false;
         ConnectionManager.Instance.IsServer = false;
         Ensure(!Hit(player, new CorpseOverflowEvent()), "non-host unchanged");
-        Console.WriteLine("Harvest interest, complete-corpse proof, and stock overflow: 117 checks passed.");
+        Console.WriteLine("Harvest interest, complete-corpse proof, and stock overflow: 125 baseline checks plus exhaustive stock-interval cases passed.");
     }
 }
 
@@ -141,6 +185,7 @@ sealed class Inventory { internal bool IsHoldingItemActionRunning() => true; }
 sealed class Bag
 {
     internal Grid ItemGrid = new();
+    internal int StackLocation => 1;
     internal int Updates;
     internal void SetSlots(ItemStack[] slots,bool _resize) { ItemGrid.Items = slots; ++Updates; }
 }
@@ -171,6 +216,8 @@ sealed class ItemValue
 }
 sealed class ItemStack
 {
+    internal static int NoBackpackType;
+    internal bool CanMoveTo(int location) => location!=1||itemValue.type!=NoBackpackType;
     internal ItemStack(ItemValue v, int n) {itemValue=v;count=n;}
     internal readonly ItemValue itemValue;
     internal readonly int count;
@@ -188,5 +235,6 @@ sealed class EntityClass
 sealed class LootContainer
 {
     internal static LootContainer GetLootContainer(string s) => new();
-    internal (int x,int y) size = (3,3);
+    internal static (int x,int y) Size = (3,3);
+    internal (int x,int y) size => Size;
 }
