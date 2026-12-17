@@ -45,19 +45,23 @@ namespace BladeForgeButcherResearch
             var eligible=resolve(observed.Corpse);
             if(!eligible.EligibleCorpse)return;
             bool natural=eligible.WildAnimal||observed.Deferred&&observed.Last&&observed.NaturalAtHit;
-            var lane=lanes.GetValue(observed.Corpse,_=>new Lane());
-            if(!lane.Fence.Observe(observed.Previous,observed.Current,observed.Limit,observed.Last))return;
-
-            if(natural) {
+            // The callback consumes the stock melee/harvest witness before reporting.
+            // For IV, one completed stock action is enough, without retaining a body row.
+            Lane lane=null;
+            if(ButcherHarvestInterest.TrackMeat(natural,observed.TrackRaw))
+            {
+                lane=lanes.GetValue(observed.Corpse,_=>new Lane());
+                if(!lane.Fence.Observe(observed.Previous,observed.Current,observed.Limit,observed.Last))return;
                 if(!observed.ExactRaw)lane.Exact=false;
                 if(observed.ActualRawMeat>int.MaxValue-lane.StockMeat)lane.Exact=false;
-                else lane.StockMeat+=(int)observed.ActualRawMeat;
+                else lane.StockMeat+=observed.ActualRawMeat;
             }
             if(!observed.Last)return;
+            lanes.Remove(observed.Corpse); // the original body has finished, no tombstone needed
 
             bool book3=owner.Progression?.GetProgressionValue(ButcherHarvestInterest.Book3)?.Level==1;
             bool book4=owner.Progression?.GetProgressionValue(ButcherHarvestInterest.Book4)?.Level==1;
-            int meat=CleanCut.AdditionalRawMeat(lane.StockMeat,book3,true,true,true,natural,
+            int meat=lane==null?0:CleanCut.AdditionalRawMeat(lane.StockMeat,book3,true,true,true,natural,
                 lane.Exact&&lane.Fence.Exact);
             int rot=0,fat=0,leather=0;
             if(book4){

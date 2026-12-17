@@ -34,6 +34,12 @@ static class BusySwingChecks
         }
         Ensure(!ButcherHarvestInterest.ObserveBlock(false)&&ButcherHarvestInterest.ObserveBlock(true),
             "only vol IV observes corpse blocks");
+        foreach(bool natural in new[]{false,true})
+        foreach(bool requested in new[]{false,true})
+            Ensure(ButcherHarvestInterest.TrackMeat(natural,requested)==(natural&&requested),"only III can retain a receipt total");
+        var stockCallback=false;
+        Ensure(ButcherHarvestInterest.TryReportOnce(ref stockCallback),"stock callback reports once");
+        Ensure(!ButcherHarvestInterest.TryReportOnce(ref stockCallback),"duplicate callback cannot reuse the same native proof");
         var fence=new NativeHarvestActionFence();
         Ensure(fence.Observe(40,50,50,true)&&fence.Closed&&!fence.Exact,"IV terminal-only event accepted");
         Ensure(!fence.Observe(40,50,50,true),"IV terminal duplicate not accepted");

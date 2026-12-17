@@ -14,7 +14,7 @@ namespace BladeForgeButcherResearch
     internal static class NativeLocalHarvestObservation
     {
         internal readonly record struct Evidence(World World,EntityPlayerLocal Owner,EntityAlive Corpse,
-            int Previous,int Current,int Limit,int ActualRawMeat,bool Last,bool Deferred,bool NaturalAtHit,bool ExactRaw);
+            int Previous,int Current,int Limit,int ActualRawMeat,bool Last,bool Deferred,bool NaturalAtHit,bool ExactRaw,bool TrackRaw);
         sealed class Frame
         {
             internal World World;
@@ -24,7 +24,7 @@ namespace BladeForgeButcherResearch
             internal ItemActionAttack.AttackHitInfo Details;
             internal int Previous,Current,Limit,Raw;
             internal ButcherStockHarvestReceipt Receipt;
-            internal bool InCollect,Invalid,Deferred,NaturalAtHit,NeedRaw,RawUncertain;
+            internal bool InCollect,Invalid,Deferred,NaturalAtHit,NeedRaw,RawUncertain,Reported;
             internal NativeCorpseBlockHarvest.Evidence? Block;
         }
         const BindingFlags Flags=BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static|BindingFlags.Instance;
@@ -132,7 +132,8 @@ namespace BladeForgeButcherResearch
         {
             if(__state==null)return __exception;
             if(ReferenceEquals(active,__state))active=null;
-            if(__exception!=null||__state.Invalid||__state.InCollect)return __exception;
+            if(__exception!=null||__state.Invalid||__state.InCollect||
+                !ButcherHarvestInterest.TryReportOnce(ref __state.Reported))return __exception;
             try {
                 if(__state.Block is NativeCorpseBlockHarvest.Evidence block){
                     if(ReferenceEquals(GameManager.Instance?.World,block.World)&&
@@ -149,7 +150,7 @@ namespace BladeForgeButcherResearch
                     !ButcherStockDeferredHarvest.CanUseCorpse(__state.World.GetEntity(__state.Corpse.entityId),__state.Corpse,
                         __state.Deferred,__state.Current==__state.Limit))return __exception;
                 report?.Invoke(new Evidence(__state.World,__state.Owner,__state.Corpse,
-                    __state.Previous,__state.Current,__state.Limit,__state.Raw,__state.Current==__state.Limit,__state.Deferred,__state.NaturalAtHit,!__state.RawUncertain));
+                    __state.Previous,__state.Current,__state.Limit,__state.Raw,__state.Current==__state.Limit,__state.Deferred,__state.NaturalAtHit,!__state.RawUncertain,__state.NeedRaw));
             }catch(Exception){}
             return __exception;
         }
