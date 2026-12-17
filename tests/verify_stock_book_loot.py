@@ -80,10 +80,9 @@ if len(sys.argv) > 2:
         with ZipFile(files[0]) as z:
             assert z.testzip() is None and z.namelist().count(INSTALL) == 1
             xml = z.read(INSTALL)
-            if side == "client":
-                assert xml == SOURCE
-            else:
-                assert xml != SOURCE
-                verify(xml, {"maryBladeButcherRead05", "maryBladeButcherRead06"}, 2)
-            assert z.read("BladeForge/Config/items.xml") == (ROOT / "BladeForge/Config/items.xml").read_bytes()
-print("Validated five stock routes, 128 client and up to 4 dedicated reading states, unchanged vanilla loot and side-specific overlays.")
+            assert xml == SOURCE, f"{side} must use the full shared book pool"
+            verify(xml, set(BOOKS), 7)
+            for config in ("items.xml", "progression.xml", "buffs.xml"):
+                name = f"BladeForge/Config/{config}"
+                assert z.read(name) == (ROOT / name).read_bytes(), (side, config)
+print("Verified five vanilla routes, 128 reading states per side, shared seven-book loot, and unchanged vanilla draws.")
