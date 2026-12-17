@@ -16,12 +16,12 @@ namespace MaryBladeForge {
    Vertices=vertices;Surfaces=surfaces;Length=length;
   }
   internal static SeaxAsset Read(Stream stream) {
-   if(stream==null||!stream.CanRead||!stream.CanSeek||stream.Length>160*1024)
+   if(stream==null||!stream.CanRead||!stream.CanSeek||stream.Length>12L+34L*8190+15L*8)
     throw new InvalidDataException("Fictional Seax art size.");
    using(var reader=new BinaryReader(stream,Encoding.UTF8,true)) {
     if(reader.ReadUInt32()!=0x3145534du)throw new InvalidDataException("Fictional Seax art header.");
     int count=reader.ReadInt32(), surfaces=reader.ReadInt32();
-    if(count<3||count>4096||count%3!=0||surfaces!=8||
+    if(count<3||count>8190||count%3!=0||surfaces!=8||
        stream.Length!=12L+34L*count+15L*surfaces)throw new InvalidDataException("Fictional Seax art counts.");
     var vertices=new float[count*8];
     float ymin=float.PositiveInfinity,ymax=float.NegativeInfinity;
