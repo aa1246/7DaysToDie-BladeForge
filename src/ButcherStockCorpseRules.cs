@@ -13,6 +13,10 @@ namespace BladeForgeButcherResearch
         internal static bool ResourceYield(float categoryYield)
             =>float.IsFinite(categoryYield)&&categoryYield>0f;
 
+        internal static bool StockBlockFinished(int nativeResult,int limit,int beforeType,int afterType,bool air)
+            =>limit>0&&nativeResult>=limit&&beforeType>0&&beforeType!=afterType&&
+               (air?afterType==0:afterType>0);
+
         internal static bool SameAction(int oldHealth,int newHealth,int max,int before,int after)
             =>max>0&&oldHealth<=0&&newHealth<oldHealth&&oldHealth!=int.MinValue&&newHealth!=int.MinValue&&
                -oldHealth==before&&Math.Min(max,-newHealth)==after&&before<after;

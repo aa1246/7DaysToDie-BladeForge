@@ -11,37 +11,36 @@ namespace BladeForgeButcherResearch
     // Never scans the world, holds a per-position cache, or restores a token.
     internal static class NativeCorpseBlockHarvest
     {
-        internal readonly record struct Evidence(World World,EntityPlayerLocal Owner,BlockValueRef At,Chunk Chunk,string Remains)
+        internal readonly record struct Evidence(World World,EntityPlayerLocal Owner,BlockValueRef At,Chunk Chunk,uint Replacement)
         {
             internal bool StillRemoved()=>ReferenceEquals(World.ChunkCache?.GetChunkFromWorldPos(At),Chunk)&&
-                MatchesRemains(World.GetBlock(At),Remains);
+                World.GetBlock(At).rawData==Replacement;
         }
         internal sealed class HitFrame
         {
             internal World World;
             internal EntityPlayerLocal Owner;
             internal ItemActionAttack.AttackHitInfo Details;
-            internal Dictionary<string,ItemActionAttack.Bonuses> Tools;
             internal BlockValue Before;
             internal BlockValueRef At;
             internal Chunk Chunk;
-            internal string Remains;
-            internal bool Began,Destroyed,Invalid;
+            internal uint Replacement;
+            internal bool Destroyed,Invalid;
             internal int Stamp;
             internal ItemActionData DeferredAction;
             internal float DeferredUse;
         }
 
-        // Exact V3.5.0 identities with the inherited stock Butcher flesh drop.
-        // Empty names mean stock air; null means an unsupported block.
-        static string ExpectedRemains(string originalName)=>originalName switch
+        // Inclusion list only: never infer a replacement from a custom name.
+        // Read the replacement from the actual native transition below.
+        static bool IsStockCorpse(string originalName)=>originalName switch
         {
             "goreBlockAnimal" or
             "goreBlockHumanCorpse" or
             "goreBlockHumanCorpse1" or
             "goreBlockHumanCorpse2" or
             "goreBlockHumanCorpse2Offset" or
-            "goreBlockHumanCorpse3" => "",
+            "goreBlockHumanCorpse3" => true,
             "corpseHangingLog1White" or
             "corpseHangingLog1Brown" or
             "corpseHangingLog1Red" or
@@ -53,7 +52,7 @@ namespace BladeForgeButcherResearch
             "corpseHangingRope1Red" or
             "corpseHangingRope1Green" or
             "corpseHangingRope1Blue" or
-            "corpseHangingRope1Grey" => "noCorpseHangingLog1",
+            "corpseHangingRope1Grey" => true,
             "corpseHangingLog2White" or
             "corpseHangingLog2Brown" or
             "corpseHangingLog2Red" or
@@ -65,11 +64,12 @@ namespace BladeForgeButcherResearch
             "corpseHangingLog3Red" or
             "corpseHangingLog3Green" or
             "corpseHangingLog3Blue" or
-            "corpseHangingLog3Grey" => "noCorpseHangingLog2",
-            _=>null
+            "corpseHangingLog3Grey" => true,
+            _=>false
         };
-        static bool MatchesRemains(BlockValue after,string remains)=>
-            remains.Length==0?after.isair:!after.isair&&after.Block?.GetBlockName()==remains;
+        readonly record struct HitScope(World World,EntityPlayerLocal Owner,ItemActionAttack.AttackHitInfo Details,
+            Dictionary<string,ItemActionAttack.Bonuses> Tools);
+        [ThreadStatic] static HitScope scope;
         [ThreadStatic] static HitFrame active;
         [ThreadStatic] static HitFrame ready;
 
@@ -101,13 +101,12 @@ namespace BladeForgeButcherResearch
 
         static void BeginHit(WorldRayHitInfo __0,int __1,ItemActionAttack.AttackHitInfo __12,
             Dictionary<string,ItemActionAttack.Bonuses> __17, ItemActionAttack.EnumAttackMode __18,int __20,
-            out HitFrame __state)
+            out HitScope __state)
         {
-            __state=null;ready=null;
+            __state=scope;scope=default;ready=null;
             try {
             if(active!=null){active.Invalid=true;return;}
             if(__0?.tag==null||!GameUtils.IsBlockOrTerrain(__0.tag)||
-                ExpectedRemains(__0.hit.blockValue.Block?.GetBlockName())==null||
                 __12==null||__17==null||__17.Count==0||__18==ItemActionAttack.EnumAttackMode.Simulate||
                 (__20!=-1&&__20!=-2)||GameManager.IsDedicatedServer||ConnectionManager.Instance?.IsServer!=true)return;
             var world=GameManager.Instance?.World;
@@ -115,7 +114,7 @@ namespace BladeForgeButcherResearch
             if(owner==null||__1!=owner.entityId||owner.isEntityRemote||owner.IsDead()||world.IsEditor())return;
             if(!ButcherHarvestInterest.ObserveBlock(
                 owner.Progression?.GetProgressionValue(ButcherHarvestInterest.Book4)?.Level==1))return;
-            active=__state=new HitFrame{World=world,Owner=owner,Details=__12,Tools=__17};
+            scope=new HitScope(world,owner,__12,__17);
             }catch(Exception){if(active!=null)active.Invalid=true;}
         }
 
@@ -123,48 +122,58 @@ namespace BladeForgeButcherResearch
             int __3,int __4,ItemActionAttack.AttackHitInfo __5,bool __6,bool __7,out HitFrame __state)
         {
             __state=null;
-            var s=active;
+            var s=scope;
             try {
-            if(s==null||s.Invalid||__3<=0||__4!=s.Owner.entityId||!__6||__7||
-                !ReferenceEquals(s.World,__0)||!ReferenceEquals(s.Details,__5)||
-                __1.Type!=BlockValueRefType.Block||__2.isair||__2.ischild||
-                !ReferenceEquals(__instance,__2.Block)||__instance.MaxDamage<=__2.damage)return;
-            if(s.Began){s.Invalid=true;return;}
-            var remains=ExpectedRemains(__instance.GetBlockName());
-            if(remains==null||
-                !__instance.itemsToDrop.TryGetValue(EnumDropEvent.Harvest,out var harvest)||harvest==null||
-                !harvest.Any(drop=>!string.IsNullOrEmpty(drop.toolCategory)&&s.Tools.TryGetValue(drop.toolCategory,out var tool)&&(ButcherStockCorpseRules.ResourceYield(tool.Tool)||
-                    string.Equals(drop.toolCategory,"Butcher",StringComparison.Ordinal)&&ButcherStockCorpseRules.CorpsesTool(tool.Damage))))
-                return;
-            var chunk=s.World.ChunkCache?.GetChunkFromWorldPos(__1) as Chunk;
-            if(chunk==null)return;
-            var actual=s.World.GetBlock(__1);
-            if(actual.type!=__2.type||actual.damage!=__2.damage||actual.ischild)return;
-            s.At=__1;s.Before=__2;s.Chunk=chunk;s.Remains=remains;s.Began=true;__state=s;
-            }catch(Exception){if(s!=null)s.Invalid=true;}
+                if(s.World==null||__3<=0||__4!=s.Owner.entityId||!__6||__7||
+                    !ReferenceEquals(s.World,__0)||!ReferenceEquals(s.Details,__5)||
+                    __1.Type!=BlockValueRefType.Block||__2.isair||__2.ischild||
+                    !ReferenceEquals(__instance,__2.Block)||__instance.MaxDamage<=__2.damage)return;
+                if(active!=null){active.Invalid=true;return;}
+                // The base game has already resolved the ray, current block
+                // and, for native multiblocks, the actual parent block.
+                if(!IsStockCorpse(__instance.GetBlockName())||
+                    !__instance.itemsToDrop.TryGetValue(EnumDropEvent.Harvest,out var harvest)||harvest==null||
+                    !harvest.Any(drop=>!string.IsNullOrEmpty(drop.toolCategory)&&s.Tools.TryGetValue(drop.toolCategory,out var tool)&&
+                        (ButcherStockCorpseRules.ResourceYield(tool.Tool)||
+                        string.Equals(drop.toolCategory,"Butcher",StringComparison.Ordinal)&&ButcherStockCorpseRules.CorpsesTool(tool.Damage))))
+                    return;
+                var chunk=s.World.ChunkCache?.GetChunkFromWorldPos(__1) as Chunk;
+                if(chunk==null||s.World.GetBlock(__1).rawData!=__2.rawData)return;
+                active=__state=new HitFrame{World=s.World,Owner=s.Owner,Details=s.Details,At=__1,Before=__2,Chunk=chunk};
+            }catch(Exception){if(active!=null)active.Invalid=true;}
         }
 
         static void EndDamage(int __result,HitFrame __state)
         {
             if(__state==null||__state.Invalid||!ReferenceEquals(active,__state))return;
-            try {__state.Destroyed=__result>=__state.Before.Block.MaxDamage&&StillRemoved(__state);}
+            try
+            {
+                var s=__state;
+                if(!ReferenceEquals(s.World.ChunkCache?.GetChunkFromWorldPos(s.At),s.Chunk))return;
+                var after=s.World.GetBlock(s.At);
+                if(!ButcherStockCorpseRules.StockBlockFinished(__result,s.Before.Block.MaxDamage,s.Before.type,after.type,after.isair))return;
+                s.Replacement=after.rawData;s.Destroyed=true;
+            }
             catch(Exception){__state.Invalid=true;}
         }
 
         static bool StillRemoved(HitFrame s)=>
             ReferenceEquals(s.World.ChunkCache?.GetChunkFromWorldPos(s.At),s.Chunk)&&
-            MatchesRemains(s.World.GetBlock(s.At),s.Remains);
+            s.World.GetBlock(s.At).rawData==s.Replacement;
 
-        static Exception EndHit(HitFrame __state,Exception __exception)
+        static Exception EndHit(HitScope __state,Exception __exception)
         {
-            if(__state==null)return __exception;
-            if(ReferenceEquals(active,__state))active=null;
-            if(__exception==null&&__state.Destroyed&&!__state.Invalid&&__state.Details.bBlockHit&&
-                __state.Details.bKilled&&__state.Details.damageGiven>0&&
-                __state.Details.hitRef.Equals(__state.At)&&
-                __state.Details.blockBeingDamaged.type==__state.Before.type){
-                __state.Stamp=Environment.TickCount;
-                ready=__state;
+            var finished=active;
+            bool own=scope.Details!=null&&ReferenceEquals(finished?.Details,scope.Details);
+            scope=__state;
+            if(!own)return __exception;
+            active=null;
+            if(__exception==null&&finished.Destroyed&&!finished.Invalid&&finished.Details.bBlockHit&&
+                finished.Details.bKilled&&finished.Details.damageGiven>0&&
+                finished.Details.hitRef.Equals(finished.At)&&
+                finished.Details.blockBeingDamaged.type==finished.Before.type){
+                finished.Stamp=Environment.TickCount;
+                ready=finished;
             }
             return __exception;
         }
@@ -209,7 +218,7 @@ namespace BladeForgeButcherResearch
                 if(unchecked((uint)(Environment.TickCount-s.Stamp))>1500)return false;
             }
             else if(!ButcherStockDeferredHarvest.SameDeferredAction(s.DeferredAction,action,s.DeferredUse,action.lastUseTime))return false;
-            evidence=new Evidence(s.World,s.Owner,s.At,s.Chunk,s.Remains);
+            evidence=new Evidence(s.World,s.Owner,s.At,s.Chunk,s.Replacement);
             return true;
         }
     }

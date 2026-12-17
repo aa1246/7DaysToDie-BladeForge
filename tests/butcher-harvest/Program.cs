@@ -109,6 +109,15 @@ static class BusySwingChecks
         Console.WriteLine($"{scenarios} exact stock harvest receipt scenarios passed.");
     }
 
+    static void CheckNativeCorpseBlockTransition()
+    {
+        Ensure(ButcherStockCorpseRules.StockBlockFinished(50,50,18,0,true),"native removed stock corpse");
+        Ensure(ButcherStockCorpseRules.StockBlockFinished(50,50,18,22,false),"native replaced stock corpse with remains");
+        Ensure(!ButcherStockCorpseRules.StockBlockFinished(50,50,18,18,false),"native Keep is not a harvest even when it reports max damage");
+        Ensure(!ButcherStockCorpseRules.StockBlockFinished(49,50,18,0,true),"partial damage plus independent removal is not a harvest");
+        Ensure(!ButcherStockCorpseRules.StockBlockFinished(50,50,0,22,false),"no original corpse");
+    }
+
     static void CheckStockDeferredCallback()
     {
         int original=0, verified=0;
@@ -222,6 +231,7 @@ static class BusySwingChecks
         CheckCaptureScope();
         CheckNativeIntervals();
         CheckStockDeferredCallback();
+        CheckNativeCorpseBlockTransition();
         CheckExactStockMaterialReceipts();
         CheckInstallIsolation();
         CheckNativeDeliveryConservation();
