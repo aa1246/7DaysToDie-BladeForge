@@ -19,6 +19,12 @@ public sealed class NetPackageMaryBladeMapHarvest : NetPackage
         Kind=3;EntityId=body;Rot=Fat=Leather=0;X=type;Y=previous;Z=0;Before=(uint)current;After=(uint)limit;
         return this;
     }
+    internal NetPackageMaryBladeMapHarvest EntityAward(int body,int type,int previous,int current,int limit,bool meat,HarvestReward r)
+    {
+        Kind=4;EntityId=body;Rot=(byte)r.Rot;Fat=(byte)r.Fat;Leather=(byte)r.Leather;
+        X=type;Y=previous;Z=meat?1:0;Before=(uint)current;After=(uint)limit;
+        return this;
+    }
     internal NetPackageMaryBladeMapHarvest Award(int player,int rot,int fat,int leather)
     {
         Kind=2;EntityId=player;Rot=(byte)rot;Fat=(byte)fat;Leather=(byte)leather;X=Y=Z=0;Before=After=0;
@@ -41,6 +47,9 @@ public sealed class NetPackageMaryBladeMapHarvest : NetPackage
                 ButcherMapMultiplayer.Complete(world,callbacks,Sender,new ButcherMapReceipt.Stamp(X,Y,Z,Before,After));
             else if(Kind==3&&Rot==0&&Fat==0&&Leather==0&&Z==0)
                 ButcherEntityMultiplayer.Complete(world,callbacks,Sender,EntityId,X,Y,Before,After);
+            else if(Kind==4&&Z is 0 or 1&&
+                ((Rot==0&&Fat==0&&Leather==0&&Z==1)||(Rot is >=1 and <=10&&Fat is >=1 and <=10&&Leather is >=1 and <=10)))
+                ButcherEntityMultiplayer.Deliver(world,callbacks,EntityId,X,Y,Before,After,Z,new HarvestReward(0,Rot,Fat,Leather));
             else if(Kind==2&&X==0&&Y==0&&Z==0&&Before==0&&After==0&&
                 Rot is >=1 and <=10&&Fat is >=1 and <=10&&Leather is >=1 and <=10)
                 ButcherMapMultiplayer.Deliver(world,callbacks,EntityId,new HarvestReward(0,Rot,Fat,Leather));

@@ -113,7 +113,7 @@ foreach(long delta in new long[]{-1,0,1,4999,5000,5001,long.MaxValue})
     Check(!receipt.Take(key,ctx,delta),"never reuse a receipt");
 }
 int mapTotal=total;
-ButcherEntityMultiplayer.Install(true);
+ButcherEntityMultiplayer.Install(true,true);
 EntityAlive Body(bool animal=false)
 {
     EntityAlive b=animal?new EntityAlive():new EntityZombie();
@@ -146,7 +146,7 @@ foreach(bool animal in new[]{false,true})
     EntityComplete(p);Check(p.Sent.Count==0,"entity report alone cannot award");
     EntityHit(p,b);Check(p.Sent.Count==0,"native hit without local harvest does not award");
     EntityComplete(p,body:31);EntityComplete(p,before:29);Check(p.Sent.Count==0,"entity and original counter must match");
-    EntityComplete(p);Check(p.Sent.Count==1&&p.Sent[0] is NetPackageMaryBladeMapHarvest{Kind:2,Rot:>=1 and <=10,Fat:>=1 and <=10,Leather:>=1 and <=10},"paired terminal reward");
+    EntityComplete(p);Check(p.Sent.Count==1&&p.Sent[0] is NetPackageMaryBladeMapHarvest{Kind:4,Rot:>=1 and <=10,Fat:>=1 and <=10,Leather:>=1 and <=10},"paired terminal reward");
     EntityComplete(p);EntityHit(p,b);EntityComplete(p);Check(p.Sent.Count==1,"no repeat for already finished corpse");
 }
 foreach(var mode in new[]{"kill","little","noMutation","wrongAttacker","notMelee","unread","replaced","expiredOrNewWorld","reconnect","wrongHeld"})
@@ -172,11 +172,54 @@ c.Clients.map[12]=peer2;
 EntityHit(p,finished);EntityHit(peer2,finished);EntityComplete(peer2);EntityComplete(p);
 Check(peer2.Sent.Count==0&&p.Sent.Count==1,"two players competing for final native crossing");
 p=Setup(true,true);w=GameManager.Instance.World;
-ButcherEntityMultiplayer.Report(new NativeLocalHarvestObservation.Evidence(w.Primary,Body(),30,49,50,false));
+ButcherEntityMultiplayer.Report(new NativeLocalHarvestObservation.Evidence(w,w.Primary,Body(),30,49,50,false));
 Check(c.Sent.Count==0,"nonterminal client harvest does not report");
-ButcherEntityMultiplayer.Report(new NativeLocalHarvestObservation.Evidence(w.Primary,Body(),30,50,50,true));
+ButcherEntityMultiplayer.Report(new NativeLocalHarvestObservation.Evidence(w,w.Primary,Body(),30,50,50,true));
 Check(c.Sent.Count==1&&c.Sent[0] is NetPackageMaryBladeMapHarvest{Kind:3},"completing client harvest sends matching observation");
-Console.WriteLine($"{mapTotal} native-map checks and {total-mapTotal} native-entity and delivery checks passed.");
+int existing=total;
+NetPackageMaryBladeMapHarvest Authorize(bool wild,bool third,bool fourth)
+{
+    var peer=Setup();var world=GameManager.Instance.World;
+    world.Primary.Progression=new Progression{Read=fourth,Third=third};
+    var b=Body(true);b.Wild=wild;world.Body=b;
+    EntityHit(peer,b);EntityComplete(peer);
+    return peer.Sent.Count==0?null:(NetPackageMaryBladeMapHarvest)peer.Sent[0];
+}
+var only3=Authorize(true,true,false);
+Check(only3 is {Kind:4,Z:1,Rot:0,Fat:0,Leather:0},"server authorizes natural decline/receipt without accepting any amount");
+Check(Authorize(false,true,false)==null,"summoned and unverifiable wildlife excluded");
+var both=Authorize(true,true,true);
+Check(both is {Kind:4,Z:1,Rot:>=1 and <=10},"one scoped acknowledgement for both books");
+var only4=Authorize(false,true,true);
+Check(only4 is {Kind:4,Z:0,Rot:>=1 and <=10},"no meat permission for unverified animal, IV preserved");
+foreach(var row in new (int Raw,int Expected,bool Exact,bool Gap)[]{(0,0,true,false),(1,1,true,false),(5,2,true,false),
+     (8,3,true,false),(100,3,true,false),(8,0,false,false),(8,0,true,true)})
+{
+    p=Setup(true,true);w=GameManager.Instance.World;w.Primary.Progression.Third=true;
+    var animal=Body(true);w.Body=animal;
+    // Keep IV on so even the fail-closed III cases receive the single valid IV response.
+    ButcherEntityMultiplayer.Report(new(w,w.Primary,animal,0,row.Gap?25:30,50,false,0,true,true));
+    ButcherEntityMultiplayer.Report(new(w,w.Primary,animal,30,50,50,true,row.Raw,row.Exact,true));
+    Check(c.Sent.Count==1,"only final harvest requests handoff");
+    int deliveries=NativeCorpseBackpack.Deliveries;
+    new NetPackageMaryBladeMapHarvest().EntityAward(31,12,30,50,50,true,new(0,1,1,1)).ProcessPackage(w,GameManager.Instance);
+    Check(NativeCorpseBackpack.Deliveries==deliveries,"wrong authorizing action rejected");
+    both.ProcessPackage(w,GameManager.Instance);
+    Check(NativeCorpseBackpack.Deliveries==deliveries+1&&NativeCorpseBackpack.Last.Meat==row.Expected
+        &&NativeCorpseBackpack.Last.Rot==both.Rot,"exact bounded native meat and IV are delivered together once");
+    both.ProcessPackage(w,GameManager.Instance);
+    Check(NativeCorpseBackpack.Deliveries==deliveries+1,"replayed authority cannot settle twice");
+}
+p=Setup(false,true);w=GameManager.Instance.World;w.Primary.Progression.Third=true;
+var wildGuest=Body(true);w.Body=wildGuest;
+ButcherEntityMultiplayer.Report(new(w,w.Primary,wildGuest,0,30,50,false,5,true,true));
+ButcherEntityMultiplayer.Report(new(w,w.Primary,wildGuest,30,50,50,true,2,true,true));
+Check(c.Sent.Count==1,"III works independently of IV and combines multiple native receipt portions");
+int prior=NativeCorpseBackpack.Deliveries;
+only3.ProcessPackage(w,GameManager.Instance);
+Check(NativeCorpseBackpack.Deliveries==prior+1&&NativeCorpseBackpack.Last is {Meat:2,Rot:0},"III-only permission awards the floor of 40 percent");
+Console.WriteLine($"{total-existing} wild provenance, native meat, combined delivery and replay checks passed.");
+Console.WriteLine($"{mapTotal} native-map checks and {existing-mapTotal} native-entity and delivery checks passed.");
 
 public class PooledBinaryWriter : BinaryWriter { public PooledBinaryWriter(Stream s):base(s){} }
 public class PooledBinaryReader : BinaryReader { public PooledBinaryReader(Stream s):base(s){} }
@@ -215,8 +258,8 @@ public class ConnectionManager
 }
 public class Progression
 {
-    public bool Read;
-    public Rank GetProgressionValue(string s)=>new(Read?1:0);
+    public bool Read,Third;
+    public Rank GetProgressionValue(string s)=>new((s=="III"?Third:Read)?1:0);
     public record Rank(int Level);
 }
 public class Entity
@@ -228,7 +271,7 @@ public class Entity
 }
 public class EntityAlive:Entity
 {
-    public int DeathHealth;
+    public int DeathHealth;public bool Wild;
     public EntityClass EntityClass=new();
 }
 public class EntityZombie:EntityAlive {}
@@ -327,13 +370,14 @@ namespace BladeForgeButcherResearch
         internal static Action<object> CreditCorpse;
     }
     internal static class NativeLocalHarvestObservation
-    {internal readonly record struct Evidence(EntityPlayerLocal Owner,EntityAlive Corpse,int Previous,int Current,int Limit,bool Last);}
+    {internal readonly record struct Evidence(World World,EntityPlayerLocal Owner,EntityAlive Corpse,int Previous,int Current,int Limit,bool Last,int ActualRawMeat=0,bool ExactRaw=true,bool TrackRaw=false);}
+    internal static class ButcherWildOrigin {internal static bool Verified(World w,EntityAlive b)=>b.Wild;}
     internal static class ButcherMeal
     {
         internal static bool Advertised=true;
         internal static bool HostEnablesRemote(string marker)=>Advertised;
     }
-    internal static class ButcherHarvestInterest {internal const string Book4="IV";}
+    internal static class ButcherHarvestInterest {internal const string Book4="IV",Book3="III";}
     internal static class NativeCorpseBlockHarvest
     {
         internal readonly record struct Evidence(World World,EntityPlayerLocal Owner,BlockValueRef At,uint Before,uint Replacement)
@@ -346,8 +390,11 @@ namespace BladeForgeButcherResearch
     internal static class NativeCorpseBackpack
     {
         internal static int Deliveries;
+        internal static HarvestReward Last;
         internal static bool TrySettleRemoteOverflow(CorpseOverflowEvent a,World w,EntityPlayerLocal p,HarvestReward r)
-        {Deliveries++;return true;}
+        {Last=r;Deliveries++;return true;}
+        internal static bool TrySettleRemoteOverflow(CorpseOverflowEvent a,World w,EntityPlayerLocal p,HarvestReward r,Func<bool> auth)
+            =>auth()&&TrySettleRemoteOverflow(a,w,p,r);
     }
 }
 namespace HarmonyLib

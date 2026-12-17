@@ -14,7 +14,10 @@ namespace BladeForgeButcherResearch
         internal static bool TrySettleRemoteOverflow(CorpseOverflowEvent action,World world,EntityPlayerLocal local,HarvestReward extra)
             =>extra.Meat==0&&TrySettleOverflow(action,world,local,extra,true);
 
-        static bool TrySettleOverflow(CorpseOverflowEvent action,World world,EntityPlayerLocal local,HarvestReward extra,bool remote)
+        internal static bool TrySettleRemoteOverflow(CorpseOverflowEvent action,World world,EntityPlayerLocal local,HarvestReward extra,Func<bool> authorized)
+            =>authorized!=null&&TrySettleOverflow(action,world,local,extra,true,authorized);
+
+        static bool TrySettleOverflow(CorpseOverflowEvent action,World world,EntityPlayerLocal local,HarvestReward extra,bool remote,Func<bool> authorized=null)
         {
             if(action==null||world==null||GameManager.IsDedicatedServer||local==null||local.isEntityRemote||
                extra.Empty||extra.Meat is <0 or >3||extra.Rot is <0 or >10||extra.Fat is <0 or >10||
@@ -24,7 +27,7 @@ namespace BladeForgeButcherResearch
             var bag=local.bag;
             var grid=bag?.ItemGrid;
             bool SameBag()=>grid!=null&&grid.Length>0&&!local.IsDead()&&
-                (remote?ButcherMapMultiplayer.CanObserve(local):ConnectionManager.Instance?.IsServer==true)&&
+                (remote?(authorized?.Invoke()??ButcherMapMultiplayer.CanObserve(local)):ConnectionManager.Instance?.IsServer==true)&&
                 ReferenceEquals(GameManager.Instance?.World,world)&&
                 ReferenceEquals(world.GetPrimaryPlayer(),local)&&ReferenceEquals(local.bag,bag)&&ReferenceEquals(bag.ItemGrid,grid);
             if(!SameBag())return false;

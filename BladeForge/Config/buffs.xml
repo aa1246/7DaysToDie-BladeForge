@@ -27,6 +27,10 @@
       <duration value="6"/>
     </buff>
     <!-- Inert host capability marker, not an applied effect. -->
+    <buff name="buffMaryBladeButcherMeatRemoteV1" hidden="true">
+      <stack_type value="ignore"/>
+      <duration value="1"/>
+    </buff>
     <buff name="buffMaryBladeButcherEntityRemoteV1" hidden="true">
       <stack_type value="ignore"/>
       <duration value="1"/>

@@ -64,10 +64,10 @@ internal static class ButcherMapMultiplayer
         catch{return false;}
     }
     static bool Book(EntityPlayer p)=>p?.Progression?.GetProgressionValue(ButcherHarvestInterest.Book4)?.Level==1;
-    internal static bool CanObserve(EntityPlayerLocal p)=>
+    internal static bool CanObserve(EntityPlayerLocal p)=>Guest(p)&&Book(p)&&ButcherMeal.HostEnablesRemote(Marker);
+    internal static bool Guest(EntityPlayerLocal p)=>
         p!=null&&!p.IsDead()&&!p.isEntityRemote&&Current(p.world,GameManager.Instance)&&
-        ReferenceEquals(p.world.GetPrimaryPlayer(),p)&&p.world.IsRemote()&&Book(p)&&
-        Mapped()&&ButcherMeal.HostEnablesRemote(Marker);
+        ReferenceEquals(p.world.GetPrimaryPlayer(),p)&&p.world.IsRemote()&&Mapped();
 
     internal static void Report(NativeCorpseBlockHarvest.Evidence block)
     {
@@ -76,13 +76,13 @@ internal static class ButcherMapMultiplayer
         ConnectionManager.Instance.SendToServer(NetPackageManager.GetPackage<NetPackageMaryBladeMapHarvest>().Completion(stamp));
     }
 
-    internal static EntityPlayer Remote(World world,ClientInfo peer)
+    internal static EntityPlayer Remote(World world,ClientInfo peer,bool requireBook4=true)
     {
         var connection=ConnectionManager.Instance;
         if(world==null||world.IsRemote()||connection?.IsServer!=true||peer==null||!peer.loginDone||
             !peer.bAttachedToEntity||peer.entityId<=0||!ReferenceEquals(connection.Clients.ForEntityId(peer.entityId),peer))
             return null;
-        return world.GetEntity(peer.entityId) is EntityPlayer player&&player.isEntityRemote&&!player.IsDead()&&Book(player)?player:null;
+        return world.GetEntity(peer.entityId) is EntityPlayer player&&player.isEntityRemote&&!player.IsDead()&&(!requireBook4||Book(player))?player:null;
     }
     static bool Close(EntityPlayer p,Vector3i pos)
     {
@@ -154,10 +154,12 @@ internal static class ButcherMapMultiplayer
             !receipt.Take(stamp,new ButcherMapReceipt.Context(world,player,chunk),Clock.ElapsedMilliseconds))return;
         Award(peer,player);
     }
+    internal static HarvestReward Roll()=>new(0,Material.Next(1,11),Material.Next(1,11),Material.Next(1,11));
     internal static void Award(ClientInfo peer,EntityPlayer player)
     {
+        var r=Roll();
         peer.SendPackage(NetPackageManager.GetPackage<NetPackageMaryBladeMapHarvest>()
-            .Award(player.entityId,Material.Next(1,11),Material.Next(1,11),Material.Next(1,11)));
+            .Award(player.entityId,r.Rot,r.Fat,r.Leather));
     }
     internal static void Deliver(World world,GameManager manager,int player,HarvestReward reward)
     {

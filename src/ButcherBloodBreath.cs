@@ -92,7 +92,7 @@ namespace BladeForgeButcherResearch
 
         static void BeforeDelay(ItemActionDynamicMelee.ItemActionDynamicMeleeData __0,ref Action __1)
         {
-            if(__1==null||__0==null||!ReferenceEquals(meleeData,__0)||!(IsLocal(actor)||ButcherMapMultiplayer.CanObserve(actor)))return;
+            if(__1==null||__0==null||!ReferenceEquals(meleeData,__0)||!(IsLocal(actor)||ButcherMapMultiplayer.CanObserve(actor)||ButcherEntityMultiplayer.CanObserve(actor)))return;
             try
             {
                 var t=harvestTrace;
@@ -166,7 +166,7 @@ namespace BladeForgeButcherResearch
                 else if(holder is EntityPlayerLocal guest&&ButcherCombo.Enabled&&IsComboGuest(guest)&&
                     guest.Progression?.GetProgressionValue(ButcherCombo.Book)?.Level==1)
                 {actor=guest;meleeData=data;}
-                else if(holder is EntityPlayerLocal remote&&ButcherMapMultiplayer.CanObserve(remote))
+                else if(holder is EntityPlayerLocal remote&&(ButcherMapMultiplayer.CanObserve(remote)||ButcherEntityMultiplayer.CanObserve(remote)))
                 {actor=remote;meleeData=data;}
                 else if(ButcherRetreat.Enabled&&Environment.CurrentManagedThreadId==ownerThread&&
                     holder is EntityZombie z&&!z.isEntityRemote)zombieActor=z;

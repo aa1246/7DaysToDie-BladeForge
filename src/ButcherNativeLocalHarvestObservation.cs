@@ -95,7 +95,7 @@ namespace BladeForgeButcherResearch
                 if(world==null||world.IsEditor()||!ReferenceEquals(world,__0.invData.world)||
                     !ReferenceEquals(world.GetPrimaryPlayer(),player))return;
                 bool remote=world.IsRemote();
-                if(remote?!ButcherMapMultiplayer.CanObserve(player):ConnectionManager.Instance?.IsServer!=true)return;
+                if(remote?!(ButcherMapMultiplayer.CanObserve(player)||ButcherEntityMultiplayer.CanObserve(player)):ConnectionManager.Instance?.IsServer!=true)return;
                 var info=__0.attackDetails;
                 if(reportBlock!=null&&NativeCorpseBlockHarvest.TryTake(__0,out var block))
                 {
@@ -105,7 +105,7 @@ namespace BladeForgeButcherResearch
                 if((remote?!ButcherEntityMultiplayer.CanObserve(player):report==null)||info==null||info.bBlockHit||
                     info.entityHit is not EntityAlive body||body is EntityPlayer||!body.IsDead()||(!remote&&body.isEntityRemote)||
                     info.itemsToDrop==null)return;
-                if(remote&&(!info.bKilled||body is not EntityZombie&&body.EntityClass?.bIsAnimalEntity!=true))return;
+                if(remote&&body is not EntityZombie&&body.EntityClass?.bIsAnimalEntity!=true)return;
                 var strike=ButcherBloodBreath.TakeHarvestStrike();
                 bool deferred=strike?.Deferred==true;
                 if(!ButcherStockDeferredHarvest.CanUseCorpse(world.GetEntity(body.entityId),body,deferred,info.bKilled))return;
@@ -116,8 +116,8 @@ namespace BladeForgeButcherResearch
                 if(!stockHarvest&&(!(body is EntityZombie)||__1==null||!__1.TryGetValue("Butcher",out var corpseTool)||
                     !ButcherStockCorpseRules.CorpsesTool(corpseTool.Damage)))return;
                 var progression=player.Progression;
-                bool needRaw=!remote&&receiptReady&&collectRewritten&&stockHarvest&&EntityClass.list[body.entityClass].bIsAnimalEntity&&
-                    progression?.GetProgressionValue(ButcherHarvestInterest.Book3)?.Level==1;
+                bool needRaw=receiptReady&&collectRewritten&&stockHarvest&&EntityClass.list[body.entityClass].bIsAnimalEntity&&
+                    (remote?ButcherEntityMultiplayer.GuestMeat(player):progression?.GetProgressionValue(ButcherHarvestInterest.Book3)?.Level==1);
                 if(progression==null||!ButcherHarvestInterest.ObserveEntity(
                     needRaw,
                     progression.GetProgressionValue(ButcherHarvestInterest.Book4)?.Level==1,

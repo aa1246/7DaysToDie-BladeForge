@@ -107,25 +107,26 @@ namespace MaryBladeForge.Gameplay
             catch(Exception ex) { Debug.LogWarning("[MaryBladeForge] Butcher guest V unavailable: " + ex.Message); }
             try { Debug.Log("[MaryBladeForge] Butcher guest IV-map="+global::BladeForgeButcherResearch.ButcherMapMultiplayer.TryInstall()); }
             catch(Exception ex){ Debug.LogWarning("[MaryBladeForge] Butcher guest IV-map unavailable: "+ex.Message); }
-            global::BladeForgeButcherResearch.ButcherEntityMultiplayer.Install(guestBreath);
+            bool wild = false, breath = false;
+            try { wild = global::BladeForgeButcherResearch.ButcherWildOrigin.TryInstall(); }
+            catch (Exception ex) { Debug.LogWarning("[MaryBladeForge] Wild-spawn witness unavailable: " + ex.Message); }
+            global::BladeForgeButcherResearch.ButcherEntityMultiplayer.Install(guestBreath,wild);
             if (GameManager.IsDedicatedServer)
             {
                 global::BladeForgeButcherResearch.ButcherSessionStatus.Install(guestBreath, false, false);
                 return;
             }
-            bool wild = false, breath = false;
-            try { wild = global::BladeForgeButcherResearch.ButcherWildOrigin.TryInstall(); }
-            catch (Exception ex) { Debug.LogWarning("[MaryBladeForge] Wild-spawn witness unavailable: " + ex.Message); }
             try { breath = global::BladeForgeButcherResearch.ButcherBloodBreath.TryInstall(); }
             catch (Exception ex) { Debug.LogWarning("[MaryBladeForge] Stock strike unavailable: " + ex.Message); }
 
             try
             {
                 var butcherRoll = new System.Random();
-                var ready = global::BladeForgeButcherResearch.NativeHostCorpseRouter.TryInstall(breath,wild,
+                var ready = global::BladeForgeButcherResearch.NativeHostCorpseRouter.TryInstall(breath,true,
                     (world, animal) => wild && global::BladeForgeButcherResearch.ButcherWildOrigin.Verified(world, animal),
                     () => butcherRoll.Next(1, 11));
                 global::BladeForgeButcherResearch.ButcherSessionStatus.EntityGuestReady = ready.entity;
+                global::BladeForgeButcherResearch.ButcherSessionStatus.MeatGuestReady = ready.receipt;
                 Debug.Log($"[MaryBladeForge] Butcher local-host: IV-entity={ready.entity}; IV-block={ready.block}; III={ready.receipt && wild}");
             }
             catch (Exception ex)
