@@ -66,3 +66,34 @@ C(rules.InvalidateForSlotChange(1,0,0));
 C(rules.SlotRevision==revision+2);
 C(Hit(800,true)==0);
 Console.WriteLine($"{n} combo, swing deduplication and cap checks passed.");
+
+
+var oneSource=new object();var foreignSource=new object();
+int nativeChecks=0;
+void N(bool ok){if(!ok)throw new Exception("Native combo check "+nativeChecks);nativeChecks++;}
+foreach(bool remote in new[]{false,true})
+foreach(bool current in new[]{false,true})
+foreach(int calls in new[]{0,1,2})
+foreach(bool noisy in new[]{false,true})
+foreach(int result in new[]{-1,0,1})
+foreach(int remaining in new[]{0,17,22,30})
+foreach(int recorded in new[]{0,5})
+foreach(object origin in new[]{null,oneSource,foreignSource})
+{
+    bool expected=current&&calls==1&&!noisy&&remaining<22&&
+        (remote?(result>=0&&recorded>0&&ReferenceEquals(origin,oneSource)):result>0);
+    N(ButcherComboRules.ConfirmStockHit(remote,current,calls,noisy,result,22,remaining,recorded,oneSource,origin)==expected);
+}
+var blade=new ButcherComboRules.Weapon(2,0,8,1);var zombie=new object();
+foreach(bool invalid in new[]{false,true})
+{
+    var c=new ButcherComboRules();
+    for(int i=1;i<=2;i++)
+    {
+        N(c.Begin(zombie,blade,i,1000*i,false,40,40,out int light)&&light==0);
+        c.Finish(false,1000*i,0,ButcherComboRules.ConfirmStockHit(true,true,1,false,
+            0,100,60,40,oneSource,invalid&&i==2?foreignSource:oneSource));
+    }
+    N(c.Begin(zombie,blade,3,2100,true,40,40,out int heavy)&&heavy==(invalid?0:8));
+}
+Console.WriteLine($"{nativeChecks} stock local/remote evidence and actual combo sequence checks passed.");

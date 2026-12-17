@@ -82,6 +82,9 @@ internal static class NativeMapContract {
     var damage=Get("EntityAlive","DamageEntity",4);
     Check(Ordered(damage,"EntityAlive.damageEntityLocal","NetPackageDamageEntity.Setup","ConnectionManager.SendToServer"),
           "local prediction precedes the native entity packet");
+    var localDamage=Get("EntityAlive","damageEntityLocal",4);
+    Check(Ordered(localDamage,"EntityAlive.FireAttackedEvents","EntityAlive.ProcessDamageResponseLocal") || Ordered(localDamage,"Entity.FireAttackedEvents","EntityAlive.ProcessDamageResponseLocal"),
+          "owning guest applies original response locally before packaging it");
     var damageIn=Get("NetPackageDamageEntity","ProcessPackage",2);
     Check(damageIn.Any(c=>c.EndsWith(".GetEntity"))&&Ordered(damageIn,"Entity.FireAttackedEvents","Entity.ProcessDamageResponse")&&
           damageIn.Count(c=>c=="Entity.ProcessDamageResponse")==1,"original entity hit boundary");

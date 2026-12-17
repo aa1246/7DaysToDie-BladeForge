@@ -8,6 +8,15 @@ namespace BladeForgeButcherResearch
         internal static bool OwnsTarget(bool localHost,bool optedInGuest,bool remoteZombie)
             =>localHost!=optedInGuest&&optedInGuest==remoteZombie;
 
+        // Native DamageEntity returns ModStrength. For an owning guest's
+        // hit against a remote entity, that is zero even for real health loss.
+        // Require the original response's exact source instead of using that
+        // return value as the remote hit predicate.
+        internal static bool ConfirmStockHit(bool guest,bool current,int calls,bool noisy,int result,
+            int before,int after,int recordedStrength,object source,object recordedSource)
+            =>current&&calls==1&&!noisy&&before>0&&after<before&&
+                (guest?result>=0&&recordedStrength>0&&source!=null&&ReferenceEquals(source,recordedSource):result>0);
+
         internal const long PairMs=2500, FollowMs=2000, CooldownMs=6000;
         private WeakReference<object> target;
         internal readonly record struct Weapon(int Type,int Slot,ushort Seed,ushort Quality)

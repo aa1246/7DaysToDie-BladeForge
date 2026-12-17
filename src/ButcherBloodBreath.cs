@@ -260,8 +260,16 @@ namespace BladeForgeButcherResearch
                 ButcherContinueBleed.AfterHit(bleed,f.Calls==1&&!f.Noisy&&result>0&&f.Target.Health<f.Health&&IsLocal(player));
             }catch(Exception){}
             if(combo!=null)try {
-                ButcherCombo.EndHit(combo,f.Calls==1&&!f.Noisy&&result>0&&f.Target.Health<f.Health&&
-                    (f.Guest?IsComboGuest(player):IsLocal(player)));
+                bool confirmed=false;
+                if(f!=null)
+                {
+                    var damage=f.Target.RecordedDamage;
+                    confirmed=ButcherComboRules.ConfirmStockHit(f.Guest,
+                        ReferenceEquals(GameManager.Instance?.World?.GetEntity(f.Target.entityId),f.Target)&&
+                        (f.Guest?IsComboGuest(player):IsLocal(player)),
+                        f.Calls,f.Noisy,result,f.Health,f.Target.Health,damage.Strength,f.Source,damage.Source);
+                }
+                ButcherCombo.EndHit(combo,confirmed);
             }catch(Exception){ButcherCombo.EndHit(combo,false);}
             if(retreat!=null)try {ButcherRetreat.EndStrike(retreat,result);}catch(Exception){}
             if(f!=null&&!f.Guest&&!f.Noisy&&result>0)try {
