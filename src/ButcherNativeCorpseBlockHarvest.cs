@@ -11,7 +11,7 @@ namespace BladeForgeButcherResearch
     // Never scans the world, holds a per-position cache, or restores a token.
     internal static class NativeCorpseBlockHarvest
     {
-        internal readonly record struct Evidence(World World,EntityPlayerLocal Owner,BlockValueRef At,Chunk Chunk,uint Replacement)
+        internal readonly record struct Evidence(World World,EntityPlayerLocal Owner,BlockValueRef At,Chunk Chunk,uint Before,uint Replacement)
         {
             internal bool StillRemoved()=>ReferenceEquals(World.ChunkCache?.GetChunkFromWorldPos(At),Chunk)&&
                 World.GetBlock(At).rawData==Replacement;
@@ -33,7 +33,7 @@ namespace BladeForgeButcherResearch
 
         // Inclusion list only: never infer a replacement from a custom name.
         // Read the replacement from the actual native transition below.
-        static bool IsStockCorpse(string originalName)=>originalName switch
+        internal static bool IsStockCorpse(string originalName)=>originalName switch
         {
             "goreBlockAnimal" or
             "goreBlockHumanCorpse" or
@@ -67,6 +67,11 @@ namespace BladeForgeButcherResearch
             "corpseHangingLog3Grey" => true,
             _=>false
         };
+        internal static bool ToolMatches(List<Block.SItemDropProb> harvest, Dictionary<string,ItemActionAttack.Bonuses> tools)
+            =>harvest!=null&&tools!=null&&harvest.Any(drop=>!string.IsNullOrEmpty(drop.toolCategory)&&
+                tools.TryGetValue(drop.toolCategory,out var tool)&&
+                (ButcherStockCorpseRules.ResourceYield(tool.Tool)||
+                 string.Equals(drop.toolCategory,"Butcher",StringComparison.Ordinal)&&ButcherStockCorpseRules.CorpsesTool(tool.Damage)));
         readonly record struct HitScope(World World,EntityPlayerLocal Owner,ItemActionAttack.AttackHitInfo Details,
             Dictionary<string,ItemActionAttack.Bonuses> Tools);
         [ThreadStatic] static HitScope scope;
@@ -108,10 +113,11 @@ namespace BladeForgeButcherResearch
             if(active!=null){active.Invalid=true;return;}
             if(__0?.tag==null||!GameUtils.IsBlockOrTerrain(__0.tag)||
                 __12==null||__17==null||__17.Count==0||__18==ItemActionAttack.EnumAttackMode.Simulate||
-                (__20!=-1&&__20!=-2)||GameManager.IsDedicatedServer||ConnectionManager.Instance?.IsServer!=true)return;
+                (__20!=-1&&__20!=-2)||GameManager.IsDedicatedServer)return;
             var world=GameManager.Instance?.World;
             var owner=world?.GetPrimaryPlayer();
-            if(owner==null||__1!=owner.entityId||owner.isEntityRemote||owner.IsDead()||world.IsEditor())return;
+            if(owner==null||__1!=owner.entityId||owner.isEntityRemote||owner.IsDead()||world.IsEditor()||
+                (world.IsRemote()?!ButcherMapMultiplayer.CanObserve(owner):ConnectionManager.Instance?.IsServer!=true))return;
             if(!ButcherHarvestInterest.ObserveBlock(
                 owner.Progression?.GetProgressionValue(ButcherHarvestInterest.Book4)?.Level==1))return;
             scope=new HitScope(world,owner,__12,__17);
@@ -132,10 +138,7 @@ namespace BladeForgeButcherResearch
                 // The base game has already resolved the ray, current block
                 // and, for native multiblocks, the actual parent block.
                 if(!IsStockCorpse(__instance.GetBlockName())||
-                    !__instance.itemsToDrop.TryGetValue(EnumDropEvent.Harvest,out var harvest)||harvest==null||
-                    !harvest.Any(drop=>!string.IsNullOrEmpty(drop.toolCategory)&&s.Tools.TryGetValue(drop.toolCategory,out var tool)&&
-                        (ButcherStockCorpseRules.ResourceYield(tool.Tool)||
-                        string.Equals(drop.toolCategory,"Butcher",StringComparison.Ordinal)&&ButcherStockCorpseRules.CorpsesTool(tool.Damage))))
+                    !__instance.itemsToDrop.TryGetValue(EnumDropEvent.Harvest,out var harvest)||!ToolMatches(harvest,s.Tools))
                     return;
                 var chunk=s.World.ChunkCache?.GetChunkFromWorldPos(__1) as Chunk;
                 if(chunk==null||s.World.GetBlock(__1).rawData!=__2.rawData)return;
@@ -218,7 +221,7 @@ namespace BladeForgeButcherResearch
                 if(unchecked((uint)(Environment.TickCount-s.Stamp))>1500)return false;
             }
             else if(!ButcherStockDeferredHarvest.SameDeferredAction(s.DeferredAction,action,s.DeferredUse,action.lastUseTime))return false;
-            evidence=new Evidence(s.World,s.Owner,s.At,s.Chunk,s.Replacement);
+            evidence=new Evidence(s.World,s.Owner,s.At,s.Chunk,s.Before.rawData,s.Replacement);
             return true;
         }
     }

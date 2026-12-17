@@ -94,7 +94,8 @@ namespace MaryBladeForge.Gameplay
         public void InitMod(Mod mod)
         {
             // The game makes the owning client's native hit and sends its ordinary inventory
-            // state; there are no custom network packets and a dedicated server does not render.
+            // state. The map reward has its own scoped completion message;
+            // native damage and inventory synchronization are not replaced.
             try { CombatInheritanceHook.Install(); }
             catch (Exception ex) { Debug.LogWarning("[MaryBladeForge] Scoped combat inheritance unavailable: " + ex.Message); }
             bool guestBreath = false, retreatGuest = false, meal = false;
@@ -104,6 +105,8 @@ namespace MaryBladeForge.Gameplay
                 Debug.Log($"[MaryBladeForge] Butcher guest V={guestBreath}");
             }
             catch(Exception ex) { Debug.LogWarning("[MaryBladeForge] Butcher guest V unavailable: " + ex.Message); }
+            try { Debug.Log("[MaryBladeForge] Butcher guest IV-map="+global::BladeForgeButcherResearch.ButcherMapMultiplayer.TryInstall()); }
+            catch(Exception ex){ Debug.LogWarning("[MaryBladeForge] Butcher guest IV-map unavailable: "+ex.Message); }
             if (GameManager.IsDedicatedServer)
             {
                 global::BladeForgeButcherResearch.ButcherSessionStatus.Install(guestBreath, false, false);

@@ -404,3 +404,12 @@ sealed class LootContainer
     internal static (int x,int y) Size = (3,3);
     internal (int x,int y) size => Size;
 }
+
+
+// Existing inventory simulation exercises the local path. Remote delivery
+// and authenticated receipt behavior are covered by the map adapter tests.
+namespace BladeForgeButcherResearch {
+    internal static class ButcherMapMultiplayer {
+        internal static bool CanObserve(EntityPlayerLocal player)=>false;
+    }
+}

@@ -32,6 +32,8 @@ for vol in range(1, 8):
         row = by_key[key]
         assert None not in row, key
         flags = ('matching BladeForge builds', '支持联机', '支援連線') if vol in (5, 6, 7) else ('Local host only', '联机客机不生效', '連線客機不生效')
+        if vol == 4:
+            flags = ('map corpse blocks only', '联机仅地图可采尸体', '連線僅地圖可採屍體')
         for lang, flag in zip(('english','schinese','tchinese'), flags):
             assert flag in row[lang], (key, lang)
 for side in ('client','server'):
@@ -43,7 +45,10 @@ for side in ('client','server'):
         assert len(definitions) == 1 and definitions[0].get('hidden') == 'true'
         assert [child.tag for child in definitions[0]] == ['stack_type','duration']
         assert definitions[0].find('duration').get('value') == '1'
+        flags=ElementTree.fromstring(archive.read(buffs)).findall(".//buff[@name='buffMaryBladeButcherMapRemoteV1']")
+        assert len(flags)==1 and flags[0].get('hidden')=='true'
         assembly = archive.read(dll)
+        assert b'NetPackageMaryBladeMapHarvest' in assembly
         assert assembly == (root / dll).read_bytes()
         assert tag.encode('utf-16le') in assembly, side
 print('Verified 63 localized book descriptions, the packaged build ID and identical dual-end DLLs.')

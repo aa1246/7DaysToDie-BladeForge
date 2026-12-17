@@ -26,5 +26,10 @@
       <stack_type value="ignore"/>
       <duration value="6"/>
     </buff>
+    <!-- Inert host capability marker, not an applied effect. -->
+    <buff name="buffMaryBladeButcherMapRemoteV1" hidden="true">
+      <stack_type value="ignore"/>
+      <duration value="1"/>
+    </buff>
   </append>
 </configs>

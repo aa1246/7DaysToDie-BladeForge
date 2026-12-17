@@ -1,0 +1,42 @@
+using System;
+using BladeForgeButcherResearch;
+
+// Use a distinct game-mapped package rather than overloading a vanilla packet.
+// Kind 1 = client report of completed original stock harvest; kind 2 = host roll.
+public sealed class NetPackageMaryBladeMapHarvest : NetPackage
+{
+    internal byte Kind,Rot,Fat,Leather;
+    internal int EntityId,X,Y,Z;
+    internal uint Before,After;
+
+    internal NetPackageMaryBladeMapHarvest Completion(ButcherMapReceipt.Stamp s)
+    {
+        Kind=1;EntityId=0;Rot=Fat=Leather=0;X=s.X;Y=s.Y;Z=s.Z;Before=s.Before;After=s.After;
+        return this;
+    }
+    internal NetPackageMaryBladeMapHarvest Award(int player,int rot,int fat,int leather)
+    {
+        Kind=2;EntityId=player;Rot=(byte)rot;Fat=(byte)fat;Leather=(byte)leather;X=Y=Z=0;Before=After=0;
+        return this;
+    }
+    public override void read(PooledBinaryReader r)
+    {
+        Kind=r.ReadByte();Rot=r.ReadByte();Fat=r.ReadByte();Leather=r.ReadByte();
+        EntityId=r.ReadInt32();X=r.ReadInt32();Y=r.ReadInt32();Z=r.ReadInt32();Before=r.ReadUInt32();After=r.ReadUInt32();
+    }
+    public override void write(PooledBinaryWriter w)
+    {
+        base.write(w);System.IO.BinaryWriter raw=w;raw.Write(Kind);raw.Write(Rot);raw.Write(Fat);raw.Write(Leather);
+        raw.Write(EntityId);raw.Write(X);raw.Write(Y);raw.Write(Z);raw.Write(Before);raw.Write(After);
+    }
+    public override void ProcessPackage(World world,GameManager callbacks)
+    {
+        try {
+            if(Kind==1&&EntityId==0&&Rot==0&&Fat==0&&Leather==0&&Before!=After)
+                ButcherMapMultiplayer.Complete(world,callbacks,Sender,new ButcherMapReceipt.Stamp(X,Y,Z,Before,After));
+            else if(Kind==2&&X==0&&Y==0&&Z==0&&Before==0&&After==0&&
+                Rot is >=1 and <=10&&Fat is >=1 and <=10&&Leather is >=1 and <=10)
+                ButcherMapMultiplayer.Deliver(world,callbacks,EntityId,new HarvestReward(0,Rot,Fat,Leather));
+        }catch(Exception) { /* never change stock packet processing on mod failure */ }
+    }
+}

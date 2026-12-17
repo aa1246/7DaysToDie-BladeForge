@@ -44,6 +44,7 @@ namespace BladeForgeButcherResearch
                 session.Ledger.Observe(e);
             }:null;
             return NativeLocalHarvestObservation.TryInstall(entity,block=>{
+                if(block.World.IsRemote()){ButcherMapMultiplayer.Report(block);return;}
                 if(block.Owner.Progression?.GetProgressionValue(ButcherHarvestInterest.Book4)?.Level!=1)return;
                 int rot=rollMaterial(),fat=rollMaterial(),leather=rollMaterial();
                 if(rot is <1 or >10||fat is <1 or >10||leather is <1 or >10)return;

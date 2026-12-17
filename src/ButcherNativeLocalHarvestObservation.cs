@@ -9,8 +9,8 @@ using UnityEngine;
 
 namespace BladeForgeButcherResearch
 {
-    // Normal single-player / local hosted owner only. Remote client's stock GUI
-    // harvest callback is not evidence for a dedicated server payout.
+    // The original local owner handles harvest GUI. Remote world capture is
+    // limited to map blocks; host validation independently requires a native mutation.
     internal static class NativeLocalHarvestObservation
     {
         internal readonly record struct Evidence(World World,EntityPlayerLocal Owner,EntityAlive Corpse,
@@ -90,17 +90,19 @@ namespace BladeForgeButcherResearch
             try {
                 if(active!=null){active.Invalid=true;return;}
                 if((report==null&&reportBlock==null)||GameManager.IsDedicatedServer||
-                    ConnectionManager.Instance?.IsServer!=true||
                     __0?.invData?.holdingEntity is not EntityPlayerLocal player||player.IsDead()||player.isEntityRemote)return;
                 var world=GameManager.Instance?.World;
+                if(world==null||world.IsEditor()||!ReferenceEquals(world,__0.invData.world)||
+                    !ReferenceEquals(world.GetPrimaryPlayer(),player))return;
+                bool remote=world.IsRemote();
+                if(remote?!ButcherMapMultiplayer.CanObserve(player):ConnectionManager.Instance?.IsServer!=true)return;
                 var info=__0.attackDetails;
                 if(reportBlock!=null&&NativeCorpseBlockHarvest.TryTake(__0,out var block))
                 {
                     active=__state=new Frame{World=world,Owner=player,Action=__0,Details=info,Block=block};
                     return;
                 }
-                if(report==null||world==null||world.IsEditor()||!ReferenceEquals(world,__0.invData.world)||
-                    !ReferenceEquals(world.GetPrimaryPlayer(),player)||info==null||info.bBlockHit||
+                if(remote||report==null||info==null||info.bBlockHit||
                     info.entityHit is not EntityAlive body||body is EntityPlayer||!body.IsDead()||body.isEntityRemote||
                     info.itemsToDrop==null)return;
                 var strike=ButcherBloodBreath.TakeHarvestStrike();
