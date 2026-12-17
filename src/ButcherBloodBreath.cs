@@ -160,7 +160,7 @@ namespace BladeForgeButcherResearch
                 if(holder is EntityPlayerLocal player&&IsLocal(player)&&
                     (player.Progression?.GetProgressionValue(ButcherHarvestInterest.Book3)?.Level==1||
                      player.Progression?.GetProgressionValue(ButcherHarvestInterest.Book4)?.Level==1||
-                     ButcherContinueBleed.Learned(player)||ButcherOpening.Enabled||player.Progression?.GetProgressionValue("perkMaryBladeButcher05")?.Level==1||
+                     ButcherContinueBleed.Learned(player)||player.Progression?.GetProgressionValue("perkMaryBladeButcher05")?.Level==1||
                     ButcherCombo.Enabled&&player.Progression?.GetProgressionValue("perkMaryBladeButcher07")?.Level==1))
                 {actor=player;meleeData=data;}
                 else if(holder is EntityPlayerLocal guest&&ButcherCombo.Enabled&&
@@ -183,7 +183,6 @@ namespace BladeForgeButcherResearch
         {
             ButcherStockCorpseStrike.Observe(harvestTrace,__instance,__0);
             ButcherRetreat.ObserveDamage(__instance,__0);
-            ButcherOpening.Observe(__instance,__0);
             var f=active;
             if(f==null||!ReferenceEquals(f.Target,__instance))return;
             f.Calls++;
@@ -238,10 +237,6 @@ namespace BladeForgeButcherResearch
             ButcherContinueBleed.Cut bleed=null;
             if(!graze&&!forced&&strength>0&&!guest&&ButcherContinueBleed.Enabled&&player!=null)
                 try {bleed=ButcherContinueBleed.BeforeHit(player,f?.Target,meleeData,source);}catch(Exception){}
-            ButcherOpening.Ticket opening=null;
-            if(!graze&&!forced&&strength>0&&!guest&&ButcherOpening.Enabled)try {
-                opening=ButcherOpening.Start(player??ButcherOpening.Ranged,victim,source,strength);
-            }catch(Exception){}
             var trace=harvestTrace;
             if(trace!=null){trace.Valid=false;trace.Calls=-100;}
             else if(!graze&&!forced&&strength>0&&meleeData!=null&&(IsLocal(player)||ButcherEntityMultiplayer.CanObserve(player)))
@@ -249,14 +244,13 @@ namespace BladeForgeButcherResearch
             int result=0;
             bool returned=false;
             try {
-                result=victim.DamageEntity(source,strength+(combo?.Extra??0)+(opening?.Extra??0),critical,impulse);
+                result=victim.DamageEntity(source,strength+(combo?.Extra??0),critical,impulse);
                 returned=true;
             }
             finally {
                 try {ButcherStockCorpseStrike.Finish(trace,returned&&result>=0);}catch(Exception){if(trace!=null)trace.Valid=false;}
                 if(f!=null)active=null;
                 ButcherRetreat.Clear(retreat);
-                if(opening!=null)try {ButcherOpening.Finish(opening,returned,result);}catch(Exception){}
                 if(combo!=null&&!returned)ButcherCombo.EndHit(combo,false);
             }
             if(guestBleed&&f.Calls==1&&!f.Noisy&&f.Target.Health<f.Health)try {

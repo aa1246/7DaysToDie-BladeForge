@@ -109,7 +109,37 @@ static class QA
         var edited=ButcherBreathMultiplayer.Rewrite(new[]{hit}).ToArray();
         Check(edited.Length==3&&edited[0].opcode==OpCodes.Ldarg_0&&edited[1].opcode==OpCodes.Ldarg_1&&edited[2].opcode==OpCodes.Call,
             "only the native damage call is routed, preserving its stack");
-        Console.WriteLine(count+" paired host/guest attribution and one-shot stamina checks passed.");
+        Console.WriteLine(count+" existing stamina checks passed.");
+        int previous=count;
+        typeof(ButcherOpening).GetProperty(nameof(ButcherOpening.Enabled),BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,true);
+        var hub=GameManager.Instance;var cm=ConnectionManager.Instance;
+        BuffManager.Buffs[ButcherOpening.Boost]=new object();
+        BuffManager.Buffs[ButcherOpening.Cooldown]=new object();
+        foreach(bool dedicated in new[]{false,true})
+        foreach(string outcome in new[]{"credit","notLearned","notDead","notOwner","replaced","noPeer","remoteWorld","editor","notServer","activeCooldown"})
+        {
+            cm.IsServer=outcome!="notServer";
+            var hunter=dedicated?new EntityPlayer{entityId=11,isEntityRemote=true}:new EntityPlayerLocal{entityId=11};
+            if(outcome=="notLearned")hunter.Progression.Value.Level=0;
+            if(outcome=="activeCooldown")hunter.Buffs.Opening.Add(ButcherOpening.Cooldown);
+            var target=new EntityAlive{entityId=21,Health=outcome=="notDead"?20:0,entityThatKilledMe=outcome=="notOwner"?null:hunter};
+            var peer=new ClientInfo{entityId=11,loginDone=outcome!="noPeer",bAttachedToEntity=true};
+            cm.Clients.One=peer;
+            hub.World=new World{P=hunter,Other=outcome=="replaced"?new EntityAlive{entityId=21}:target,Remote=outcome=="remoteWorld",Editor=outcome=="editor"};
+            ButcherOpening.StockAward(hub,hunter,target);
+            bool grant=outcome=="credit"||!dedicated&&outcome=="noPeer";
+            Check(hunter.Buffs.Opening.Contains(ButcherOpening.Boost)==grant,outcome);
+            Check(peer.Sent==(dedicated&&grant?1:0),outcome+" sender");
+            ButcherOpening.StockAward(hub,hunter,target);
+            Check(peer.Sent==(dedicated&&grant?1:0),outcome+" no repeat");
+        }
+        cm.IsServer=true;
+        Check(!ButcherOpening.StockBuff(new NetPackageAddRemoveBuff{buffName=ButcherOpening.Boost}),"boost cannot be supplied by inbound client state");
+        Check(!ButcherOpening.StockBuff(new NetPackageAddRemoveBuff{buffName=ButcherOpening.Cooldown}),"cooldown cannot be supplied by inbound client state");
+        Check(ButcherOpening.StockBuff(new NetPackageAddRemoveBuff{buffName=ButcherBreathMultiplayer.Credit}),"does not intercept V");
+        cm.IsServer=false;
+        Check(ButcherOpening.StockBuff(new NetPackageAddRemoveBuff{buffName=ButcherOpening.Boost}),"client accepts native host sync");
+        Console.WriteLine((count-previous)+" actual kill-speed adapter checks passed.");
     }
     static void CallBuff(NetPackageAddRemoveBuff packet,World w,EntityPlayerLocal p)
     {
@@ -136,9 +166,9 @@ namespace BladeForgeButcherResearch {
 public class GameManager {public static GameManager Instance=new();public World World;
  public void AwardKill(EntityAlive killer,EntityAlive target)=>ButcherBreathMultiplayer.StockCredit(killer,target);
 }
-public class World {public EntityPlayer P;public EntityZombie Z;public bool Remote,Editor;
+public class World {public EntityPlayer P;public EntityZombie Z;public EntityAlive Other;public bool Remote,Editor;
  public bool IsRemote()=>Remote;public bool IsEditor()=>Editor;public EntityPlayerLocal GetPrimaryPlayer()=>P as EntityPlayerLocal;
- public Entity GetEntity(int id)=>id==P?.entityId?P:id==Z?.entityId?Z:null;
+ public Entity GetEntity(int id)=>id==P?.entityId?P:id==Z?.entityId?Z:id==Other?.entityId?Other:null;
 }
 public class ConnectionManager {public static ConnectionManager Instance=new();public bool IsServer;public ClientSet Clients=new();}
 public class ClientSet {public ClientInfo One;public ClientInfo ForEntityId(int n)=>One?.entityId==n?One:null;}
@@ -160,7 +190,7 @@ public struct Vec {public float X;public Vec(float x){X=x;}public float sqrMagni
 public class Entity {public World world;public int entityId;public bool isEntityRemote;public int Health=100;public bool IsDead()=>Health<=0;public Vec Position;
  public Vec GetPosition()=>Position;public virtual void ProcessDamageResponse(DamageResponse d){}
 }
-public class EntityAlive:Entity {public DamageResponse lastDamageResponse;}
+public class EntityAlive:Entity {public DamageResponse lastDamageResponse;public EntityAlive entityThatKilledMe;}
 public class EntityZombie:EntityAlive {
  public ZombieClass EntityClass=new();public int NativeCalls;public bool NoCredit,CreditOther,Double,NoLoss;public Action DuringCredit;
  public override void ProcessDamageResponse(DamageResponse d){
@@ -181,4 +211,4 @@ public class ItemAction {}
 public class ItemActionMelee:ItemAction {}
 public class ItemActionDynamicMelee:ItemAction {}
 public static class BuffManager {public static readonly Dictionary<string,object> Buffs=new(){["buffMaryBladeButcherBreathAwardV1"]=new object()};public static object GetBuff(string s)=>Buffs.TryGetValue(s,out var val)?val:null;}
-public class EntityBuffs {public enum BuffStatus{Added};public bool Has;public int Issued;public bool HasBuff(string s)=>Has;public BuffStatus AddBuff(string s,bool _netSync){Issued++;Has=true;return BuffStatus.Added;}}
+public class EntityBuffs {public enum BuffStatus{Added};public bool Has;public int Issued;public HashSet<string> Opening=new();public bool HasBuff(string s)=>s.StartsWith("buffMaryBladeButcherKillSpeed")?Opening.Contains(s):Has;public BuffStatus AddBuff(string s,bool _netSync){if(s.StartsWith("buffMaryBladeButcherKillSpeed"))Opening.Add(s);else{Issued++;Has=true;}return BuffStatus.Added;}}

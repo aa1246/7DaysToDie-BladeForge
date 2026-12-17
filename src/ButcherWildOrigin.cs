@@ -14,7 +14,6 @@ namespace BladeForgeButcherResearch
         {
             internal readonly World World;
             internal readonly int Id;
-            internal readonly ButcherOpeningAnimal FirstHit=new();
             internal Origin(World world,int id){World=world;Id=id;}
         }
         static readonly ConditionalWeakTable<EntityAlive,Origin> origins=new();
@@ -73,6 +72,5 @@ namespace BladeForgeButcherResearch
             OriginalBiomeInstance.SameGeneration(world,origin.World,world.GetEntity(animal.entityId),animal,
                 origin.Id,animal.entityId)?origin:null;
 
-        internal static ButcherOpeningAnimal Opening(World world,EntityAlive animal)=>Find(world,animal)?.FirstHit;
     }
 }

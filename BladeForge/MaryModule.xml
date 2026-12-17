@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <MaryModule schema="1" id="MaryBladeForge" label="刀系锻造" scope="client" bridge="MaryBladeForge.Gameplay.MaryBridge">
+  <Status id="buffMaryBladeButcherKillSpeed" polarity="positive" effect="近战攻速 +10%，持续 5 秒" labelKey="maryBladeKillSpeedName"/>
   <Field id="HarvestWearReductionPercent" label="萨克斯刀纯屠宰耐久节省（固定）" type="number" default="15" min="0" max="15"/>
   <Field id="CombatProfilesIsolated" label="已隔离原版重击修正的刀具数" type="number" default="0" min="0" max="6"/>
   <Field id="CombatProfilesFallback" label="保留原版继承的兼容回退数" type="number" default="0" min="0" max="6"/>

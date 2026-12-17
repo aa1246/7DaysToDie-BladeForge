@@ -3,5 +3,7 @@
  <ItemGroup>
    <Compile Include="../../src/ButcherBreathMultiplayer.cs"/>
    <Compile Include="../../src/ButcherBreathRules.cs"/>
+   <Compile Include="../../src/ButcherOpening.cs"/>
+   <Compile Include="../../src/ButcherOpeningRules.cs"/>
  </ItemGroup>
 </Project>

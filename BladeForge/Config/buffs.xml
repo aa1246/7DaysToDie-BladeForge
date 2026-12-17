@@ -27,6 +27,17 @@
       <duration value="6"/>
     </buff>
     <!-- Inert host capability marker, not an applied effect. -->
+    <buff name="buffMaryBladeButcherKillSpeed" name_key="maryBladeKillSpeedName" description_key="maryBladeKillSpeedDesc" icon="ui_game_symbol_stress_enrage_zombies" hidden="false">
+      <stack_type value="ignore"/>
+      <duration value="5"/>
+      <effect_group>
+        <passive_effect name="AttacksPerMinute" operation="perc_add" value=".10" tags="melee"/>
+      </effect_group>
+    </buff>
+    <buff name="buffMaryBladeButcherKillSpeedCooldown" hidden="true" remove_on_death="false">
+      <stack_type value="ignore"/>
+      <duration value="20"/>
+    </buff>
     <buff name="buffMaryBladeButcherBleedRemoteV1" hidden="true">
       <stack_type value="ignore"/>
       <duration value="1"/>

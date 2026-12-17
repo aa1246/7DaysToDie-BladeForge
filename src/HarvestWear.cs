@@ -99,6 +99,8 @@ namespace MaryBladeForge.Gameplay
             try { CombatInheritanceHook.Install(); }
             catch (Exception ex) { Debug.LogWarning("[MaryBladeForge] Scoped combat inheritance unavailable: " + ex.Message); }
             bool guestBreath = false, retreatGuest = false, meal = false;
+            try { Debug.Log("[MaryBladeForge] Butcher kill speed I="+global::BladeForgeButcherResearch.ButcherOpening.TryInstall()); }
+            catch(Exception ex){ Debug.LogWarning("[MaryBladeForge] Butcher kill speed unavailable: "+ex.Message); }
             try
             {
                 guestBreath=global::BladeForgeButcherResearch.ButcherBreathMultiplayer.TryInstall();
@@ -150,9 +152,8 @@ namespace MaryBladeForge.Gameplay
             {
                 bool retreat = breath && retreatSpeed;
                 bool combo = breath && global::BladeForgeButcherResearch.ButcherCombo.TryInstall();
-                bool opening = global::BladeForgeButcherResearch.ButcherOpening.TryInstall(wild,breath);
                 bool bleed = global::BladeForgeButcherResearch.ButcherContinueBleed.TryInstall(breath&&combo,guestBreath);
-                Debug.Log($"[MaryBladeForge] Butcher local-host: I={opening}; II={bleed}; V={breath}; VI={retreat}; VII={combo}");
+                Debug.Log($"[MaryBladeForge] Butcher local-host: II={bleed}; V={breath}; VI={retreat}; VII={combo}");
             }
             catch (Exception ex)
             {
