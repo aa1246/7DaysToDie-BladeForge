@@ -6,6 +6,9 @@ on:
     paths: ['.github/workflows/bladeforge-v090rc36-publish.yml']
 permissions:
   contents: write
+concurrency:
+  group: bladeforge-rc36-art
+  cancel-in-progress: true
 jobs:
   release:
     if: github.repository == 'aa1246/7DaysToDie-BladeForge' && github.ref == 'refs/heads/master'
@@ -81,7 +84,7 @@ jobs:
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add BladeForge/Resources BladeForge/UIAtlases/ItemIconAtlas BladeForge/BladeForge.dll qa/verified-build.json
+          git add BladeForge/Resources BladeForge/UIAtlases/ItemIconAtlas BladeForge/BladeForge.dll
           if ! git diff --cached --quiet; then
             git commit -m "Build RC36 model assets and pin release provenance"
             git push origin HEAD:master
