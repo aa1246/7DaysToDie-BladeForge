@@ -78,7 +78,12 @@ namespace MaryBladeForge {
     foreach(var child in _instance.GetComponentsInChildren<Transform>(true)) {
      if(child.name!=profile.Mount)continue;
      var decoration=child.Find(profile.Marker);
-     if(decoration){if(_purpose==BlockShape.MeshPurpose.Hold)SeaxHeldMotion.Bind(_instance,decoration.gameObject);return;}
+     if(decoration){
+      if(_purpose==BlockShape.MeshPurpose.Hold)SeaxHeldMotion.Bind(_instance,decoration.gameObject);
+      BladeTassel.Add(decoration.gameObject,decoration.GetComponent<MeshRenderer>(),profile.Style,
+       profile.Materials[0].shader,profile.Model.bounds,_purpose==BlockShape.MeshPurpose.Hold);
+      return;
+     }
     }
     if(!FindStockVisual(_instance,profile,out stock,out var position,out var rotation,out float scale)) {
      SuppressStockItemVisual(_instance);
@@ -102,6 +107,8 @@ namespace MaryBladeForge {
     render.sortingLayerID=stock.sortingLayerID;
     render.sortingOrder=stock.sortingOrder;
     if(_purpose==BlockShape.MeshPurpose.Hold)SeaxHeldMotion.Bind(_instance,art);
+    BladeTassel.Add(art,render,profile.Style,profile.Materials[0].shader,profile.Model.bounds,
+      _purpose==BlockShape.MeshPurpose.Hold);
     mount.SetActive(true);
     // MeshRenderer disabling can affect animator-controlled components; use
     // only the drawing opt-out flag and leave all stock objects intact.
