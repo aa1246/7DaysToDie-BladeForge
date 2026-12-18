@@ -1,0 +1,102 @@
+name: Build and publish BladeForge 1.0.5
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: ['.github/workflows/bladeforge-v105-publish.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'aa1246/7DaysToDie-BladeForge' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: aa1246/7DaysToDie-BladeForge
+      TAG: v1.0.5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: true
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '8.0.413'
+      - name: Verify V3.5.0 Steam references and package mod only
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/blade-stock"
+          mkdir -p "$d/tool" "$d/home"
+          curl -fLsS --max-time 85 https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-linux-x64.zip -o "$d/cli.zip"
+          echo "a999dec66b4850fc961bd50366696d23c2d0fad7b18790e6a5647b2f19097a53  $d/cli.zip" | sha256sum -c
+          unzip -oq "$d/cli.zip" -d "$d/tool"
+          printf '%s\n' '7DaysToDieServer_Data/Managed/Assembly-CSharp.dll' '7DaysToDieServer_Data/Managed/UnityEngine.CoreModule.dll' 'Mods/0_TFP_Harmony/0Harmony.dll' 'Data/Config/items.xml' 'Data/Config/recipes.xml' 'Data/Config/progression.xml' 'Data/Config/Localization.csv' 'Data/Config/buffs.xml' 'Data/Config/loot.xml' 'Data/Config/XUi_InGame/windows.xml' 'Data/Config/XUi_InGame/templates.xml' > "$d/files.txt"
+          HOME="$d/home" XDG_DATA_HOME="$d/home" "$d/tool/DepotDownloader" -app 294420 -depot 294421 -manifest 8207512558601358294 -branch v3.5.0 -os windows -dir "$d/refs" -filelist "$d/files.txt" -max-downloads 4 -validate
+          game="$d/refs/7DaysToDieServer_Data/Managed"
+          harmony="$d/refs/Mods/0_TFP_Harmony/0Harmony.dll"
+          printf '%s  %s\n' 'e6a7ae967bc1138937fc3ea238bf04737597a8f361f08cba0503ada9b7b2864f' "$game/Assembly-CSharp.dll" '68d360251a7aea19cba74626d5e9d55e801c51dda1f4b153b5ba4825c19c9e35' "$game/UnityEngine.CoreModule.dll" 'c349e1a3fd13fa5a9facc9805a5e160161b14489f46f6bdd38202b8e124f78df' "$harmony" | sha256sum -c
+          GAME_MANAGED="$game" HARMONY_DLL="$harmony" DOTNET_SDK_ROOT="$(dirname "$(readlink -f "$(command -v dotnet)")")" bash build.sh
+          dotnet run -c Release --project tests/combat-inheritance/Checks.csproj -- "$d/refs/Data/Config/items.xml" BladeForge/Config/items.xml
+          dotnet run -c Release --project tests/native-map-contract/Checks.csproj -- "$game/Assembly-CSharp.dll"
+          git show v0.9.0-rc.43:BladeForge/Config/items.xml > "$d/previous-items.xml"
+          echo "5c9adb8c958bb5ceb1c5ec2ca32811c33089840339f0fea18ea50bc37d5ee120  $d/refs/Data/Config/recipes.xml" | sha256sum -c
+          python3 tests/check_post_machete.py "$d/refs/Data/Config" "$d/refs/Data/Config/recipes.xml" "$d/previous-items.xml"
+          bash tests/run_native_recipe_checks.sh "$game"
+          bash tests/run_native_blade_damage.sh "$game" "$d/refs/Data/Config/items.xml"
+          dotnet run -c Release --project tests/blade-art/Checks.csproj -- BladeForge/Resources
+          dotnet run -c Release --project tests/butcher-breath/Checks.csproj
+          dotnet run -c Release --project tests/butcher-breath-mp/Checks.csproj
+          dotnet run -c Release --project tests/butcher-map-mp/Checks.csproj
+          dotnet run -c Release --project tests/butcher-harvest/Checks.csproj
+          dotnet run -c Release --project tests/butcher-retreat/Checks.csproj
+          dotnet run -c Release --project tests/butcher-retreat-remote/Checks.csproj
+          dotnet run -c Release --project tests/butcher-combo/Checks.csproj
+          dotnet run -c Release --project tests/butcher-opening/Checks.csproj
+          dotnet run -c Release --project tests/butcher-bleed/Checks.csproj
+          dotnet run -c Release --project tests/butcher-meal/Checks.csproj
+          dotnet run -c Release --project tests/butcher-loot/Checks.csproj
+          python3 tests/verify_stock_corpse_tools.py "$d/refs/Data/Config"
+          python3 tests/verify_stock_meal.py "$d/refs/Data/Config"
+          python3 tests/verify_recipe_presentation.py "$d/refs/Data/Config"
+          python3 tools/write_player_blade_guide.py "$d/refs/Data/Config" --check
+          sha256sum BladeForge/BladeForge.dll
+          python3 tools/package.py
+          python3 tests/test_package_install_guide.py
+          mkdir -p "$d/previous"
+          for side in client server; do
+            file="BladeForge-v1.0.4-$side-PC-V3.5.0.zip"
+            curl -fLsS --retry 2 --max-time 90 "https://github.com/aa1246/7DaysToDie-BladeForge/releases/download/v1.0.4/$file" -o "$d/previous/$file"
+          done
+          python3 tests/check_approved_profile_release.py "$d/previous" dist
+          python3 tests/verify_session_status.py "$TAG" dist
+          echo "03469ffa5aed953a95d1e78a2fa12b60f7ed624ba435184d7831d3aacd349deb  $d/refs/Data/Config/loot.xml" | sha256sum -c
+          python3 tests/verify_stock_book_loot.py "$d/refs/Data/Config" dist
+      - name: Publish matching client and server install archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1 || gh api "repos/$GH_REPO/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            echo "The existing immutable version was preserved."
+            exit 1
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add BladeForge/BladeForge.dll
+          if ! git diff --cached --quiet; then
+            git commit -m "Build and verify v1.0.5 gameplay assembly"
+            git push origin HEAD:master
+          fi
+          target="$(git rev-parse HEAD)"
+          cd dist
+          client=BladeForge-v1.0.5-client-PC-V3.5.0.zip
+          server=BladeForge-v1.0.5-server-PC-V3.5.0.zip
+          sha256sum "$client" "$server" > SHA256SUMS.txt
+          cat > release-notes.md <<'NOTES'
+          Steam PC V3.5.0。按确认的侧面轮廓重建九把刀：刀尖、刀腹、护手与握柄比例均写进模型，背包图标同步更新。保留上一版独立材质与纹理，伤害、配方、掉落和刀系零件不变。
+          - 双端同版。客户端带模型和图标；专服包只含所需逻辑与配置。
+          - 已按原版程序集编译和离线检查；未实机逐项验证。
+          NOTES
+          gh release create "$TAG" "$client" "$server" SHA256SUMS.txt --target "$target" --title '刀系锻造 v1.0.5 · 九刀新轮廓' --notes-file release-notes.md --latest

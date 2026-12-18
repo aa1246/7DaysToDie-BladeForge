@@ -2,8 +2,7 @@
 
 在砍刀之后继续往上打。在工作台用「刀系零件」和锻钢等材料制作进阶刀：从萨克斯刀到唐风横刀，再试试善于伏击的弧背猎刀、距离更长的锯背长刀，或者重击最狠的宽刃斩刀。
 
-[九把刀重建外观预览](https://github.com/aa1246/7DaysToDie-BladeForge/blob/master/docs/九刀写实重制预览.jpg)（实际游戏资源的离线渲染，不是游戏截图）
-[弧背猎刀近景](https://github.com/aa1246/7DaysToDie-BladeForge/blob/master/docs/弧背猎刀近景.jpg)
+[九把刀的新轮廓与材质预览](https://github.com/aa1246/7DaysToDie-BladeForge/blob/master/docs/九刀定型预览.jpg)（实际游戏资源的离线渲染）
 
 ## 制作与搜刮
 
