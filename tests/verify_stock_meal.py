@@ -46,7 +46,10 @@ for name in ('meleeWpnBladeT1HuntingKnife','meleeWpnSpearT0StoneSpear','meleeWpn
 for name in ('meleeHandPlayer','meleeToolRepairT0StoneAxe','meleeToolTorch','gunBotT1JunkSledge','gunHandgunT1Pistol'):
     assert not eligible(tags(name)), name
 cost=(root/'src/ButcherAttackCost.cs').read_text()
-assert 'ItemActionRanged' not in cost and 'TryExecuteAction' not in cost
+# Ranged can feed volume I; it must never enter the set's nutrition charge.
+assert 'typeof(ItemActionRanged)?RangedMethod:ChargeMethod' in cost
+observe=cost.split('static void ObserveAttack',1)[1].split('static void Charge',1)[0]
+assert 'ButcherOpening.Attack(p)' in observe and 'Stats' not in observe and 'Charge(' not in observe
 assert 'Parse("melee,weapon")' in cost and 'Parse("tool,turretMelee,ranged")' in cost
 assert 'weapon.HasAllTags(MeleeWeapon)' in cost and 'weapon.HasAnyTags(Excluded)' in cost
 print("Melee weapon gate matches stock weapon/tool/fist/ranged tags on both nutrition and damage.")

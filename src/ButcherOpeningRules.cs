@@ -20,9 +20,32 @@ namespace BladeForgeButcherResearch
             where TKey : class where TValue : class => instances.GetValue(key,create);
     }
 
-    internal static class ButcherOpeningRules
+    // Only live expirations. Fixed size because the original buff stores its
+    // multiplier in a byte. No combat history, persistence or frame polling.
+    internal sealed class OpeningExpirations
     {
-        internal static bool Trigger(bool host,bool nativeKill,bool learned)
-            =>host&&nativeKill&&learned;
+        internal const int Limit=255;
+        internal const double Seconds=5d;
+        readonly double[] expiry=new double[Limit];
+        int head,count;
+        double last=double.NegativeInfinity;
+        internal void Clear(){head=count=0;last=double.NegativeInfinity;}
+        internal int CountAt(double now)
+        {
+            if(double.IsNaN(now)||double.IsInfinity(now)){Clear();return 0;}
+            if(now<last)Clear();
+            last=now;
+            while(count>0&&expiry[head]<=now){head=(head+1)%Limit;count--;}
+            return count;
+        }
+        internal bool Add(double now)
+        {
+            if(double.IsNaN(now)||double.IsInfinity(now))return false;
+            CountAt(now);
+            if(count==Limit)return false;
+            expiry[(head+count)%Limit]=now+Seconds;
+            count++;
+            return true;
+        }
     }
 }

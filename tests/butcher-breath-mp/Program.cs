@@ -109,54 +109,36 @@ static class QA
         Check(edited.Length==3&&edited[0].opcode==OpCodes.Ldarg_0&&edited[1].opcode==OpCodes.Ldarg_1&&edited[2].opcode==OpCodes.Call,
             "only the native damage call is routed, preserving its stack");
         Console.WriteLine(count+" existing stamina checks passed.");
-        int previous=count;
-        typeof(ButcherOpening).GetProperty(nameof(ButcherOpening.Enabled),BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,true);
+        Check(ButcherOpening.TryInstall(),"test native hooks installed");
         var hub=GameManager.Instance;var cm=ConnectionManager.Instance;
-        BuffManager.Buffs[ButcherOpening.Boost]=new object();
-        foreach(bool dedicated in new[]{false,true})
-        foreach(string outcome in new[]{"credit","notLearned","notDead","notOwner","replaced","noPeer","remoteWorld","editor","notServer"})
+        foreach(bool remote in new[]{false,true})for(int repeat=0;repeat<50;repeat++)
         {
-            cm.IsServer=outcome!="notServer";
-            var hunter=dedicated?new EntityPlayer{entityId=11,isEntityRemote=true}:new EntityPlayerLocal{entityId=11};
-            if(outcome=="notLearned")hunter.Progression.Value.Level=0;
-            var target=new EntityAlive{entityId=21,Health=outcome=="notDead"?20:0,entityThatKilledMe=outcome=="notOwner"?null:hunter};
-            var peer=new ClientInfo{entityId=11,loginDone=outcome!="noPeer",bAttachedToEntity=true};
-            cm.Clients.One=peer;
-            hub.World=new World{P=hunter,Other=outcome=="replaced"?new EntityAlive{entityId=21}:target,Remote=outcome=="remoteWorld",Editor=outcome=="editor"};
-            ButcherOpening.StockAward(hub,hunter,target);
-            bool grant=outcome=="credit"||!dedicated&&outcome=="noPeer";
-            Check(hunter.Buffs.Opening.Contains(ButcherOpening.Boost)==grant,outcome);
-            Check(peer.Sent==(dedicated&&grant?1:0),outcome+" sender");
-            var another=new EntityAlive{entityId=21,Health=target.Health,entityThatKilledMe=target.entityThatKilledMe};
-            if(outcome!="replaced")hub.World.Other=another;
-            ButcherOpening.StockAward(hub,hunter,another);
-            Check(peer.Sent==(dedicated&&grant?2:0),outcome+" next distinct kill");
+            var actor=new EntityPlayerLocal{entityId=11};
+            hub.World=actor.world=new World{P=actor,Remote=remote};
+            cm.IsServer=!remote;
+            ButcherMeal.Remote=false;
+            UnityEngine.Time.timeAsDouble=0;
+            if(remote){ButcherOpening.Attack(actor);Check(ButcherOpening.Count(actor)==0,"unadvertised remote world");}
+            ButcherMeal.Remote=true;
+            actor.Progression.Value.Level=0;
+            ButcherOpening.Attack(actor);Check(ButcherOpening.Count(actor)==0,"unread volume");
+            actor.Progression.Value.Level=1;
+            ButcherOpening.Attack(actor);
+            UnityEngine.Time.timeAsDouble=2;
+            ButcherOpening.Attack(actor);
+            Check(ButcherOpening.Count(actor)==2,"two actual attacks");
+            UnityEngine.Time.timeAsDouble=5;
+            var nativeMod=typeof(ButcherOpening).GetMethod("ApplyNativeCount",BindingFlags.NonPublic|BindingFlags.Static);
+            var args=new object[]{new BuffClass{ Name=ButcherOpening.Boost },actor,PassiveEffects.AttacksPerMinute,actor.Buffs.Stack};
+            Check((bool)nativeMod.Invoke(null,args)&&actor.Buffs.Stack.StackEffectMultiplier==1,"first expired despite later attack");
+            UnityEngine.Time.timeAsDouble=7;
+            Check(!(bool)nativeMod.Invoke(null,args)&&ButcherOpening.Count(actor)==0,"second expired at own boundary");
+            ButcherOpening.Attack(actor);
+            actor.Health=0;Check(ButcherOpening.Count(actor)==0,"death clears all layers");
         }
-        cm.IsServer=true;
-        Check(!ButcherOpening.StockBuff(new NetPackageAddRemoveBuff{buffName=ButcherOpening.Boost}),"boost cannot be supplied by inbound client state");
-        Check(!ButcherOpening.StockBuff(new NetPackageAddRemoveBuff{buffName="buffMaryBladeButcherKillSpeedCooldown"}),"cooldown cannot be supplied by inbound client state");
+        Check(!ButcherOpening.StockBuff(new NetPackageAddRemoveBuff{buffName=ButcherOpening.Boost}),"never accepts attack stacks from packets");
         Check(ButcherOpening.StockBuff(new NetPackageAddRemoveBuff{buffName=ButcherBreathMultiplayer.Credit}),"does not intercept V");
-        cm.IsServer=false;
-        Check(ButcherOpening.StockBuff(new NetPackageAddRemoveBuff{buffName=ButcherOpening.Boost}),"client accepts native host sync");
-        var flags=BindingFlags.Static|BindingFlags.NonPublic;
-        var beforeBoost=typeof(ButcherOpening).GetMethod("BeforeBoost",flags);
-        var afterBoost=typeof(ButcherOpening).GetMethod("AfterBoost",flags);
-        var boosts=new EntityBuffs();
-        for(int i=0;i<300;i++){
-            object[] args={boosts,ButcherOpening.Boost,false}; beforeBoost.Invoke(null,args);
-            boosts.MockApplyBoost();
-            afterBoost.Invoke(null,new object[]{boosts,ButcherOpening.Boost,args[2],EntityBuffs.BuffStatus.Added});
-            Check(boosts.Stack.StackEffectMultiplier==Math.Min(i+1,255)&&boosts.Stack.DurationInTicks==0,"new credited kill stacks and refreshes the timer");
-            boosts.Stack.DurationInTicks=20;
-        }
-        foreach(bool removed in new[]{false,true}){
-            boosts.Stack.Remove=removed; boosts.Stack.DurationInTicks=removed?10u:100u;
-            object[] args={boosts,ButcherOpening.Boost,false};beforeBoost.Invoke(null,args);
-            boosts.MockApplyBoost();
-            afterBoost.Invoke(null,new object[]{boosts,ButcherOpening.Boost,args[2],EntityBuffs.BuffStatus.Added});
-            Check(boosts.Stack.StackEffectMultiplier==1&&boosts.Stack.DurationInTicks==0&&!boosts.Stack.Remove,"expired stacks cannot survive a new chain");
-        }
-        Console.WriteLine((count-previous)+" actual kill-speed adapter checks passed.");
+        Console.WriteLine(count+" total native stamina and owning player's attack-speed adapter checks passed.");
     }
     static void CallBuff(NetPackageAddRemoveBuff packet,World w,EntityPlayerLocal p)
     {
@@ -178,9 +160,9 @@ namespace HarmonyLib {
  }}
 }
 namespace BladeForgeButcherResearch {
- internal static class ButcherMeal {internal static bool Remote;internal static bool HostEnablesRemote(string name)=>Remote&&name==ButcherBreathMultiplayer.Credit;}
+ internal static class ButcherMeal {internal static bool Remote;internal static bool HostEnablesRemote(string name)=>Remote&&(name==ButcherBreathMultiplayer.Credit||name==ButcherOpening.RemoteRules);}
 }
-public class GameManager {public static GameManager Instance=new();public World World;
+public class GameManager {public static bool IsDedicatedServer;public static GameManager Instance=new();public World World;
  public void AwardKill(EntityAlive killer,EntityAlive target)=>ButcherBreathMultiplayer.StockCredit(killer,target);
 }
 public class World {public EntityPlayer P;public EntityZombie Z;public EntityAlive Other;public bool Remote,Editor;
@@ -229,4 +211,18 @@ public class ItemActionMelee:ItemAction {}
 public class ItemActionDynamicMelee:ItemAction {}
 public static class BuffManager {public static readonly Dictionary<string,object> Buffs=new(){["buffMaryBladeButcherBreathAwardV2"]=new object()};public static object GetBuff(string s)=>Buffs.TryGetValue(s,out var val)?val:null;}
 public class BuffValue { public bool Remove,Finished;public uint DurationInTicks; public int StackEffectMultiplier; }
-public class EntityBuffs {public BuffValue Stack;public BuffValue GetBuff(string s)=>Stack;public void MockApplyBoost(){Stack??=new BuffValue();Stack.StackEffectMultiplier=Math.Min(255,Stack.StackEffectMultiplier+1);}public enum BuffStatus{Added};public bool Has;public int Issued;public HashSet<string> Opening=new();public bool HasBuff(string s)=>s.StartsWith("buffMaryBladeButcherKillSpeed")?Opening.Contains(s):Has;public BuffStatus AddBuff(string s,bool _netSync){if(s.StartsWith("buffMaryBladeButcherKillSpeed"))Opening.Add(s);else{Issued++;Has=true;}return BuffStatus.Added;}}
+public class EntityBuffs {public BuffValue Stack;public BuffValue GetBuff(string s)=>Stack;
+ public enum BuffStatus{Added};public bool Has;public int Issued;public bool HasBuff(string s)=>Has;
+ public BuffStatus AddBuff(string s,bool _netSync){
+   if(s==ButcherOpening.Boost){Stack??=new BuffValue();return BuffStatus.Added;}
+   Issued++;Has=true;return BuffStatus.Added;
+ }
+}
+namespace UnityEngine {public static class Time {public static double timeAsDouble;}}
+public enum PassiveEffects{AttacksPerMinute}
+public class BuffClass {public string Name;public void ModifyValue(){}public void GetModifiedValueData(){}}
+public static class ModEvents {
+ public struct SPlayerSpawnedInWorldData {public bool IsLocalPlayer;}
+ public delegate void Spawn(ref SPlayerSpawnedInWorldData data);
+ public static class PlayerSpawnedInWorld {public static void RegisterHandler(Spawn h){}}
+}

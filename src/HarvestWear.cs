@@ -99,8 +99,8 @@ namespace MaryBladeForge.Gameplay
             try { CombatInheritanceHook.Install(); }
             catch (Exception ex) { Debug.LogWarning("[MaryBladeForge] Scoped combat inheritance unavailable: " + ex.Message); }
             bool guestBreath = false, retreatGuest = false, meal = false;
-            try { Debug.Log("[MaryBladeForge] Butcher kill speed I="+global::BladeForgeButcherResearch.ButcherOpening.TryInstall()); }
-            catch(Exception ex){ Debug.LogWarning("[MaryBladeForge] Butcher kill speed unavailable: "+ex.Message); }
+            try { Debug.Log("[MaryBladeForge] Butcher attack speed I="+global::BladeForgeButcherResearch.ButcherOpening.TryInstall()); }
+            catch(Exception ex){ Debug.LogWarning("[MaryBladeForge] Butcher attack speed unavailable: "+ex.Message); }
             try
             {
                 guestBreath=global::BladeForgeButcherResearch.ButcherBreathMultiplayer.TryInstall();
@@ -167,7 +167,7 @@ namespace MaryBladeForge.Gameplay
             {
                 meal = global::BladeForgeButcherResearch.ButcherMeal.TryInstall();
                 int cost=global::BladeForgeButcherResearch.ButcherAttackCost.TryInstall();
-                Debug.Log($"[MaryBladeForge] Butcher melee-weapon cost sites={cost}/2");
+                Debug.Log($"[MaryBladeForge] Butcher attack witness sites={cost}/3");
                 Debug.Log($"[MaryBladeForge] Butcher local-host set bonus={meal}");
             }
             catch (Exception ex) { Debug.LogWarning("[MaryBladeForge] Butcher set bonus unavailable: " + ex.Message); }
@@ -209,11 +209,11 @@ namespace MaryBladeForge.Gameplay
         }
         public static string ReadHudStatusParameters(string id)
         {
-            if(id!="buffMaryBladeButcherKillSpeed")return null;
+            if(id!=global::BladeForgeButcherResearch.ButcherOpening.Boost)return null;
             var p=GameManager.Instance?.World?.GetPrimaryPlayer();
-            var active=p?.Buffs?.GetBuff(id);
-            if(active==null || active.Remove || active.Finished)return null;
-            return "近战攻速 +"+(active.StackEffectMultiplier*10).ToString(System.Globalization.CultureInfo.InvariantCulture)+"%";
+            int count=global::BladeForgeButcherResearch.ButcherOpening.Count(p);
+            if(count<=0)return null;
+            return "近战攻速 +"+(count*10).ToString(System.Globalization.CultureInfo.InvariantCulture)+"%";
         }
         public static bool CanEdit() => false;
         public static void Apply(Dictionary<string,string> settings) => throw new InvalidOperationException("刀系锻造的这组状态仅供查看。");

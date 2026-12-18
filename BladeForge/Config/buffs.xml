@@ -30,7 +30,11 @@
       <duration value="1"/>
     </buff>
     <!-- Inert host capability marker, not an applied effect. -->
-    <buff name="buffMaryBladeButcherKillSpeed" name_key="maryBladeKillSpeedName" description_key="maryBladeKillSpeedDesc" icon="ui_game_symbol_stress_enrage_zombies" hidden="false" remove_on_death="true">
+    <buff name="buffMaryBladeButcherOpeningRemoteV1" hidden="true">
+      <stack_type value="ignore"/>
+      <duration value="1"/>
+    </buff>
+    <buff name="buffMaryBladeButcherAttackSpeed" name_key="maryBladeKillSpeedName" description_key="maryBladeKillSpeedDesc" icon="ui_game_symbol_stress_enrage_zombies" hidden="false" remove_on_death="true">
       <stack_type value="effect"/>
       <duration value="5"/>
       <effect_group>
