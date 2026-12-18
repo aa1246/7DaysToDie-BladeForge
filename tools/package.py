@@ -21,6 +21,7 @@ client_entries={
     'BladeForge/Config/recipes.xml',
     'BladeForge/Config/progression.xml',
     'BladeForge/Config/Localization.csv',
+    'BladeForge/Config/XUi_InGame/windows.xml',
     'BladeForge/Resources/Seax.mse',
     'BladeForge/Resources/Tanto.mse',
     'BladeForge/Resources/ClearingMachete.mse',

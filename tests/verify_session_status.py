@@ -25,19 +25,15 @@ source = (root / loc).read_bytes()
 rows = list(csv.DictReader(io.StringIO(source.decode('utf-8'))))
 by_key = {r['Key']: r for r in rows}
 assert len(by_key) == len(rows)
-for key in ('skillMaryBladeButcherDesc','skillMaryBladeButcherLongDesc'):
-    for lang,text_marker in [('english','All seven volumes and the set'),('schinese','七卷与套装均有同版联机实现'),('tchinese','七卷與套裝均有同版連線實作')]:
-        assert text_marker in by_key[key][lang], (key,lang)
-        assert '只在本地主机' not in by_key[key][lang]
-for vol in range(1, 8):
-    for key in (f'maryBladeButcherRead{vol:02d}Desc',
-                f'perkMaryBladeButcher{vol:02d}Desc',
-                f'perkMaryBladeButcher{vol:02d}LongDesc'):
-        row = by_key[key]
-        assert None not in row, key
-        flags = ('matching BladeForge builds', '支持联机', '支援連線')
-        for lang, flag in zip(('english','schinese','tchinese'), flags):
-            assert flag in row[lang], (key, lang)
+book_keys=['skillMaryBladeButcherDesc','skillMaryBladeButcherLongDesc']
+for vol in range(1,8):
+    book_keys.extend((f'maryBladeButcherRead{vol:02d}Desc',f'perkMaryBladeButcher{vol:02d}Desc',f'perkMaryBladeButcher{vol:02d}LongDesc'))
+for key in book_keys:
+    row=by_key[key]
+    assert None not in row and all(row[lang].strip() for lang in ('english','schinese','tchinese')), key
+    for lang in ('schinese','tchinese'):
+        assert not any(word in row[lang] for word in ('原版','同版','联机','連線','客户端','客戶端')), (key,lang)
+    assert 'matching BladeForge builds' not in row['english'], key
 for side in ('client','server'):
     archives = list(Path(sys.argv[2]).glob(f'BladeForge-v*-{side}-PC-V3.5.0.zip'))
     assert len(archives) == 1

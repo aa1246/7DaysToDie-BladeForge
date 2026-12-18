@@ -143,6 +143,8 @@ namespace MaryBladeForge.Gameplay
                 Debug.LogWarning("[MaryBladeForge] Butcher hooks unavailable: " + ex.Message);
             }
 
+            try { RecipeUnlockPresentation.TryInstall(); }
+            catch(Exception ex){Debug.LogWarning("[MaryBladeForge] Recipe unlock row unavailable: "+ex.Message);}
             bool retreatSpeed = false;
             try
             {
