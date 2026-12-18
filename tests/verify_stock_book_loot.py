@@ -27,7 +27,9 @@ def verify(xml, available, weight):
     assert all(e.attrib.keys() == {"name"} for e in parent.findall("item"))
 
     overlay = E.fromstring(xml)
-    assert overlay.tag == "configs" and len(overlay) == 2
+    assert overlay.tag == "configs"
+    overlay = [p for p in overlay if p.get("xpath") == "/lootcontainers/lootgroup[@name='perkBooks']"]
+    assert len(overlay) == 2
     insert, append = overlay
     assert insert.tag == "insertBefore" and append.tag == "append" and len(insert) == len(append) == 1
     for patch in overlay:

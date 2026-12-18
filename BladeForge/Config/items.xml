@@ -8,10 +8,52 @@
       <property name="UnlockedBy" value="craftingBlades,craftingWorkstations" />
       <property name="Stacknumber" value="1" />
       <property name="EconomicValue" value="425" />
+      <stats>
+        <stat name="EntityDamage" value="0,0,1,0,.1" />
+        <stat name="BlockDamage" value="0,0,1,0,.1" />
+        <stat name="AttacksPerMinute" value="0,0,1,0,.02" />
+        <stat name="StaminaLoss" value="0,0,1,-.01,0" />
+        <stat name="DegradationMax" value="0,0,1,0,.1" />
+        <stat name="EntityDamage" value="1,0,.3,.1,.5" />
+        <stat name="BlockDamage" value="1,0,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="1,0,.3,.02,.1" />
+        <stat name="StaminaLoss" value="1,0,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="1,0,.3,.1,.5" />
+        <stat name="EntityDamage" value="2,10,.3,.1,.5" />
+        <stat name="BlockDamage" value="2,10,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="2,10,.3,.02,.1" />
+        <stat name="StaminaLoss" value="2,10,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="2,10,.3,.1,.5" />
+        <stat name="EntityDamage" value="3,11,.3,.1,.5" />
+        <stat name="BlockDamage" value="3,11,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="3,11,.3,.02,.1" />
+        <stat name="StaminaLoss" value="3,11,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="3,11,.3,.1,.5" />
+        <stat name="EntityDamage" value="4,12,.3,.1,.5" />
+        <stat name="BlockDamage" value="4,12,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="4,12,.3,.02,.1" />
+        <stat name="StaminaLoss" value="4,12,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="4,12,.3,.1,.5" />
+        <stat name="EntityDamage" value="5,14,.3,.1,.5" />
+        <stat name="BlockDamage" value="5,14,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="5,14,.3,.02,.1" />
+        <stat name="StaminaLoss" value="5,14,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="5,14,.3,.1,.5" />
+        <stat name="EntityDamage" value="6,16,.3,.1,.5" />
+        <stat name="BlockDamage" value="6,16,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="6,16,.3,.02,.1" />
+        <stat name="StaminaLoss" value="6,16,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="6,16,.3,.1,.5" />
+        <stat name="EntityDamage" value="6,20,.3,.5,.7" />
+        <stat name="BlockDamage" value="6,20,.3,.5,.7" />
+        <stat name="AttacksPerMinute" value="6,20,.3,.1,.2" />
+        <stat name="StaminaLoss" value="6,20,.3,-.1,-.05" />
+        <stat name="DegradationMax" value="6,20,.3,.5,.7" />
+      </stats>
       <effect_group name="Mary Seax / attack profile">
-        <passive_effect name="EntityDamage" operation="base_set" value="31.5" tags="primary" />
-        <passive_effect name="EntityDamage" operation="base_set" value="66" tags="secondary" />
-        <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts" />
+        <passive_effect name="EntityDamage" operation="base_set" value="45" tags="primary" />
+        <passive_effect name="EntityDamage" operation="base_set" value="81" tags="secondary" />
+        <passive_effect name="EntityDamage" operation="perc_add" value=".1,.5" tier="2,6" tags="perkDeepCuts" />
         <passive_effect name="BlockDamage" operation="base_set" value="9" tags="primary" />
         <passive_effect name="BlockDamage" operation="base_set" value="18" tags="secondary" />
         <passive_effect name="AttacksPerMinute" operation="base_set" value="166.666665" tags="primary" />
@@ -31,10 +73,52 @@
       <property name="Stacknumber" value="1" />
       <property name="EconomicValue" value="600" />
       <property name="UnlockedBy" value="craftingBlades,craftingWorkstations" />
+      <stats>
+        <stat name="EntityDamage" value="0,0,1,0,.1" />
+        <stat name="BlockDamage" value="0,0,1,0,.1" />
+        <stat name="AttacksPerMinute" value="0,0,1,0,.02" />
+        <stat name="StaminaLoss" value="0,0,1,-.01,0" />
+        <stat name="DegradationMax" value="0,0,1,0,.1" />
+        <stat name="EntityDamage" value="1,0,.3,.1,.5" />
+        <stat name="BlockDamage" value="1,0,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="1,0,.3,.02,.1" />
+        <stat name="StaminaLoss" value="1,0,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="1,0,.3,.1,.5" />
+        <stat name="EntityDamage" value="2,10,.3,.1,.5" />
+        <stat name="BlockDamage" value="2,10,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="2,10,.3,.02,.1" />
+        <stat name="StaminaLoss" value="2,10,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="2,10,.3,.1,.5" />
+        <stat name="EntityDamage" value="3,11,.3,.1,.5" />
+        <stat name="BlockDamage" value="3,11,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="3,11,.3,.02,.1" />
+        <stat name="StaminaLoss" value="3,11,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="3,11,.3,.1,.5" />
+        <stat name="EntityDamage" value="4,12,.3,.1,.5" />
+        <stat name="BlockDamage" value="4,12,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="4,12,.3,.02,.1" />
+        <stat name="StaminaLoss" value="4,12,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="4,12,.3,.1,.5" />
+        <stat name="EntityDamage" value="5,14,.3,.1,.5" />
+        <stat name="BlockDamage" value="5,14,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="5,14,.3,.02,.1" />
+        <stat name="StaminaLoss" value="5,14,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="5,14,.3,.1,.5" />
+        <stat name="EntityDamage" value="6,16,.3,.1,.5" />
+        <stat name="BlockDamage" value="6,16,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="6,16,.3,.02,.1" />
+        <stat name="StaminaLoss" value="6,16,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="6,16,.3,.1,.5" />
+        <stat name="EntityDamage" value="6,20,.3,.5,.7" />
+        <stat name="BlockDamage" value="6,20,.3,.5,.7" />
+        <stat name="AttacksPerMinute" value="6,20,.3,.1,.2" />
+        <stat name="StaminaLoss" value="6,20,.3,-.1,-.05" />
+        <stat name="DegradationMax" value="6,20,.3,.5,.7" />
+      </stats>
       <effect_group name="Mary Tanto / attack profile">
-        <passive_effect name="EntityDamage" operation="base_set" value="34.5" tags="primary" />
-        <passive_effect name="EntityDamage" operation="base_set" value="69" tags="secondary" />
-        <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts" />
+        <passive_effect name="EntityDamage" operation="base_set" value="46" tags="primary" />
+        <passive_effect name="EntityDamage" operation="base_set" value="83" tags="secondary" />
+        <passive_effect name="EntityDamage" operation="perc_add" value=".1,.5" tier="2,6" tags="perkDeepCuts" />
         <passive_effect name="BlockDamage" operation="base_set" value="7.5" tags="primary" />
         <passive_effect name="BlockDamage" operation="base_set" value="15" tags="secondary" />
         <passive_effect name="DamageModifier" operation="perc_add" value="0.525" tags="organic" />
@@ -54,10 +138,52 @@
       <property name="Stacknumber" value="1" />
       <property name="EconomicValue" value="790" />
       <property name="UnlockedBy" value="craftingBlades,craftingWorkstations" />
+      <stats>
+        <stat name="EntityDamage" value="0,0,1,0,.1" />
+        <stat name="BlockDamage" value="0,0,1,0,.1" />
+        <stat name="AttacksPerMinute" value="0,0,1,0,.02" />
+        <stat name="StaminaLoss" value="0,0,1,-.01,0" />
+        <stat name="DegradationMax" value="0,0,1,0,.1" />
+        <stat name="EntityDamage" value="1,0,.3,.1,.5" />
+        <stat name="BlockDamage" value="1,0,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="1,0,.3,.02,.1" />
+        <stat name="StaminaLoss" value="1,0,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="1,0,.3,.1,.5" />
+        <stat name="EntityDamage" value="2,10,.3,.1,.5" />
+        <stat name="BlockDamage" value="2,10,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="2,10,.3,.02,.1" />
+        <stat name="StaminaLoss" value="2,10,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="2,10,.3,.1,.5" />
+        <stat name="EntityDamage" value="3,11,.3,.1,.5" />
+        <stat name="BlockDamage" value="3,11,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="3,11,.3,.02,.1" />
+        <stat name="StaminaLoss" value="3,11,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="3,11,.3,.1,.5" />
+        <stat name="EntityDamage" value="4,12,.3,.1,.5" />
+        <stat name="BlockDamage" value="4,12,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="4,12,.3,.02,.1" />
+        <stat name="StaminaLoss" value="4,12,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="4,12,.3,.1,.5" />
+        <stat name="EntityDamage" value="5,14,.3,.1,.5" />
+        <stat name="BlockDamage" value="5,14,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="5,14,.3,.02,.1" />
+        <stat name="StaminaLoss" value="5,14,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="5,14,.3,.1,.5" />
+        <stat name="EntityDamage" value="6,16,.3,.1,.5" />
+        <stat name="BlockDamage" value="6,16,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="6,16,.3,.02,.1" />
+        <stat name="StaminaLoss" value="6,16,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="6,16,.3,.1,.5" />
+        <stat name="EntityDamage" value="6,20,.3,.5,.7" />
+        <stat name="BlockDamage" value="6,20,.3,.5,.7" />
+        <stat name="AttacksPerMinute" value="6,20,.3,.1,.2" />
+        <stat name="StaminaLoss" value="6,20,.3,-.1,-.05" />
+        <stat name="DegradationMax" value="6,20,.3,.5,.7" />
+      </stats>
       <effect_group name="Mary Clearing Machete / attack profile">
-        <passive_effect name="EntityDamage" operation="base_set" value="36" tags="primary" />
-        <passive_effect name="EntityDamage" operation="base_set" value="73.5" tags="secondary" />
-        <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts" />
+        <passive_effect name="EntityDamage" operation="base_set" value="47" tags="primary" />
+        <passive_effect name="EntityDamage" operation="base_set" value="85" tags="secondary" />
+        <passive_effect name="EntityDamage" operation="perc_add" value=".1,.5" tier="2,6" tags="perkDeepCuts" />
         <passive_effect name="BlockDamage" operation="base_set" value="7.5" tags="primary" />
         <passive_effect name="BlockDamage" operation="base_set" value="15" tags="secondary" />
         <passive_effect name="DamageModifier" operation="perc_add" value="0.75" tags="organic" />
@@ -77,10 +203,52 @@
       <property name="Stacknumber" value="1" />
       <property name="EconomicValue" value="1010" />
       <property name="UnlockedBy" value="craftingBlades,craftingWorkstations" />
+      <stats>
+        <stat name="EntityDamage" value="0,0,1,0,.1" />
+        <stat name="BlockDamage" value="0,0,1,0,.1" />
+        <stat name="AttacksPerMinute" value="0,0,1,0,.02" />
+        <stat name="StaminaLoss" value="0,0,1,-.01,0" />
+        <stat name="DegradationMax" value="0,0,1,0,.1" />
+        <stat name="EntityDamage" value="1,0,.3,.1,.5" />
+        <stat name="BlockDamage" value="1,0,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="1,0,.3,.02,.1" />
+        <stat name="StaminaLoss" value="1,0,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="1,0,.3,.1,.5" />
+        <stat name="EntityDamage" value="2,10,.3,.1,.5" />
+        <stat name="BlockDamage" value="2,10,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="2,10,.3,.02,.1" />
+        <stat name="StaminaLoss" value="2,10,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="2,10,.3,.1,.5" />
+        <stat name="EntityDamage" value="3,11,.3,.1,.5" />
+        <stat name="BlockDamage" value="3,11,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="3,11,.3,.02,.1" />
+        <stat name="StaminaLoss" value="3,11,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="3,11,.3,.1,.5" />
+        <stat name="EntityDamage" value="4,12,.3,.1,.5" />
+        <stat name="BlockDamage" value="4,12,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="4,12,.3,.02,.1" />
+        <stat name="StaminaLoss" value="4,12,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="4,12,.3,.1,.5" />
+        <stat name="EntityDamage" value="5,14,.3,.1,.5" />
+        <stat name="BlockDamage" value="5,14,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="5,14,.3,.02,.1" />
+        <stat name="StaminaLoss" value="5,14,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="5,14,.3,.1,.5" />
+        <stat name="EntityDamage" value="6,16,.3,.1,.5" />
+        <stat name="BlockDamage" value="6,16,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="6,16,.3,.02,.1" />
+        <stat name="StaminaLoss" value="6,16,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="6,16,.3,.1,.5" />
+        <stat name="EntityDamage" value="6,20,.3,.5,.7" />
+        <stat name="BlockDamage" value="6,20,.3,.5,.7" />
+        <stat name="AttacksPerMinute" value="6,20,.3,.1,.2" />
+        <stat name="StaminaLoss" value="6,20,.3,-.1,-.05" />
+        <stat name="DegradationMax" value="6,20,.3,.5,.7" />
+      </stats>
       <effect_group name="Mary Bowie / attack profile">
-        <passive_effect name="EntityDamage" operation="base_set" value="39" tags="primary" />
-        <passive_effect name="EntityDamage" operation="base_set" value="78" tags="secondary" />
-        <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts" />
+        <passive_effect name="EntityDamage" operation="base_set" value="48" tags="primary" />
+        <passive_effect name="EntityDamage" operation="base_set" value="87" tags="secondary" />
+        <passive_effect name="EntityDamage" operation="perc_add" value=".1,.5" tier="2,6" tags="perkDeepCuts" />
         <passive_effect name="BlockDamage" operation="base_set" value="7.5" tags="primary" />
         <passive_effect name="BlockDamage" operation="base_set" value="15" tags="secondary" />
         <passive_effect name="DamageModifier" operation="perc_add" value="0.75" tags="organic" />
@@ -100,10 +268,52 @@
       <property name="Stacknumber" value="1" />
       <property name="EconomicValue" value="1420" />
       <property name="UnlockedBy" value="craftingBlades,craftingWorkstations" />
+      <stats>
+        <stat name="EntityDamage" value="0,0,1,0,.1" />
+        <stat name="BlockDamage" value="0,0,1,0,.1" />
+        <stat name="AttacksPerMinute" value="0,0,1,0,.02" />
+        <stat name="StaminaLoss" value="0,0,1,-.01,0" />
+        <stat name="DegradationMax" value="0,0,1,0,.1" />
+        <stat name="EntityDamage" value="1,0,.3,.1,.5" />
+        <stat name="BlockDamage" value="1,0,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="1,0,.3,.02,.1" />
+        <stat name="StaminaLoss" value="1,0,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="1,0,.3,.1,.5" />
+        <stat name="EntityDamage" value="2,10,.3,.1,.5" />
+        <stat name="BlockDamage" value="2,10,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="2,10,.3,.02,.1" />
+        <stat name="StaminaLoss" value="2,10,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="2,10,.3,.1,.5" />
+        <stat name="EntityDamage" value="3,11,.3,.1,.5" />
+        <stat name="BlockDamage" value="3,11,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="3,11,.3,.02,.1" />
+        <stat name="StaminaLoss" value="3,11,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="3,11,.3,.1,.5" />
+        <stat name="EntityDamage" value="4,12,.3,.1,.5" />
+        <stat name="BlockDamage" value="4,12,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="4,12,.3,.02,.1" />
+        <stat name="StaminaLoss" value="4,12,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="4,12,.3,.1,.5" />
+        <stat name="EntityDamage" value="5,14,.3,.1,.5" />
+        <stat name="BlockDamage" value="5,14,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="5,14,.3,.02,.1" />
+        <stat name="StaminaLoss" value="5,14,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="5,14,.3,.1,.5" />
+        <stat name="EntityDamage" value="6,16,.3,.1,.5" />
+        <stat name="BlockDamage" value="6,16,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="6,16,.3,.02,.1" />
+        <stat name="StaminaLoss" value="6,16,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="6,16,.3,.1,.5" />
+        <stat name="EntityDamage" value="6,20,.3,.5,.7" />
+        <stat name="BlockDamage" value="6,20,.3,.5,.7" />
+        <stat name="AttacksPerMinute" value="6,20,.3,.1,.2" />
+        <stat name="StaminaLoss" value="6,20,.3,-.1,-.05" />
+        <stat name="DegradationMax" value="6,20,.3,.5,.7" />
+      </stats>
       <effect_group name="Mary Kukri / attack profile">
-        <passive_effect name="EntityDamage" operation="base_set" value="42" tags="primary" />
-        <passive_effect name="EntityDamage" operation="base_set" value="84" tags="secondary" />
-        <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts" />
+        <passive_effect name="EntityDamage" operation="base_set" value="49" tags="primary" />
+        <passive_effect name="EntityDamage" operation="base_set" value="90" tags="secondary" />
+        <passive_effect name="EntityDamage" operation="perc_add" value=".1,.5" tier="2,6" tags="perkDeepCuts" />
         <passive_effect name="BlockDamage" operation="base_set" value="7.5" tags="primary" />
         <passive_effect name="BlockDamage" operation="base_set" value="15" tags="secondary" />
         <passive_effect name="DamageModifier" operation="perc_add" value="0.75" tags="organic" />
@@ -123,10 +333,52 @@
       <property name="Stacknumber" value="1" />
       <property name="EconomicValue" value="1840" />
       <property name="UnlockedBy" value="craftingBlades,craftingWorkstations" />
+      <stats>
+        <stat name="EntityDamage" value="0,0,1,0,.1" />
+        <stat name="BlockDamage" value="0,0,1,0,.1" />
+        <stat name="AttacksPerMinute" value="0,0,1,0,.02" />
+        <stat name="StaminaLoss" value="0,0,1,-.01,0" />
+        <stat name="DegradationMax" value="0,0,1,0,.1" />
+        <stat name="EntityDamage" value="1,0,.3,.1,.5" />
+        <stat name="BlockDamage" value="1,0,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="1,0,.3,.02,.1" />
+        <stat name="StaminaLoss" value="1,0,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="1,0,.3,.1,.5" />
+        <stat name="EntityDamage" value="2,10,.3,.1,.5" />
+        <stat name="BlockDamage" value="2,10,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="2,10,.3,.02,.1" />
+        <stat name="StaminaLoss" value="2,10,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="2,10,.3,.1,.5" />
+        <stat name="EntityDamage" value="3,11,.3,.1,.5" />
+        <stat name="BlockDamage" value="3,11,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="3,11,.3,.02,.1" />
+        <stat name="StaminaLoss" value="3,11,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="3,11,.3,.1,.5" />
+        <stat name="EntityDamage" value="4,12,.3,.1,.5" />
+        <stat name="BlockDamage" value="4,12,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="4,12,.3,.02,.1" />
+        <stat name="StaminaLoss" value="4,12,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="4,12,.3,.1,.5" />
+        <stat name="EntityDamage" value="5,14,.3,.1,.5" />
+        <stat name="BlockDamage" value="5,14,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="5,14,.3,.02,.1" />
+        <stat name="StaminaLoss" value="5,14,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="5,14,.3,.1,.5" />
+        <stat name="EntityDamage" value="6,16,.3,.1,.5" />
+        <stat name="BlockDamage" value="6,16,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="6,16,.3,.02,.1" />
+        <stat name="StaminaLoss" value="6,16,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="6,16,.3,.1,.5" />
+        <stat name="EntityDamage" value="6,20,.3,.5,.7" />
+        <stat name="BlockDamage" value="6,20,.3,.5,.7" />
+        <stat name="AttacksPerMinute" value="6,20,.3,.1,.2" />
+        <stat name="StaminaLoss" value="6,20,.3,-.1,-.05" />
+        <stat name="DegradationMax" value="6,20,.3,.5,.7" />
+      </stats>
       <effect_group name="Mary Tang / attack profile">
-        <passive_effect name="EntityDamage" operation="base_set" value="45" tags="primary" />
-        <passive_effect name="EntityDamage" operation="base_set" value="90" tags="secondary" />
-        <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts" />
+        <passive_effect name="EntityDamage" operation="base_set" value="50" tags="primary" />
+        <passive_effect name="EntityDamage" operation="base_set" value="94" tags="secondary" />
+        <passive_effect name="EntityDamage" operation="perc_add" value=".1,.5" tier="2,6" tags="perkDeepCuts" />
         <passive_effect name="BlockDamage" operation="base_set" value="7.5" tags="primary" />
         <passive_effect name="BlockDamage" operation="base_set" value="15" tags="secondary" />
         <passive_effect name="DamageModifier" operation="perc_add" value="0.75" tags="organic" />
@@ -146,10 +398,52 @@
       <property name="Stacknumber" value="1" />
       <property name="EconomicValue" value="600" />
       <property name="UnlockedBy" value="craftingBlades,craftingWorkstations" />
+      <stats>
+        <stat name="EntityDamage" value="0,0,1,0,.1" />
+        <stat name="BlockDamage" value="0,0,1,0,.1" />
+        <stat name="AttacksPerMinute" value="0,0,1,0,.02" />
+        <stat name="StaminaLoss" value="0,0,1,-.01,0" />
+        <stat name="DegradationMax" value="0,0,1,0,.1" />
+        <stat name="EntityDamage" value="1,0,.3,.1,.5" />
+        <stat name="BlockDamage" value="1,0,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="1,0,.3,.02,.1" />
+        <stat name="StaminaLoss" value="1,0,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="1,0,.3,.1,.5" />
+        <stat name="EntityDamage" value="2,10,.3,.1,.5" />
+        <stat name="BlockDamage" value="2,10,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="2,10,.3,.02,.1" />
+        <stat name="StaminaLoss" value="2,10,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="2,10,.3,.1,.5" />
+        <stat name="EntityDamage" value="3,11,.3,.1,.5" />
+        <stat name="BlockDamage" value="3,11,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="3,11,.3,.02,.1" />
+        <stat name="StaminaLoss" value="3,11,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="3,11,.3,.1,.5" />
+        <stat name="EntityDamage" value="4,12,.3,.1,.5" />
+        <stat name="BlockDamage" value="4,12,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="4,12,.3,.02,.1" />
+        <stat name="StaminaLoss" value="4,12,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="4,12,.3,.1,.5" />
+        <stat name="EntityDamage" value="5,14,.3,.1,.5" />
+        <stat name="BlockDamage" value="5,14,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="5,14,.3,.02,.1" />
+        <stat name="StaminaLoss" value="5,14,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="5,14,.3,.1,.5" />
+        <stat name="EntityDamage" value="6,16,.3,.1,.5" />
+        <stat name="BlockDamage" value="6,16,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="6,16,.3,.02,.1" />
+        <stat name="StaminaLoss" value="6,16,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="6,16,.3,.1,.5" />
+        <stat name="EntityDamage" value="6,20,.3,.5,.7" />
+        <stat name="BlockDamage" value="6,20,.3,.5,.7" />
+        <stat name="AttacksPerMinute" value="6,20,.3,.1,.2" />
+        <stat name="StaminaLoss" value="6,20,.3,-.1,-.05" />
+        <stat name="DegradationMax" value="6,20,.3,.5,.7" />
+      </stats>
       <effect_group name="Mary Tanto / attack profile">
-        <passive_effect name="EntityDamage" operation="base_set" value="46" tags="primary" />
-        <passive_effect name="EntityDamage" operation="base_set" value="89" tags="secondary" />
-        <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts" />
+        <passive_effect name="EntityDamage" operation="base_set" value="51" tags="primary" />
+        <passive_effect name="EntityDamage" operation="base_set" value="92" tags="secondary" />
+        <passive_effect name="EntityDamage" operation="perc_add" value=".1,.5" tier="2,6" tags="perkDeepCuts" />
         <passive_effect name="BlockDamage" operation="base_set" value="8" tags="primary" />
         <passive_effect name="BlockDamage" operation="base_set" value="16" tags="secondary" />
         <passive_effect name="DamageModifier" operation="perc_add" value="0.525" tags="organic" />
@@ -174,10 +468,52 @@
       <property name="Stacknumber" value="1" />
       <property name="EconomicValue" value="1840" />
       <property name="UnlockedBy" value="craftingBlades,craftingWorkstations" />
+      <stats>
+        <stat name="EntityDamage" value="0,0,1,0,.1" />
+        <stat name="BlockDamage" value="0,0,1,0,.1" />
+        <stat name="AttacksPerMinute" value="0,0,1,0,.02" />
+        <stat name="StaminaLoss" value="0,0,1,-.01,0" />
+        <stat name="DegradationMax" value="0,0,1,0,.1" />
+        <stat name="EntityDamage" value="1,0,.3,.1,.5" />
+        <stat name="BlockDamage" value="1,0,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="1,0,.3,.02,.1" />
+        <stat name="StaminaLoss" value="1,0,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="1,0,.3,.1,.5" />
+        <stat name="EntityDamage" value="2,10,.3,.1,.5" />
+        <stat name="BlockDamage" value="2,10,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="2,10,.3,.02,.1" />
+        <stat name="StaminaLoss" value="2,10,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="2,10,.3,.1,.5" />
+        <stat name="EntityDamage" value="3,11,.3,.1,.5" />
+        <stat name="BlockDamage" value="3,11,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="3,11,.3,.02,.1" />
+        <stat name="StaminaLoss" value="3,11,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="3,11,.3,.1,.5" />
+        <stat name="EntityDamage" value="4,12,.3,.1,.5" />
+        <stat name="BlockDamage" value="4,12,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="4,12,.3,.02,.1" />
+        <stat name="StaminaLoss" value="4,12,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="4,12,.3,.1,.5" />
+        <stat name="EntityDamage" value="5,14,.3,.1,.5" />
+        <stat name="BlockDamage" value="5,14,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="5,14,.3,.02,.1" />
+        <stat name="StaminaLoss" value="5,14,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="5,14,.3,.1,.5" />
+        <stat name="EntityDamage" value="6,16,.3,.1,.5" />
+        <stat name="BlockDamage" value="6,16,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="6,16,.3,.02,.1" />
+        <stat name="StaminaLoss" value="6,16,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="6,16,.3,.1,.5" />
+        <stat name="EntityDamage" value="6,20,.3,.5,.7" />
+        <stat name="BlockDamage" value="6,20,.3,.5,.7" />
+        <stat name="AttacksPerMinute" value="6,20,.3,.1,.2" />
+        <stat name="StaminaLoss" value="6,20,.3,-.1,-.05" />
+        <stat name="DegradationMax" value="6,20,.3,.5,.7" />
+      </stats>
       <effect_group name="Mary Tang / attack profile">
-        <passive_effect name="EntityDamage" operation="base_set" value="48" tags="primary" />
-        <passive_effect name="EntityDamage" operation="base_set" value="93" tags="secondary" />
-        <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts" />
+        <passive_effect name="EntityDamage" operation="base_set" value="53" tags="primary" />
+        <passive_effect name="EntityDamage" operation="base_set" value="96" tags="secondary" />
+        <passive_effect name="EntityDamage" operation="perc_add" value=".1,.5" tier="2,6" tags="perkDeepCuts" />
         <passive_effect name="BlockDamage" operation="base_set" value="9" tags="primary" />
         <passive_effect name="BlockDamage" operation="base_set" value="18" tags="secondary" />
         <passive_effect name="DamageModifier" operation="perc_add" value="1.05" tags="organic" />
@@ -197,10 +533,52 @@
       <property name="Stacknumber" value="1" />
       <property name="EconomicValue" value="1420" />
       <property name="UnlockedBy" value="craftingBlades,craftingWorkstations" />
+      <stats>
+        <stat name="EntityDamage" value="0,0,1,0,.1" />
+        <stat name="BlockDamage" value="0,0,1,0,.1" />
+        <stat name="AttacksPerMinute" value="0,0,1,0,.02" />
+        <stat name="StaminaLoss" value="0,0,1,-.01,0" />
+        <stat name="DegradationMax" value="0,0,1,0,.1" />
+        <stat name="EntityDamage" value="1,0,.3,.1,.5" />
+        <stat name="BlockDamage" value="1,0,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="1,0,.3,.02,.1" />
+        <stat name="StaminaLoss" value="1,0,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="1,0,.3,.1,.5" />
+        <stat name="EntityDamage" value="2,10,.3,.1,.5" />
+        <stat name="BlockDamage" value="2,10,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="2,10,.3,.02,.1" />
+        <stat name="StaminaLoss" value="2,10,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="2,10,.3,.1,.5" />
+        <stat name="EntityDamage" value="3,11,.3,.1,.5" />
+        <stat name="BlockDamage" value="3,11,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="3,11,.3,.02,.1" />
+        <stat name="StaminaLoss" value="3,11,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="3,11,.3,.1,.5" />
+        <stat name="EntityDamage" value="4,12,.3,.1,.5" />
+        <stat name="BlockDamage" value="4,12,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="4,12,.3,.02,.1" />
+        <stat name="StaminaLoss" value="4,12,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="4,12,.3,.1,.5" />
+        <stat name="EntityDamage" value="5,14,.3,.1,.5" />
+        <stat name="BlockDamage" value="5,14,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="5,14,.3,.02,.1" />
+        <stat name="StaminaLoss" value="5,14,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="5,14,.3,.1,.5" />
+        <stat name="EntityDamage" value="6,16,.3,.1,.5" />
+        <stat name="BlockDamage" value="6,16,.3,.1,.5" />
+        <stat name="AttacksPerMinute" value="6,16,.3,.02,.1" />
+        <stat name="StaminaLoss" value="6,16,.3,-.5,-.1" />
+        <stat name="DegradationMax" value="6,16,.3,.1,.5" />
+        <stat name="EntityDamage" value="6,20,.3,.5,.7" />
+        <stat name="BlockDamage" value="6,20,.3,.5,.7" />
+        <stat name="AttacksPerMinute" value="6,20,.3,.1,.2" />
+        <stat name="StaminaLoss" value="6,20,.3,-.1,-.05" />
+        <stat name="DegradationMax" value="6,20,.3,.5,.7" />
+      </stats>
       <effect_group name="Mary Kukri / attack profile">
-        <passive_effect name="EntityDamage" operation="base_set" value="50" tags="primary" />
+        <passive_effect name="EntityDamage" operation="base_set" value="56" tags="primary" />
         <passive_effect name="EntityDamage" operation="base_set" value="105" tags="secondary" />
-        <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts" />
+        <passive_effect name="EntityDamage" operation="perc_add" value=".1,.5" tier="2,6" tags="perkDeepCuts" />
         <passive_effect name="BlockDamage" operation="base_set" value="10" tags="primary" />
         <passive_effect name="BlockDamage" operation="base_set" value="20" tags="secondary" />
         <passive_effect name="DamageModifier" operation="perc_add" value="0.75" tags="organic" />
@@ -351,5 +729,6 @@
   <append xpath="/items/item[@name='meleeWpnBladeT3MacheteParts']">
     <property name="UnlockedBy" value="craftingBlades,craftingWorkstations" />
     <property name="DescriptionKey" value="maryBladePartsDesc" />
+    <property name="CustomIcon" value="maryBladeParts" />
   </append>
 </configs>

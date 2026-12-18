@@ -92,8 +92,9 @@ num=lambda v:tuple(Decimal(x) for x in v.split(','))
 for id,e in old.items():
     x,y=rows(e),rows(weapons[id])
     for k,value in y.items():
+        if k[0]=="EntityDamage":continue  # v1.0.1 raises this independently to the native machete floor
         if (k[0] in scaled and k[2]=='base_set') or k[:2]==('DamageModifier','organic'):
             assert num(value)==tuple(v*Decimal('1.5') for v in num(x.get(k) or hunter[k])),(id,k,value)
         elif k in x:
             assert num(x[k])==num(value),(id,k)
-print('Verified nine post-machete gates, all stock material floors, original parts loot and one +50% baseline rule on each original blade.')
+print('Verified nine post-machete gates, all stock material floors, original parts loot and retained non-damage +50% rules on each original blade.')

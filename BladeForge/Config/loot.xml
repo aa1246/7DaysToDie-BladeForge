@@ -52,4 +52,21 @@
     <!-- Weight of one seven-volume series; normal book abundance still governs the parent. -->
     <item group="maryBladeButcherPerkBooks" prob="7" count="1"/>
   </append>
+  <!-- One late-game entry in the native melee pool, not a parallel roll. -->
+  <insertBefore xpath="/lootcontainers/lootgroup[@name='groupWeaponsT2_Melee']">
+    <lootgroup name="maryBladeLateGameMelee" count="1" loot_quality_template="QLTemplateT2">
+      <item name="maryBladeSeax" prob="1.4"/>
+      <item name="maryBladeTanto" prob="1.3"/>
+      <item name="maryBladeClearingMachete" prob="1.2"/>
+      <item name="maryBladeBowie" prob="1"/>
+      <item name="maryBladeKukri" prob=".85"/>
+      <item name="maryBladeTang" prob=".70"/>
+      <item name="maryBladeArcback" prob=".60"/>
+      <item name="maryBladeSawback" prob=".50"/>
+      <item name="maryBladeBroadcleaver" prob=".40"/>
+    </lootgroup>
+  </insertBefore>
+  <append xpath="/lootcontainers/lootgroup[@name='groupWeaponsT2_Melee']">
+    <item group="maryBladeLateGameMelee" loot_prob_template="ProbT3" prob="0"/>
+  </append>
 </configs>
