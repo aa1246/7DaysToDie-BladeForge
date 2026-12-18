@@ -107,14 +107,18 @@ namespace MaryBladeForge.Gameplay
                 Debug.Log($"[MaryBladeForge] Butcher guest V={guestBreath}");
             }
             catch(Exception ex) { Debug.LogWarning("[MaryBladeForge] Butcher guest V unavailable: " + ex.Message); }
-            try { Debug.Log("[MaryBladeForge] Butcher guest IV-map="+global::BladeForgeButcherResearch.ButcherMapMultiplayer.TryInstall()); }
-            catch(Exception ex){ Debug.LogWarning("[MaryBladeForge] Butcher guest IV-map unavailable: "+ex.Message); }
+            try { Debug.Log("[MaryBladeForge] Butcher guest III-map="+global::BladeForgeButcherResearch.ButcherMapMultiplayer.TryInstall()); }
+            catch(Exception ex){ Debug.LogWarning("[MaryBladeForge] Butcher guest III-map unavailable: "+ex.Message); }
             bool wild = false, breath = false;
             try { wild = global::BladeForgeButcherResearch.ButcherWildOrigin.TryInstall(); }
             catch (Exception ex) { Debug.LogWarning("[MaryBladeForge] Wild-spawn witness unavailable: " + ex.Message); }
             global::BladeForgeButcherResearch.ButcherEntityMultiplayer.Install(guestBreath,wild);
+            try { bool loot=global::BladeForgeButcherResearch.ButcherLoot.TryInstall(); Debug.Log($"[MaryBladeForge] Butcher IV-loot={loot}"); }
+            catch (Exception ex) { Debug.LogWarning("[MaryBladeForge] Butcher IV loot unavailable: " + ex.Message); }
             if (GameManager.IsDedicatedServer)
             {
+                // No server-side personal buff, but prevent client attempts to send it.
+                global::BladeForgeButcherResearch.ButcherRetreat.TryInstall();
                 global::BladeForgeButcherResearch.ButcherContinueBleed.TryInstall(false,guestBreath);
                 global::BladeForgeButcherResearch.ButcherSessionStatus.Install(guestBreath, false, false);
                 return;
@@ -130,7 +134,7 @@ namespace MaryBladeForge.Gameplay
                     () => butcherRoll.Next(1, 11));
                 global::BladeForgeButcherResearch.ButcherSessionStatus.EntityGuestReady = ready.entity;
                 global::BladeForgeButcherResearch.ButcherSessionStatus.MeatGuestReady = ready.receipt;
-                Debug.Log($"[MaryBladeForge] Butcher local-host: IV-entity={ready.entity}; IV-block={ready.block}; III={ready.receipt && wild}");
+                Debug.Log($"[MaryBladeForge] Butcher local-host: III-entity={ready.entity}; III-block={ready.block}; III-wild={ready.receipt && wild}");
             }
             catch (Exception ex)
             {
@@ -140,17 +144,16 @@ namespace MaryBladeForge.Gameplay
             bool retreatSpeed = false;
             try
             {
-                // Remote VI receives its own stock accepted-strike witness. Only local-host VI
-                // depends on the shared local melee witness. Both paths require the speed hook.
+                // VI observes actual accepted damage on the owning client in both play modes.
                 retreatSpeed = global::BladeForgeButcherResearch.ButcherRetreat.TryInstall();
                 retreatGuest = retreatSpeed && global::BladeForgeButcherResearch.ButcherRetreatRemote.TryInstall();
-                Debug.Log($"[MaryBladeForge] Butcher guest VI={retreatGuest}; speed-hook={retreatSpeed}");
+                Debug.Log($"[MaryBladeForge] Butcher guest VI={retreatGuest}; damage-hook={retreatSpeed}");
             }
             catch (Exception ex) { Debug.LogWarning("[MaryBladeForge] Butcher guest VI unavailable: " + ex.Message); }
 
             try
             {
-                bool retreat = breath && retreatSpeed;
+                bool retreat = retreatSpeed;
                 bool combo = breath && global::BladeForgeButcherResearch.ButcherCombo.TryInstall();
                 bool bleed = global::BladeForgeButcherResearch.ButcherContinueBleed.TryInstall(breath&&combo,guestBreath);
                 Debug.Log($"[MaryBladeForge] Butcher local-host: II={bleed}; V={breath}; VI={retreat}; VII={combo}");
@@ -163,6 +166,8 @@ namespace MaryBladeForge.Gameplay
             try
             {
                 meal = global::BladeForgeButcherResearch.ButcherMeal.TryInstall();
+                int cost=global::BladeForgeButcherResearch.ButcherAttackCost.TryInstall();
+                Debug.Log($"[MaryBladeForge] Butcher attack cost sites={cost}/3");
                 Debug.Log($"[MaryBladeForge] Butcher local-host set bonus={meal}");
             }
             catch (Exception ex) { Debug.LogWarning("[MaryBladeForge] Butcher set bonus unavailable: " + ex.Message); }
@@ -201,6 +206,14 @@ namespace MaryBladeForge.Gameplay
                 ["CombatProfilesIsolated"] = state.isolated.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 ["CombatProfilesFallback"] = state.fallback.ToString(System.Globalization.CultureInfo.InvariantCulture)
             };
+        }
+        public static string ReadHudStatusParameters(string id)
+        {
+            if(id!="buffMaryBladeButcherKillSpeed")return null;
+            var p=GameManager.Instance?.World?.GetPrimaryPlayer();
+            var active=p?.Buffs?.GetBuff(id);
+            if(active==null || active.Remove || active.Finished)return null;
+            return "近战攻速 +"+(active.StackEffectMultiplier*10).ToString(System.Globalization.CultureInfo.InvariantCulture)+"%";
         }
         public static bool CanEdit() => false;
         public static void Apply(Dictionary<string,string> settings) => throw new InvalidOperationException("刀系锻造的这组状态仅供查看。");

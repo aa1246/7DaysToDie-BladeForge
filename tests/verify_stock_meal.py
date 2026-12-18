@@ -1,14 +1,14 @@
-"""Check the food allowlist against original Steam V3.5 items and the native digestion pipeline."""
-import re
+"""Check native food tags and the V3.5 digestion pipeline."""
 import sys
 from pathlib import Path
 from xml.etree import ElementTree as E
 root = Path(__file__).resolve().parents[1]
 original = Path(sys.argv[1])
-source=(root/"src/ButcherMealRules.cs").read_text().split("Cooked = ",1)[1].split("};",1)[0]
-meals = re.findall(r'"(food\w+)"',source)
-assert len(meals)==len(set(meals))==12
 items=E.parse(original/"items.xml")
+meals=("foodGrilledMeat","foodMeatStew","foodBaconAndEggs","foodCropYuccaFruit","foodRawMeat")
+for name in meals:
+    assert "food" in items.find(f"./item[@name='{name}']/property[@name='Tags']").get('value').split(',')
+assert "food" not in items.find("./item[@name='drinkJarBeer']/property[@name='Tags']").get('value').split(',')
 for name in meals:
     stock=items.find(f"./item[@name='{name}']")
     events=stock.findall("./effect_group/triggered_effect[@trigger='onSelfPrimaryActionEnd']")
@@ -22,7 +22,11 @@ assert any(e.get("action")=="AddBuff" and e.get("buff")=="buffHealFood" for e in
 native=buffs.find("./buff[@name='buffHealFood']")
 assert native.find("display_value").get("value")=="$foodAmountAdd"
 assert any(e.get("action")=="ModifyStats" and e.get("stat")=="food" and e.get("operation")=="add" for e in native.iter("triggered_effect"))
-cooldown=E.parse(root/"BladeForge/Config/buffs.xml").find("./append/buff")
-assert cooldown.get("hidden")=="true" and cooldown.find("duration").get("value")=="120"
-assert cooldown.find("stack_type").get("value")=="ignore" and not list(cooldown.iter("effect_group"))
-print(f"{len(meals)} exact native cooked-meal additions and stock digestion verified")
+cfg=E.parse(root/"BladeForge/Config/buffs.xml")
+assert cfg.find(".//buff[@name='buffMaryBladeButcherMealCooldown']") is None
+assert cfg.find(".//buff[@name='buffMaryBladeButcherMealRemoteV2']").get("hidden")=="true"
+progression=E.parse(root/"BladeForge/Config/progression.xml")
+rules=[g for g in progression.iter('effect_group') if g.find("passive_effect[@name='EntityDamage'][@value='0.10'][@tags='melee']") is not None]
+assert len(rules)==1
+assert {e.get('progression_name') for e in rules[0].findall('requirement')}=={f"perkMaryBladeButcher{i:02d}" for i in range(1,7)}
+print("Native food tags and digestion rules verified; no meal cooldown; seven-volume melee set gate present.")

@@ -14,7 +14,7 @@ namespace BladeForgeButcherResearch
     internal static class ButcherBreathMultiplayer
     {
         const string HookId="aa1246.mary.bladeforge.butcher.breath.multiplayer";
-        internal const string Credit="buffMaryBladeButcherBreathAwardV1";
+        internal const string Credit="buffMaryBladeButcherBreathAwardV2";
         const string Book="perkMaryBladeButcher05";
         static readonly MethodInfo Native=AccessTools.DeclaredMethod(typeof(Entity),nameof(Entity.ProcessDamageResponse),new[]{typeof(DamageResponse)});
         static readonly MethodInfo Wrapped=AccessTools.DeclaredMethod(typeof(ButcherBreathMultiplayer),nameof(ObserveNative));
@@ -91,7 +91,7 @@ namespace BladeForgeButcherResearch
         static bool Melee(ItemAction action)=>action is ItemActionMelee || action is ItemActionDynamicMelee;
 
         // Use the host-visible original player progression, with no new
-        // client request, before issuing a private six-second cooldown token.
+        // client request, before issuing a private immediate notification.
         static bool HasReadBook(EntityPlayer player)=>
             player?.Progression?.GetProgressionValue(Book)?.Level==1;
 
@@ -141,7 +141,7 @@ namespace BladeForgeButcherResearch
                 if(frame==null||frame.Credits!=1||!InCurrentWorld(w)||frame.Before<=0||
                     !frame.Target.IsDead()||frame.Target.Health>0||frame.Player.IsDead()||
                     !ReferenceEquals(w.GetEntity(frame.Player.entityId),frame.Player)||!HasReadBook(frame.Player)||frame.Player.Buffs==null||
-                    frame.Player.Buffs.HasBuff(Credit)||BuffManager.Buffs==null||BuffManager.GetBuff(Credit)==null)return;
+                    BuffManager.Buffs==null||BuffManager.GetBuff(Credit)==null)return;
                 var recipient=ConnectionManager.Instance?.Clients.ForEntityId(frame.Player.entityId);
                 if(!ReferenceEquals(recipient,frame.Sender)||!recipient.loginDone||!recipient.bAttachedToEntity)return;
                 if(frame.Player.Buffs.AddBuff(Credit,_netSync:false)!=EntityBuffs.BuffStatus.Added)return;
@@ -165,7 +165,7 @@ namespace BladeForgeButcherResearch
             if(ConnectionManager.Instance?.IsServer==true)return false;
             try
             {
-                if(__instance.adding&&Guest(__0,__instance.entityId) is EntityPlayerLocal p&&!p.Buffs.HasBuff(Credit))
+                if(__instance.adding&&Guest(__0,__instance.entityId) is EntityPlayerLocal p)
                     __state=p;
             }
             catch {}
@@ -178,11 +178,11 @@ namespace BladeForgeButcherResearch
                 p.isEntityRemote||p.IsDead()||p.Buffs==null)return null;
             return p;
         }
-        internal static void AfterBuff(World __0,EntityPlayerLocal __state)
+        internal static void AfterBuff(World __0,EntityPlayerLocal __state,bool __runOriginal=true)
         {
             try
             {
-                if(__state==null||!ReferenceEquals(Guest(__0,__state.entityId),__state)||
+                if(!__runOriginal||__state==null||!ReferenceEquals(Guest(__0,__state.entityId),__state)||
                     !__state.Buffs.HasBuff(Credit)||
                     !HasReadBook(__state))return;
                 if(ButcherBreathRules.TryGain(__state.Stamina,__state.GetMaxStamina(),out var newStamina))

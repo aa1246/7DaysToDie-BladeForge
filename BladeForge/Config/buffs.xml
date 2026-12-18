@@ -1,13 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configs>
   <append xpath="/buffs">
-    <!-- Native timed cooldown only. No update effects, saved ledger or user-facing duplicate icon. -->
-    <buff name="buffMaryBladeButcherMealCooldown" hidden="true" remove_on_death="false">
-      <stack_type value="ignore"/>
-      <duration value="120"/>
-    </buff>
     <!-- This definition is not applied to entities. The host's real synced buffs.xml advertises the personal meal rule. -->
-    <buff name="buffMaryBladeButcherMealRemoteV1" hidden="true">
+    <buff name="buffMaryBladeButcherMealRemoteV2" hidden="true">
       <stack_type value="ignore"/>
       <duration value="1"/>
     </buff>
@@ -15,46 +10,46 @@
     <buff name="buffMaryBladeButcherRetreatActive" name_key="maryBladeRetreatStatusName" description_key="maryBladeRetreatStatusDesc" icon="ui_game_symbol_stress_enrage_zombies" hidden="false" remove_on_death="true">
       <stack_type value="replace"/>
       <duration value="3"/>
+      <effect_group>
+        <passive_effect name="RunSpeed" operation="perc_add" value=".12"/>
+        <passive_effect name="AttributeLevel" operation="base_add" value="1" tags="attStrength"/>
+      </effect_group>
     </buff>
-    <buff name="buffMaryBladeButcherRetreatRemoteV1" hidden="true">
+    <buff name="buffMaryBladeButcherRetreatRemoteV2" hidden="true">
       <stack_type value="ignore"/>
       <duration value="1"/>
     </buff>
     <!-- Inert opt-in for VII. Comes from the currently connected host; nobody applies it. -->
-    <buff name="buffMaryBladeButcherComboRemoteV1" hidden="true">
+    <buff name="buffMaryBladeButcherComboRemoteV2" hidden="true">
       <stack_type value="ignore"/>
       <duration value="1"/>
     </buff>
-    <!-- Native one-shot host acknowledgement and 6s cooldown; no progression or instant effect in saved buff data. -->
-    <buff name="buffMaryBladeButcherBreathAwardV1" hidden="true">
-      <stack_type value="ignore"/>
-      <duration value="6"/>
+    <!-- Native one-shot host acknowledgement; no progression or instant effect in saved buff data. -->
+    <buff name="buffMaryBladeButcherBreathAwardV2" hidden="true" remove_on_death="true">
+      <stack_type value="replace"/>
+      <duration value="1"/>
     </buff>
     <!-- Inert host capability marker, not an applied effect. -->
-    <buff name="buffMaryBladeButcherKillSpeed" name_key="maryBladeKillSpeedName" description_key="maryBladeKillSpeedDesc" icon="ui_game_symbol_stress_enrage_zombies" hidden="false">
-      <stack_type value="ignore"/>
+    <buff name="buffMaryBladeButcherKillSpeed" name_key="maryBladeKillSpeedName" description_key="maryBladeKillSpeedDesc" icon="ui_game_symbol_stress_enrage_zombies" hidden="false" remove_on_death="true">
+      <stack_type value="effect"/>
       <duration value="5"/>
       <effect_group>
         <passive_effect name="AttacksPerMinute" operation="perc_add" value=".10" tags="melee"/>
       </effect_group>
     </buff>
-    <buff name="buffMaryBladeButcherKillSpeedCooldown" hidden="true" remove_on_death="false">
-      <stack_type value="ignore"/>
-      <duration value="20"/>
-    </buff>
-    <buff name="buffMaryBladeButcherBleedRemoteV1" hidden="true">
+    <buff name="buffMaryBladeButcherBleedRemoteV2" hidden="true">
       <stack_type value="ignore"/>
       <duration value="1"/>
     </buff>
-    <buff name="buffMaryBladeButcherMeatRemoteV1" hidden="true">
+    <buff name="buffMaryBladeButcherMeatRemoteV2" hidden="true">
       <stack_type value="ignore"/>
       <duration value="1"/>
     </buff>
-    <buff name="buffMaryBladeButcherEntityRemoteV1" hidden="true">
+    <buff name="buffMaryBladeButcherEntityRemoteV2" hidden="true">
       <stack_type value="ignore"/>
       <duration value="1"/>
     </buff>
-    <buff name="buffMaryBladeButcherMapRemoteV1" hidden="true">
+    <buff name="buffMaryBladeButcherMapRemoteV2" hidden="true">
       <stack_type value="ignore"/>
       <duration value="1"/>
     </buff>

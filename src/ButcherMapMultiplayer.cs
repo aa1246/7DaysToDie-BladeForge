@@ -11,7 +11,7 @@ using UnityEngine;
 namespace BladeForgeButcherResearch;
 internal static class ButcherMapMultiplayer
 {
-    internal const string Marker="buffMaryBladeButcherMapRemoteV1";
+    internal const string Marker="buffMaryBladeButcherMapRemoteV2";
     const string PatchId="aa1246.mary.bladeforge.butcher.map.remote";
     static readonly ConditionalWeakTable<ClientInfo,ButcherMapReceipt> Receipts=new();
     static readonly System.Random Material=new();

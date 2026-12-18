@@ -10,7 +10,7 @@ namespace BladeForgeButcherResearch
     internal static class ButcherCombo
     {
         internal const string Book="perkMaryBladeButcher07";
-        internal const string RemoteRules="buffMaryBladeButcherComboRemoteV1";
+        internal const string RemoteRules="buffMaryBladeButcherComboRemoteV2";
         const string Id="aa1246.mary.bladeforge.butcher.v07";
         const string SlotHookId="aa1246.mary.bladeforge.butcher.v07.slot";
         static readonly Stopwatch time=Stopwatch.StartNew();
@@ -182,7 +182,7 @@ namespace BladeForgeButcherResearch
         }
         internal static void EndHit(Ticket t,bool confirmed)
         {
-            if(t!=null&&t.SlotRevision==t.Rules.SlotRevision)t.Rules.Finish(t.Heavy,t.At,t.Extra,confirmed);
+            if(t!=null&&t.SlotRevision==t.Rules.SlotRevision)t.Rules.Finish(t.Heavy,t.At,confirmed);
         }
     }
 }

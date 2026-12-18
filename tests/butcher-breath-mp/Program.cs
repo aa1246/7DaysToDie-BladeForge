@@ -35,7 +35,7 @@ static class QA
         Check(z.NativeCalls==2&&p.Buffs.Issued==1,"dead target cannot yield another reward");
         (w,p,z,packet,data)=Setup();p.Buffs.Has=true;
         ButcherBreathMultiplayer.ObserveNative(z,data,packet,w);
-        Check(z.IsDead()&&p.Buffs.Issued==0,"second kill during cooldown still native, no extra reward");
+        Check(z.IsDead()&&p.Buffs.Issued==1,"another native kill can be credited immediately");
         (w,p,z,packet,data)=Setup(); data.Strength=3;
         ButcherBreathMultiplayer.ObserveNative(z,data,packet,w);
         Check(z.Health==2&&p.Buffs.Issued==0,"nonlethal");
@@ -88,9 +88,8 @@ static class QA
         Check(guest.Stamina==100,"+12 capped to max");
         guest.Stamina=50;
         CallBuff(credit,w,guest);
-        Check(guest.Stamina==50,"same buff packet while active never repeats grant");
-        guest.Buffs.Has=false;CallBuff(credit,w,guest);
-        Check(guest.Stamina==62,"new native credit grants 12");
+        Check(guest.Stamina==62,"next authenticated native credit still grants during the hidden marker lifetime");
+        p.Buffs.Has=false;
         guest.Buffs.Has=false;guest.Progression.Value.Level=0;CallBuff(credit,w,guest);
         Check(guest.Stamina==62,"book still required on actual player");
         guest.Buffs.Has=false;guest.Progression.Value.Level=1;ButcherMeal.Remote=false;CallBuff(credit,w,guest);
@@ -102,8 +101,8 @@ static class QA
         ButcherBreathMultiplayer.AfterBuff(w,before);
         Check(guest.Stamina==62,"unapplied native buff cannot grant");
         // Loaded buff is inert: a reload does not call the credit receipt.
-        guest.Buffs.Has=true;CallBuff(credit,w,guest);
-        Check(guest.Stamina==62,"saved marker + repeat does not grant");
+        guest.Buffs.Has=true;ButcherBreathMultiplayer.AfterBuff(w,guest,false);
+        Check(guest.Stamina==62,"saved marker without a new authenticated notification is inert");
         var native=typeof(Entity).GetMethod(nameof(Entity.ProcessDamageResponse));
         var hit=new CodeInstruction(OpCodes.Callvirt,native);
         var edited=ButcherBreathMultiplayer.Rewrite(new[]{hit}).ToArray();
@@ -114,14 +113,12 @@ static class QA
         typeof(ButcherOpening).GetProperty(nameof(ButcherOpening.Enabled),BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,true);
         var hub=GameManager.Instance;var cm=ConnectionManager.Instance;
         BuffManager.Buffs[ButcherOpening.Boost]=new object();
-        BuffManager.Buffs[ButcherOpening.Cooldown]=new object();
         foreach(bool dedicated in new[]{false,true})
-        foreach(string outcome in new[]{"credit","notLearned","notDead","notOwner","replaced","noPeer","remoteWorld","editor","notServer","activeCooldown"})
+        foreach(string outcome in new[]{"credit","notLearned","notDead","notOwner","replaced","noPeer","remoteWorld","editor","notServer"})
         {
             cm.IsServer=outcome!="notServer";
             var hunter=dedicated?new EntityPlayer{entityId=11,isEntityRemote=true}:new EntityPlayerLocal{entityId=11};
             if(outcome=="notLearned")hunter.Progression.Value.Level=0;
-            if(outcome=="activeCooldown")hunter.Buffs.Opening.Add(ButcherOpening.Cooldown);
             var target=new EntityAlive{entityId=21,Health=outcome=="notDead"?20:0,entityThatKilledMe=outcome=="notOwner"?null:hunter};
             var peer=new ClientInfo{entityId=11,loginDone=outcome!="noPeer",bAttachedToEntity=true};
             cm.Clients.One=peer;
@@ -130,15 +127,35 @@ static class QA
             bool grant=outcome=="credit"||!dedicated&&outcome=="noPeer";
             Check(hunter.Buffs.Opening.Contains(ButcherOpening.Boost)==grant,outcome);
             Check(peer.Sent==(dedicated&&grant?1:0),outcome+" sender");
-            ButcherOpening.StockAward(hub,hunter,target);
-            Check(peer.Sent==(dedicated&&grant?1:0),outcome+" no repeat");
+            var another=new EntityAlive{entityId=21,Health=target.Health,entityThatKilledMe=target.entityThatKilledMe};
+            if(outcome!="replaced")hub.World.Other=another;
+            ButcherOpening.StockAward(hub,hunter,another);
+            Check(peer.Sent==(dedicated&&grant?2:0),outcome+" next distinct kill");
         }
         cm.IsServer=true;
         Check(!ButcherOpening.StockBuff(new NetPackageAddRemoveBuff{buffName=ButcherOpening.Boost}),"boost cannot be supplied by inbound client state");
-        Check(!ButcherOpening.StockBuff(new NetPackageAddRemoveBuff{buffName=ButcherOpening.Cooldown}),"cooldown cannot be supplied by inbound client state");
+        Check(!ButcherOpening.StockBuff(new NetPackageAddRemoveBuff{buffName="buffMaryBladeButcherKillSpeedCooldown"}),"cooldown cannot be supplied by inbound client state");
         Check(ButcherOpening.StockBuff(new NetPackageAddRemoveBuff{buffName=ButcherBreathMultiplayer.Credit}),"does not intercept V");
         cm.IsServer=false;
         Check(ButcherOpening.StockBuff(new NetPackageAddRemoveBuff{buffName=ButcherOpening.Boost}),"client accepts native host sync");
+        var flags=BindingFlags.Static|BindingFlags.NonPublic;
+        var beforeBoost=typeof(ButcherOpening).GetMethod("BeforeBoost",flags);
+        var afterBoost=typeof(ButcherOpening).GetMethod("AfterBoost",flags);
+        var boosts=new EntityBuffs();
+        for(int i=0;i<300;i++){
+            object[] args={boosts,ButcherOpening.Boost,false}; beforeBoost.Invoke(null,args);
+            boosts.MockApplyBoost();
+            afterBoost.Invoke(null,new object[]{boosts,ButcherOpening.Boost,args[2],EntityBuffs.BuffStatus.Added});
+            Check(boosts.Stack.StackEffectMultiplier==Math.Min(i+1,255)&&boosts.Stack.DurationInTicks==0,"new credited kill stacks and refreshes the timer");
+            boosts.Stack.DurationInTicks=20;
+        }
+        foreach(bool removed in new[]{false,true}){
+            boosts.Stack.Remove=removed; boosts.Stack.DurationInTicks=removed?10u:100u;
+            object[] args={boosts,ButcherOpening.Boost,false};beforeBoost.Invoke(null,args);
+            boosts.MockApplyBoost();
+            afterBoost.Invoke(null,new object[]{boosts,ButcherOpening.Boost,args[2],EntityBuffs.BuffStatus.Added});
+            Check(boosts.Stack.StackEffectMultiplier==1&&boosts.Stack.DurationInTicks==0&&!boosts.Stack.Remove,"expired stacks cannot survive a new chain");
+        }
         Console.WriteLine((count-previous)+" actual kill-speed adapter checks passed.");
     }
     static void CallBuff(NetPackageAddRemoveBuff packet,World w,EntityPlayerLocal p)
@@ -210,5 +227,6 @@ public class ItemClass {public ItemAction[] Actions={new ItemActionMelee(),new I
 public class ItemAction {}
 public class ItemActionMelee:ItemAction {}
 public class ItemActionDynamicMelee:ItemAction {}
-public static class BuffManager {public static readonly Dictionary<string,object> Buffs=new(){["buffMaryBladeButcherBreathAwardV1"]=new object()};public static object GetBuff(string s)=>Buffs.TryGetValue(s,out var val)?val:null;}
-public class EntityBuffs {public enum BuffStatus{Added};public bool Has;public int Issued;public HashSet<string> Opening=new();public bool HasBuff(string s)=>s.StartsWith("buffMaryBladeButcherKillSpeed")?Opening.Contains(s):Has;public BuffStatus AddBuff(string s,bool _netSync){if(s.StartsWith("buffMaryBladeButcherKillSpeed"))Opening.Add(s);else{Issued++;Has=true;}return BuffStatus.Added;}}
+public static class BuffManager {public static readonly Dictionary<string,object> Buffs=new(){["buffMaryBladeButcherBreathAwardV2"]=new object()};public static object GetBuff(string s)=>Buffs.TryGetValue(s,out var val)?val:null;}
+public class BuffValue { public bool Remove,Finished;public uint DurationInTicks; public int StackEffectMultiplier; }
+public class EntityBuffs {public BuffValue Stack;public BuffValue GetBuff(string s)=>Stack;public void MockApplyBoost(){Stack??=new BuffValue();Stack.StackEffectMultiplier=Math.Min(255,Stack.StackEffectMultiplier+1);}public enum BuffStatus{Added};public bool Has;public int Issued;public HashSet<string> Opening=new();public bool HasBuff(string s)=>s.StartsWith("buffMaryBladeButcherKillSpeed")?Opening.Contains(s):Has;public BuffStatus AddBuff(string s,bool _netSync){if(s.StartsWith("buffMaryBladeButcherKillSpeed"))Opening.Add(s);else{Issued++;Has=true;}return BuffStatus.Added;}}

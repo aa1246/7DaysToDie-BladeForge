@@ -26,7 +26,7 @@ static class Checks
         var w=default(ButcherMeal.Witness);ButcherMeal.BeforeHeld(action,d,ref w);
         p.Buffs.Pending+=basePoints; p.Buffs.Digest=digest;
         if(consume)p.inventory.Stack.count--;
-        ButcherMeal.AfterHeld(w);
+        ButcherMeal.AfterHeld(ref w);
     }
     static void Join(World world,WorldStaticData.EClientFileState source, bool ready,bool marker)
     {
@@ -55,30 +55,29 @@ static class Checks
         Check(!ButcherMeal.InstallVerifiedPath(true,inventoryPath)&&inventoryPath.Calls==1&&inventoryPath.Rollbacks==1,"failed inventory hook rolls back itself");
         Check(heldPath.Rollbacks==0,"inventory failure cannot remove held hook");
         Check(ButcherMealRules.Books.Length==7 && new HashSet<string>(ButcherMealRules.Books).Count==7,"seven distinct books");
-        Check(!ButcherMealRules.IsCookedMeat("foodRawMeat") && !ButcherMealRules.IsCookedMeat("foodVegetableStew") &&
-            !ButcherMealRules.IsCookedMeat("drinkJarBeer") && !ButcherMealRules.IsCookedMeat(null),"no raw, vegetable, drink or unknown items");
         var (p,d)=Setup();
-        Eat(p,d,10);Check(Same(p.Buffs.Pending,12) && p.Buffs.Cool && p.inventory.Stack.count==1,"grilled held +2 native queue, removes only stock item");
-        Eat(p,d,10);Check(Same(p.Buffs.Pending,22),"once per cooldown");
-        p.Buffs.Cool=false;p.Buffs.Pending=0;p.inventory.Stack.count=1;
-        Eat(p,d,10);Check(Same(p.Buffs.Pending,12),"last from stack pays and native cooldown expiry resumes");
-        (p,d)=Setup("foodMeatStew");Eat(p,d,50);Check(Same(p.Buffs.Pending,58),"stew capped to +8");
+        Eat(p,d,10);Check(Same(p.Buffs.Pending,11) && p.inventory.Stack.count==1,"grilled held +1 native queue, removes only stock item");
+        Eat(p,d,10);Check(Same(p.Buffs.Pending,22),"consecutive meals have no cooldown");
+        (p,d)=Setup("foodMeatStew");Eat(p,d,50);Check(Same(p.Buffs.Pending,55),"stew +10% without former cap");
+        (p,d)=Setup("foodVegetableStew");Eat(p,d,20);Check(Same(p.Buffs.Pending,22),"non-meat nutrition qualifies");
+        (p,d)=Setup("drinkJarBeer");Eat(p,d,20);Check(Same(p.Buffs.Pending,20),"drink is not native food");
+        (p,d)=Setup();p.Stats.Food.ModifiedMax=200;Eat(p,d,110);Check(Same(p.Buffs.Pending,121),"no +8 cap");
         (p,d)=Setup("foodBaconAndEggs");p.Stats.Food.Value=59;p.Buffs.Pending=2;
         Eat(p,d,36);Check(Same(p.Buffs.Pending,41),"space subtracts existing digestion and original food");
         (p,d)=Setup();p.Stats.Food.Value=95;Eat(p,d,10);
-        Check(Same(p.Buffs.Pending,10)&&!p.Buffs.Cool,"full after base, no bonus or cooldown");
+        Check(Same(p.Buffs.Pending,10),"full after base, no bonus or cooldown");
         foreach(var book in ButcherMealRules.Books)
         {
             (p,d)=Setup();p.Progression.Missing=book;Eat(p,d,10);
-            Check(Same(p.Buffs.Pending,10)&&!p.Buffs.Cool,"missing "+book);
+            Check(Same(p.Buffs.Pending,10),"missing "+book);
         }
-        (p,d)=Setup("foodRawMeat");Eat(p,d,2);Check(Same(p.Buffs.Pending,2),"raw excluded");
-        (p,d)=Setup();Eat(p,d,10,false);Check(Same(p.Buffs.Pending,10)&&!p.Buffs.Cool,"unconsumed stack rejected");
-        (p,d)=Setup();Eat(p,d,9);Check(Same(p.Buffs.Pending,10.8f),"uses actual points, even if native recipe values change");
-        (p,d)=Setup();Eat(p,d,0);Check(Same(p.Buffs.Pending,0)&&!p.Buffs.Cool,"no queue increase does not award bonus");
+        (p,d)=Setup("foodRawMeat");Eat(p,d,2);Check(Same(p.Buffs.Pending,2.2f),"any positive native nutrition qualifies");
+        (p,d)=Setup();Eat(p,d,10,false);Check(Same(p.Buffs.Pending,10),"unconsumed stack rejected");
+        (p,d)=Setup();Eat(p,d,9);Check(Same(p.Buffs.Pending,9.9f),"uses actual points, even if native recipe values change");
+        (p,d)=Setup();Eat(p,d,0);Check(Same(p.Buffs.Pending,0),"no queue increase does not award bonus");
         (p,d)=Setup();Eat(p,d,10,digest:false);Check(Same(p.Buffs.Pending,10),"cannot create a new digester");
         (p,d)=Setup();p.Buffs.Processor=new BuffValue();
-        Eat(p,d,10,digest:false);Check(Same(p.Buffs.Pending,12),"first meal digests when stock processor starts next tick");
+        Eat(p,d,10,digest:false);Check(Same(p.Buffs.Pending,11),"first meal digests when stock processor starts next tick");
         (p,d)=Setup();p.Buffs.Processor=new BuffValue{Started=true};
         Eat(p,d,10,digest:false);Check(Same(p.Buffs.Pending,10),"already-started processor with no digester is not restarted");
         (p,d)=Setup();p.Buffs.Processor=new BuffValue{Remove=true};
@@ -93,7 +92,7 @@ static class Checks
             (p,d)=Setup();Join(p.world,source,ready,marker);
             Eat(p,d,10);
             bool allowed=source==WorldStaticData.EClientFileState.Received && ready && marker;
-            Check(Same(p.Buffs.Pending,allowed?12:10)&&p.Buffs.Cool==allowed,"new host XML + completed sync only "+source);
+            Check(Same(p.Buffs.Pending,allowed?11:10),"new host XML + completed sync only "+source);
         }
         (p,d)=Setup();Join(p.world,WorldStaticData.EClientFileState.Received,true,true);
         p.isEntityRemote=true;Eat(p,d,10);Check(Same(p.Buffs.Pending,10),"never apply to a remote actor");
@@ -102,18 +101,18 @@ static class Checks
         (p,d)=Setup();Join(p.world,WorldStaticData.EClientFileState.Received,true,true);
         var inFlight=default(ButcherMeal.Witness);ButcherMeal.BeforeHeld(action,d,ref inFlight);
         ConnectionManager.Instance.IsConnected=false;p.Buffs.Digest=true;p.Buffs.Pending=10;p.inventory.Stack.count--;
-        ButcherMeal.AfterHeld(inFlight);
-        Check(Same(p.Buffs.Pending,10)&&!p.Buffs.Cool,"disconnect during stock action denies bonus");
+        ButcherMeal.AfterHeld(ref inFlight);
+        Check(Same(p.Buffs.Pending,10),"disconnect during stock action denies bonus");
         (p,d)=Setup();GameManager.IsDedicatedServer=true;Eat(p,d,10);Check(Same(p.Buffs.Pending,10),"dedicated is vanilla");
         (p,d)=Setup();p.world.Editor=true;Eat(p,d,10);Check(Same(p.Buffs.Pending,10),"editor is vanilla");
-        (p,d)=Setup();p.Buffs.RejectCooldown=true;Eat(p,d,10);Check(Same(p.Buffs.Pending,10),"no grant if cooldown fails");
+        (p,d)=Setup();p.Buffs.RejectCooldown=true;Eat(p,d,10);Check(Same(p.Buffs.Pending,11),"cooldown no longer relevant");
         (p,d)=Setup();var ctl=new XUiC_ItemStack{ItemStack=new ItemStack{count=1,itemValue=p.inventory.Stack.itemValue}};
         var witness=default(ButcherMeal.Witness);ButcherMeal.BeforeInstant(action,p,p.inventory.Stack,false,ctl,ref witness);
         ctl.ItemStack=new ItemStack();p.Buffs.Pending=10;p.Buffs.Digest=true;
-        ButcherMeal.AfterInstant(true,ctl,witness);
-        Check(Same(p.Buffs.Pending,12),"instant inventory consume on last stack");
-        ButcherMeal.AfterInstant(true,ctl,witness);
-        Check(Same(p.Buffs.Pending,12),"no double award on re-entry");
+        ButcherMeal.AfterInstant(true,ctl,ref witness);
+        Check(Same(p.Buffs.Pending,11),"instant inventory consume on last stack");
+        ButcherMeal.AfterInstant(true,ctl,ref witness);
+        Check(Same(p.Buffs.Pending,11),"no double award on re-entry");
         Check(ButcherMealRules.Bonus(float.NaN,10,5,100)==0&&ButcherMealRules.Bonus(0,float.PositiveInfinity,5,100)==0,"bad floats fail closed");
         var rand=new Random(703);
         for(int i=0;i<10000;i++)
@@ -121,7 +120,7 @@ static class Checks
             int stock=1+rand.Next(125);float before=(float)rand.NextDouble()*150f;
             float after=before+stock, cap=100+rand.Next(100), food=(float)rand.NextDouble()*cap;
             float extra=ButcherMealRules.Bonus(before,after,food,cap);
-            Check(extra>=0&&extra<=8&&extra<=.2f*(after-before)&&
+            Check(extra>=0&&extra<=.10f*(after-before)&&
                 (extra==0||food+after+extra<=cap+.001f),"bonus bounds and no added overflow");
         }
         Console.WriteLine(tested+" meal scope, two native transactions and nutrition checks passed.");
@@ -145,7 +144,9 @@ public static class BuffManager {
     public static readonly Dictionary<string,object> Buffs=new();
     public static object GetBuff(string key)=>Buffs.TryGetValue(key,out var value)?value:null;
 }
-public class ItemClass {public string Name;public string GetItemName()=>Name;}
+public struct FastTags<T> { public bool IsFood;public static FastTags<T> Parse(string tag)=>new(){IsFood=tag=="food"};public bool Test_AnySet(FastTags<T> tag)=>IsFood&&tag.IsFood;}
+public static class TagGroup{public struct Global{}}
+public class ItemClass {public string Name;public FastTags<TagGroup.Global> ItemTags=>new(){IsFood=Name?.StartsWith("food")==true};}
 public class ItemValue {public int type,MaxUseTimes; public ItemClass ItemClass;}
 public class ItemStack {public int count; public ItemValue itemValue;}
 public class ItemInventoryData {public EntityAlive holdingEntity; public int slotIdx; public ItemStack itemStack;}

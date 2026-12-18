@@ -22,7 +22,7 @@ namespace BladeForgeButcherResearch
 
     internal static class ButcherOpeningRules
     {
-        internal static bool Trigger(bool host,bool nativeKill,bool learned,bool cooling)
-            =>host&&nativeKill&&learned&&!cooling;
+        internal static bool Trigger(bool host,bool nativeKill,bool learned)
+            =>host&&nativeKill&&learned;
     }
 }

@@ -34,7 +34,7 @@ namespace BladeForgeButcherResearch
                 int proposed=observe(stats,buff,magnitude,strength,before,after);
                 // Nonpositive values never become positive. No new native call,
                 // no direct health write, no modification of the stored remainder.
-                if(strength<=0||proposed<strength||(long)proposed-strength>Math.Min(6,strength/2))return strength;
+                if(strength<=0||proposed<strength)return strength;
                 return proposed;
             }catch (Exception) { return strength; }
         }

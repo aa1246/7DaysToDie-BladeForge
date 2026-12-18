@@ -46,4 +46,20 @@
 <append xpath="/progression/perks"><book name="perkMaryBladeButcher07" max_level="1" base_skill_point_cost="0" desc_key="perkMaryBladeButcher07Desc" long_desc_key="perkMaryBladeButcher07LongDesc" parent="skillMaryBladeButcher" /></append>
 <append xpath="/progression/perks"><book name="perkMaryBladeButcher01" max_level="1" base_skill_point_cost="0" desc_key="perkMaryBladeButcher01Desc" long_desc_key="perkMaryBladeButcher01LongDesc" parent="skillMaryBladeButcher" /></append>
 <append xpath="/progression/perks"><book name="perkMaryBladeButcher02" max_level="1" base_skill_point_cost="0" desc_key="perkMaryBladeButcher02Desc" long_desc_key="perkMaryBladeButcher02LongDesc" parent="skillMaryBladeButcher" /></append>
+  <append xpath="/progression/perks/book[@name='perkMaryBladeButcher07']">
+    <effect_group>
+      <requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher01" operation="Equals" value="1"/>
+      <requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher02" operation="Equals" value="1"/>
+      <requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher03" operation="Equals" value="1"/>
+      <requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher04" operation="Equals" value="1"/>
+      <requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher05" operation="Equals" value="1"/>
+      <requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher06" operation="Equals" value="1"/>
+      <passive_effect name="EntityDamage" operation="perc_add" level="1" value="0.10" tags="melee"/>
+    </effect_group>
+  </append>
+<append xpath="/progression/perks/book[@name='perkMaryBladeButcher04']">
+  <effect_group name="Mary Butcher IV: Knife Guy magazine">
+    <passive_effect name="LootProb" operation="perc_add" level="1" value=".10" tags="maryButcherKnifeGuy"/>
+  </effect_group>
+</append>
 </configs>

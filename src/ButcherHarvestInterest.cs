@@ -5,7 +5,8 @@ namespace BladeForgeButcherResearch
     internal static class ButcherHarvestInterest
     {
         internal const string Book3 = "perkMaryBladeButcher03";
-        internal const string Book4 = "perkMaryBladeButcher04";
+        // The original III and IV harvest paths now check the same learned volume.
+        internal const string Book4 = Book3;
 
         internal static bool ObserveEntity(bool book3, bool book4, bool vanillaAnimalHarvest, bool terminal)
             => (book3 && vanillaAnimalHarvest) || (book4 && terminal);

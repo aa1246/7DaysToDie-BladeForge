@@ -5,8 +5,8 @@ namespace BladeForgeButcherResearch
     // Bounded by the native zombie object, with no episode archive or sweep.
     internal sealed class ButcherBleedRules
     {
-        internal const long WindowMs=2500,CooldownMs=4000;
-        long prior=-1,next;
+        internal const long WindowMs=2500;
+        long prior=-1;
         bool armed;
         internal void ResetEpisode(){prior=-1;armed=false;}
         internal void Hit(long now)
@@ -15,14 +15,17 @@ namespace BladeForgeButcherResearch
             if(prior>=0&&now>=prior&&now-prior<=WindowMs)armed=true;
             prior=now;
         }
-        internal int Tick(int stock,long now,bool exactCarry)
+        internal int Tick(int stock,float activeLayers,bool exactCarry)
         {
             if(!armed||stock<=0)return stock;
             armed=false;prior=-1;
-            if(!exactCarry||now<next)return stock;
-            int extra=Math.Min(Math.Min(6,stock/2),int.MaxValue-stock);
-            if(extra>0)next=now+CooldownMs;
-            return stock+extra;
+            if(!exactCarry||!float.IsFinite(activeLayers)||activeLayers<1||MathF.Truncate(activeLayers)!=activeLayers)
+                return stock;
+            // Stock buffInjuryBleeding uses bleedCounter as its layer count.
+            // Boost the actual native tick by 50% per layer, without adding
+            // layers, changing the tick interval, or altering native carry.
+            double extra=Math.Floor(stock*(double)activeLayers/2);
+            return stock+(int)Math.Min(int.MaxValue-stock,extra);
         }
         internal enum AddDecision { None, Begin, Invalidate }
 

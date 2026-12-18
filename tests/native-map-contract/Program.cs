@@ -99,6 +99,13 @@ internal static class NativeMapContract {
     var material=Get("GameUtils","collectHarvestedItem",5);
     Check(Ordered(material,"XUiM_PlayerInventory.AddItem","GameManager.ItemDropServer"),
           "original harvest is client inventory before stock overflow");
+    var dynamicMelee=Get("ItemActionDynamicMelee","Raycast",1);
+    Check(dynamicMelee.Count(c=>c=="Stat.set_Value")==1 && Ordered(dynamicMelee,"Stat.set_Value","ItemAction.GetExecuteActionTarget"),"dynamic swing has one debit before its first trace");
+    var legacyMelee=Get("ItemActionMelee","OnHoldingUpdate",1);
+    Check(legacyMelee.Count(c=>c=="EntityAlive.AddStamina")==1 && Ordered(legacyMelee,"EntityAlive.IsAttackValid","EntityAlive.AddStamina","ItemAction.GetExecuteActionTarget"),"legacy swing debit is on the valid action");
+    var ranged=Get("ItemActionRanged","TryExecuteAction",1);
+    var layer=ranged.Single(c=>c.EndsWith(".GetModelLayer"));
+    Check(Ordered(ranged,"ItemActionRanged.checkAmmo","ItemActionRanged.ConsumeAmmo",layer,"ItemActionRanged.fireShot"),"one shot debit after ammo check before the pellet fan");
     Console.WriteLine("Verified original V3.5.0 packet attribution and native map harvest call boundaries.");
   }
 }

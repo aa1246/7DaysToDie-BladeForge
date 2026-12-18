@@ -7,10 +7,10 @@ namespace BladeForgeButcherResearch;
 // already-dead health transition. No damage, corpse or spawns are changed.
 internal static class ButcherEntityMultiplayer
 {
-    internal const string Marker="buffMaryBladeButcherEntityRemoteV1";
+    internal const string Marker="buffMaryBladeButcherEntityRemoteV2";
     static readonly ConditionalWeakTable<ClientInfo,Slot> Pending=new();
     static readonly System.Diagnostics.Stopwatch Clock=System.Diagnostics.Stopwatch.StartNew();
-    internal const string MeatMarker="buffMaryBladeButcherMeatRemoteV1";
+    internal const string MeatMarker="buffMaryBladeButcherMeatRemoteV2";
     static readonly ConditionalWeakTable<EntityAlive,MeatLane> MeatLanes=new();
     static GuestSlot guest;
     sealed record GuestSlot(Stamp Stamp,WeakReference<World> World,WeakReference<EntityPlayerLocal> Player,int Meat,long Expires);

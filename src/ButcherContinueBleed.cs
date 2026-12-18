@@ -8,7 +8,7 @@ namespace BladeForgeButcherResearch
 {
     internal static class ButcherContinueBleed
     {
-        internal const string Marker="buffMaryBladeButcherBleedRemoteV1";
+        internal const string Marker="buffMaryBladeButcherBleedRemoteV2";
         static readonly ConditionalWeakTable<ClientInfo,ButcherBleedConfirmation> pending=new();
         static int thread;
         static bool acceptsRemote;
@@ -192,7 +192,7 @@ namespace BladeForgeButcherResearch
             if(!exact||stock<=0)return stock;
             row.TickSerial++;
             if(!Learned(owner))return stock;
-            return row.Rules.Tick(stock,clock.ElapsedMilliseconds,owns);
+            return row.Rules.Tick(stock,owns?z.Buffs.GetCustomVar("bleedCounter"):0f,owns);
         }
     }
 }

@@ -3,8 +3,8 @@ using System.Runtime.CompilerServices;
 using BladeForgeButcherResearch;
 int n=0;
 void C(bool v){if(!v)throw new Exception("Opening check "+n);n++;}
-for(int flags=0;flags<16;flags++)
- C(ButcherOpeningRules.Trigger((flags&1)!=0,(flags&2)!=0,(flags&4)!=0,(flags&8)!=0)==(flags==7));
+for(int flags=0;flags<8;flags++)
+ C(ButcherOpeningRules.Trigger((flags&1)!=0,(flags&2)!=0,(flags&4)!=0)==(flags==7));
 // Exactly one authoritative, live, original wildlife combination is valid.
 for(int flags=0;flags<128;flags++){
     bool Has(int bit)=>(flags&(1<<bit))!=0;

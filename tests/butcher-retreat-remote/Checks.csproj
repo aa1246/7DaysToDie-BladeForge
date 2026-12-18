@@ -2,6 +2,7 @@
  <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType></PropertyGroup>
  <ItemGroup>
   <Compile Include="../../src/ButcherRetreatRemote.cs"/>
+  <Compile Include="../../src/ButcherRetreat.cs"/>
   <Compile Include="../../src/ButcherRetreatRules.cs"/>
  </ItemGroup>
 </Project>

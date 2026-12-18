@@ -10,9 +10,9 @@ namespace BladeForgeButcherResearch
     internal static class ButcherMeal
     {
         const string Owner = "aa1246.mary.bladeforge.butcher.meal";
-        internal const string Cooldown = "buffMaryBladeButcherMealCooldown";
-        internal const string RemoteRules = "buffMaryBladeButcherMealRemoteV1";
+        internal const string RemoteRules = "buffMaryBladeButcherMealRemoteV2";
         const string PendingFood = "$foodAmountAdd";
+        static readonly FastTags<TagGroup.Global> FoodTag=FastTags<TagGroup.Global>.Parse("food");
         static int gameThread;
         internal struct Witness
         {
@@ -76,7 +76,7 @@ namespace BladeForgeButcherResearch
             using var sha=SHA256.Create();
             return BitConverter.ToString(sha.ComputeHash(il)).Replace("-","").ToLowerInvariant()==signature;
         }
-        static bool Local(EntityPlayerLocal p)
+        internal static bool Local(EntityPlayerLocal p)
         {
             var world=p?.world;
             if(p==null || p.isEntityRemote || p.IsDead() || GameManager.IsDedicatedServer ||
@@ -100,13 +100,20 @@ namespace BladeForgeButcherResearch
             return origin?.WasReceivedFromServer==WorldStaticData.EClientFileState.Received &&
                 BuffManager.Buffs!=null && BuffManager.GetBuff(marker)!=null;
         }
+        internal static bool HasSet(EntityPlayerLocal p)
+        {
+            var progression=p?.Progression;
+            if(progression==null)return false;
+            foreach(var entry in ButcherMealRules.Books)
+                if(progression.GetProgressionValue(entry)?.Level!=1)return false;
+            return true;
+        }
         static Witness Capture(ItemActionEat action,EntityPlayerLocal p,ItemStack lookup)
         {
             if (action?.Consume!=true || lookup==null || lookup.count<=0 || lookup.itemValue==null ||
                 lookup.itemValue.type<=0 || lookup.itemValue.MaxUseTimes>0) return default;
-            if (!ButcherMealRules.IsCookedMeat(lookup.itemValue.ItemClass?.GetItemName()) || !Local(p) || p.Progression==null || p.Buffs==null || p.Buffs.HasBuff(Cooldown)) return default;
-            foreach(var entry in ButcherMealRules.Books)
-                if(p.Progression.GetProgressionValue(entry)?.Level!=1)return default;
+            if (!Local(p) || !HasSet(p) || p.Buffs==null) return default;
+            if(lookup.itemValue.ItemClass==null || !lookup.itemValue.ItemClass.ItemTags.Test_AnySet(FoodTag))return default;
             return new Witness {Player=p,Count=lookup.count,Type=lookup.itemValue.type,
                 Before=p.Buffs.GetCustomVar(PendingFood)};
         }
@@ -126,12 +133,13 @@ namespace BladeForgeButcherResearch
             }
             catch { __state=default; }
         }
-        internal static void AfterHeld(Witness __state)
+        internal static void AfterHeld(ref Witness __state)
         {
+            var state=__state; __state=default;
             try
             {
-                if(__state.Player==null || !ReferenceEquals(__state.Belt,__state.Player.inventory))return;
-                Stabilize(__state,__state.Belt.GetItem(__state.Slot));
+                if(state.Player==null || !ReferenceEquals(state.Belt,state.Player.inventory))return;
+                Stabilize(state,state.Belt.GetItem(state.Slot));
             }
             catch { /* fail closed: native meal already completed */ }
         }
@@ -150,9 +158,10 @@ namespace BladeForgeButcherResearch
             }
             catch { __state=default; }
         }
-        internal static void AfterInstant(bool __result,XUiC_ItemStack __3,Witness __state)
+        internal static void AfterInstant(bool __result,XUiC_ItemStack __3,ref Witness __state)
         {
-            try { if(__result && __3!=null && __state.Player!=null)Stabilize(__state,__3.ItemStack); }
+            var state=__state; __state=default;
+            try { if(__result && __3!=null && state.Player!=null)Stabilize(state,__3.ItemStack); }
             catch { /* fail closed: native meal already completed */ }
         }
         static bool Live(BuffValue v) => v!=null && !v.Invalid && !v.Remove && !v.Finished && !v.Paused;
@@ -169,11 +178,11 @@ namespace BladeForgeButcherResearch
             var p=state.Player;
             if(!Local(p) || !ButcherMealRules.ConsumedOne(state.Count,state.Type,after?.count??0,after?.itemValue?.type??0))return;
             var buffs=p.Buffs; var food=p.Stats?.Food;
-            if(buffs==null || food==null || !UsesNativeDigestion(buffs) || buffs.HasBuff(Cooldown))return;
+            if(buffs==null || food==null || !UsesNativeDigestion(buffs))return;
             // The matched stock call consumed exactly one eligible item on the main thread.
             // Use its net digestion-queue increase, not a copy of vanilla item values.
             float extra=ButcherMealRules.Bonus(state.Before,buffs.GetCustomVar(PendingFood),food.Value,food.ModifiedMax);
-            if(extra>0 && buffs.AddBuff(Cooldown,_netSync:false)==EntityBuffs.BuffStatus.Added)
+            if(extra>0)
                 buffs.SetCustomVar(PendingFood,extra,_netSync:false,_operation:CVarOperation.add);
         }
     }

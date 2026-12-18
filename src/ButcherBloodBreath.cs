@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -18,16 +17,13 @@ namespace BladeForgeButcherResearch
         const string DelayId=Id+".originalHarvestDelay";
         const BindingFlags Flags=BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance|BindingFlags.Static|BindingFlags.DeclaredOnly;
         static readonly Type[] DamageArgs={typeof(DamageSource),typeof(int),typeof(bool),typeof(float)};
-        static readonly Stopwatch time=Stopwatch.StartNew();
-        static readonly ConditionalWeakTable<EntityPlayerLocal,Cooldown> cooldowns=new();
         static MethodInfo damageCall;
         static bool patchedCall;
         static int ownerThread;
         [ThreadStatic] static EntityPlayerLocal actor;
-        [ThreadStatic] static EntityZombie zombieActor;
         [ThreadStatic] static ItemActionData meleeData;
         [ThreadStatic] static ButcherStockCorpseStrike.Trace harvestTrace;
-        readonly record struct Scope(EntityPlayerLocal Player,EntityZombie Zombie,ItemActionData Data,
+        readonly record struct Scope(EntityPlayerLocal Player,ItemActionData Data,
             ButcherStockCorpseStrike.Trace Trace);
 
         internal static ButcherStockCorpseStrike.Trace TakeHarvestStrike()
@@ -37,7 +33,6 @@ namespace BladeForgeButcherResearch
             return t;
         }
         [ThreadStatic] static Frame active;
-        sealed class Cooldown {internal long Next;}
         sealed class Frame
         {
             internal EntityZombie Target;
@@ -150,12 +145,12 @@ namespace BladeForgeButcherResearch
 
         static void BeginMelee(ItemActionData data,out Scope old)
         {
-            old=new Scope(actor,zombieActor,meleeData,harvestTrace);
-            actor=null;zombieActor=null;meleeData=null;harvestTrace=null;
+            old=new Scope(actor,meleeData,harvestTrace);
+            actor=null;meleeData=null;harvestTrace=null;
             if(old.Trace!=null){old.Trace.Valid=false;old.Trace.Calls=-100;}
             if(active!=null)active.Noisy=true;
             try {
-                if(old.Player!=null||old.Zombie!=null)return;
+                if(old.Player!=null)return;
                 var holder=data?.invData?.holdingEntity;
                 if(holder is EntityPlayerLocal player&&IsLocal(player)&&
                     (player.Progression?.GetProgressionValue(ButcherHarvestInterest.Book3)?.Level==1||
@@ -168,21 +163,18 @@ namespace BladeForgeButcherResearch
                 {actor=guest;meleeData=data;}
                 else if(holder is EntityPlayerLocal remote&&(ButcherMapMultiplayer.CanObserve(remote)||ButcherEntityMultiplayer.CanObserve(remote)))
                 {actor=remote;meleeData=data;}
-                else if(ButcherRetreat.Enabled&&Environment.CurrentManagedThreadId==ownerThread&&
-                    holder is EntityZombie z&&!z.isEntityRemote)zombieActor=z;
             }catch(Exception){}
         }
         static Exception EndMelee(Scope __state,Exception __exception)
         {
             NativeCorpseBlockHarvest.ClearAction(meleeData);
-            actor=__state.Player;zombieActor=__state.Zombie;meleeData=__state.Data;harvestTrace=__state.Trace;
+            actor=__state.Player;meleeData=__state.Data;harvestTrace=__state.Trace;
             return __exception;
         }
 
         static void NativeDamage(EntityAlive __instance,DamageSource __0)
         {
             ButcherStockCorpseStrike.Observe(harvestTrace,__instance,__0);
-            ButcherRetreat.ObserveDamage(__instance,__0);
             var f=active;
             if(f==null||!ReferenceEquals(f.Target,__instance))return;
             f.Calls++;
@@ -224,9 +216,6 @@ namespace BladeForgeButcherResearch
                     source.BuffClass==null&&source.CreatorEntityId<0&&source.getEntityId()==player.entityId)
                     active=f=new Frame{Health=zombie.Health,Target=zombie,Source=source,Guest=guest};
             }catch(Exception){}
-            ButcherRetreat.Witness retreat=null;
-            if(!graze&&!forced&&strength>0&&ButcherRetreat.Enabled)
-                try {retreat=ButcherRetreat.StartStrike(zombieActor,victim,source);}catch(Exception){}
             ButcherCombo.Ticket combo=null;
             if(!graze&&!forced&&strength>0&&ButcherCombo.Enabled&&player!=null)try {
                 combo=ButcherCombo.StartHit(player,meleeData,f?.Target,source,strength,baseline);
@@ -250,7 +239,6 @@ namespace BladeForgeButcherResearch
             finally {
                 try {ButcherStockCorpseStrike.Finish(trace,returned&&result>=0);}catch(Exception){if(trace!=null)trace.Valid=false;}
                 if(f!=null)active=null;
-                ButcherRetreat.Clear(retreat);
                 if(combo!=null&&!returned)ButcherCombo.EndHit(combo,false);
             }
             if(guestBleed&&f.Calls==1&&!f.Noisy&&f.Target.Health<f.Health)try {
@@ -271,17 +259,13 @@ namespace BladeForgeButcherResearch
                 }
                 ButcherCombo.EndHit(combo,confirmed);
             }catch(Exception){ButcherCombo.EndHit(combo,false);}
-            if(retreat!=null)try {ButcherRetreat.EndStrike(retreat,result);}catch(Exception){}
             if(f!=null&&!f.Guest&&!f.Noisy&&result>0)try {
                 if(!IsLocal(player)||f.Target.Health>0||!f.Target.IsDead()||
                     player.Progression?.GetProgressionValue("perkMaryBladeButcher05")?.Level!=1)return result;
-                var cd=cooldowns.GetValue(player,_=>new Cooldown());
-                long now=time.ElapsedMilliseconds;
                 if(ButcherBreathRules.TryRestore(f.Health,f.Target.Health,f.Target.IsDead(),f.Calls,!f.Noisy,
-                    now,cd.Next,player.Stamina,player.GetMaxStamina(),out float restored))
+                    player.Stamina,player.GetMaxStamina(),out float restored))
                 {
                     player.Stamina=restored;
-                    cd.Next=now+ButcherBreathRules.CooldownMs;
                 }
             }catch(Exception){}
             return result;

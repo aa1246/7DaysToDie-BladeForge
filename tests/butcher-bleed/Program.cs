@@ -3,12 +3,12 @@ using BladeForgeButcherResearch;
 int n=0;
 void C(bool v){if(!v)throw new Exception("Bleed check "+n);n++;}
 var r=new ButcherBleedRules();
-r.Hit(0);r.Hit(2500);C(r.Tick(0,2501,true)==0);C(r.Tick(4,2502,true)==6);C(r.Tick(4,2503,true)==4);
-r.Hit(3000);r.Hit(3100);C(r.Tick(18,3200,true)==18);
-r.Hit(6600);r.Hit(6900);C(r.Tick(18,7000,true)==24);
-r.Hit(12000);r.Hit(14501);C(r.Tick(18,14502,true)==18);
-r.Hit(16000);r.Hit(16100);C(r.Tick(18,16101,false)==18);C(r.Tick(18,16102,true)==18);
-r.Hit(20000);r.Hit(20100);r.ResetEpisode();C(r.Tick(18,20200,true)==18);
+r.Hit(0);r.Hit(2500);C(r.Tick(0,1,true)==0);C(r.Tick(4,1,true)==6);C(r.Tick(4,1,true)==4);
+r.Hit(3000);r.Hit(3100);C(r.Tick(18,2,true)==36);
+r.Hit(6600);r.Hit(6900);C(r.Tick(18,3,true)==45);
+r.Hit(12000);r.Hit(14501);C(r.Tick(18,3,true)==18);
+r.Hit(16000);r.Hit(16100);C(r.Tick(18,3,false)==18);C(r.Tick(18,3,true)==18);
+r.Hit(20000);r.Hit(20100);r.ResetEpisode();C(r.Tick(18,3,true)==18);
 C(ButcherBleedRules.OwnsStock(.25f,.25f,4,4,true));
 C(!ButcherBleedRules.OwnsStock(.25f,.25f,4,4,false));
 C(ButcherBleedRules.OwnsStock(0f,.5f,4.5f,4,false));
@@ -23,12 +23,17 @@ C(ButcherBleedRules.ObserveAdd(true,true,false,true,false,true)==ButcherBleedRul
 C(ButcherBleedRules.ObserveAdd(true,true,false,true,true,false)==ButcherBleedRules.AddDecision.Invalidate);
 C(ButcherBleedRules.ObserveAdd(true,true,true,false,false,true)==ButcherBleedRules.AddDecision.Begin);
 C(ButcherBleedRules.ObserveAdd(true,false,true,false,false,true)==ButcherBleedRules.AddDecision.Invalidate);
-for(int stock=1;stock<=5000;stock++){
+for(int stock=1;stock<=5000;stock++)for(int layers=1;layers<=12;layers++){
     var a=new ButcherBleedRules();a.Hit(100);a.Hit(200);
-    C(a.Tick(stock,201,true)==stock+Math.Min(6,stock/2));
-    C(a.Tick(stock,202,true)==stock);
+    C(a.Tick(stock,layers,true)==stock+stock*layers/2);
+    C(a.Tick(stock,layers,true)==stock);
 }
-Console.WriteLine($"{n} bleed episode, fractional provenance and damage cap checks passed.");
+foreach(float layers in new[]{0,.5f,1.5f,-1,float.NaN,float.PositiveInfinity,float.NegativeInfinity}) {
+    r.Hit(0);r.Hit(1);C(r.Tick(100,layers,true)==100);C(r.Tick(100,4,true)==100);
+}
+r.Hit(0);r.Hit(5);C(r.Tick(int.MaxValue-1,float.MaxValue,true)==int.MaxValue);
+r.Hit(10);r.Hit(11);C(r.Tick(1,3,true)==2);
+Console.WriteLine($"{n} bleed episode, provenance, consecutive triggers, and actual native-layer scaling checks passed.");
 
 
 int localChecks=n;
@@ -64,7 +69,7 @@ foreach(int interval in new[]{2000,2500,2501,2600})
     var next=key with {Random=123457};
     pair.Set(next,interval,12,w,p,z,episode);
     C(pair.Take(next,interval+700,12,w,p,z,episode,out long second));rules.Hit(second);
-    C(rules.Tick(8,interval+701,true)==(interval<=2500?12:8));
-    C(rules.Tick(8,interval+702,true)==8);
+    C(rules.Tick(8,3,true)==(interval<=2500?20:8));
+    C(rules.Tick(8,3,true)==8);
 }
 Console.WriteLine($"{n-localChecks} remote original-hit confirmation checks passed.");

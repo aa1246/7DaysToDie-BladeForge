@@ -17,7 +17,7 @@ namespace BladeForgeButcherResearch
             =>current&&calls==1&&!noisy&&before>0&&after<before&&
                 (guest?result>=0&&recordedStrength>0&&source!=null&&ReferenceEquals(source,recordedSource):result>0);
 
-        internal const long PairMs=2500, FollowMs=2000, CooldownMs=6000;
+        internal const long PairMs=2500, FollowMs=2000;
         private WeakReference<object> target;
         internal readonly record struct Weapon(int Type,int Slot,ushort Seed,ushort Quality)
         {
@@ -25,7 +25,6 @@ namespace BladeForgeButcherResearch
         }
         private Weapon weapon;
         private long first=-1,second=-1,lastSwing;
-        private long cooldown;
         internal long SlotRevision{get;private set;}
         internal bool InvalidateForSlotChange(int before,int requested,int actual)
         {
@@ -44,21 +43,14 @@ namespace BladeForgeButcherResearch
             if(target==null||!target.TryGetTarget(out var original)||!ReferenceEquals(candidate,original)||weapon!=held){
                 Broken();target=new WeakReference<object>(candidate);weapon=held;
             }
-            if(heavy&&first>=0&&second>=first&&second-first<=PairMs&&now>=second&&now-second<=FollowMs&&now>=cooldown){
-                int basis=Math.Min(power,baseline);
-                long already=Math.Max(0,(long)power-basis);
-                long room=(long)basis*25/100-already;
-                extra=(int)Math.Max(0,Math.Min(Math.Min(room,(long)power*20/100),int.MaxValue-(long)power));
-            }
+            if(heavy&&first>=0&&second>=first&&second-first<=PairMs&&now>=second&&now-second<=FollowMs)
+                extra=(int)Math.Min((long)power*20/100,int.MaxValue-(long)power);
             return true;
         }
-        internal void Finish(bool heavy,long now,int extra,bool sameNativeConfirmed)
+        internal void Finish(bool heavy,long now,bool sameNativeConfirmed)
         {
             if(!sameNativeConfirmed) {Broken();return;}
-            if(heavy){
-                Broken();
-                if(extra>0)cooldown=now+CooldownMs;
-            }
+            if(heavy)Broken();
             else {
                 if(second<0||now<second||now-second>PairMs)first=-1;
                 else first=second;

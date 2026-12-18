@@ -10,7 +10,7 @@ namespace BladeForgeButcherResearch
     internal static class ButcherOpening
     {
         internal const string Boost="buffMaryBladeButcherKillSpeed";
-        internal const string Cooldown="buffMaryBladeButcherKillSpeedCooldown";
+        const string OldCooldown="buffMaryBladeButcherKillSpeedCooldown";
         const string Book="perkMaryBladeButcher01";
         internal static bool Enabled{get;private set;}
 
@@ -20,11 +20,15 @@ namespace BladeForgeButcherResearch
                 new[]{typeof(EntityAlive),typeof(EntityAlive)});
             var inbound=AccessTools.DeclaredMethod(typeof(NetPackageAddRemoveBuff),nameof(NetPackageAddRemoveBuff.ProcessPackage),
                 new[]{typeof(World),typeof(GameManager)});
-            if(!Pinned(award,"b86effdf86bfb7bc60709966c319f4539b538e784de8879ab73b3dcdb6b25cce")||
+            var addBuff=AccessTools.DeclaredMethod(typeof(EntityBuffs),nameof(EntityBuffs.AddBuff),
+                new[]{typeof(string),typeof(Vector3i),typeof(int),typeof(bool),typeof(bool),typeof(float),typeof(string)});
+            if(addBuff==null||!Pinned(award,"b86effdf86bfb7bc60709966c319f4539b538e784de8879ab73b3dcdb6b25cce")||
                !Pinned(inbound,"df683594be904bde069cd849c38c0307fbe5a1634cb4e5eae39c99bfdf336242"))return false;
             var h=new Harmony("aa1246.mary.bladeforge.butcher.kill-speed");
             try {
                 h.Patch(inbound,prefix:new HarmonyMethod(typeof(ButcherOpening),nameof(StockBuff)));
+                h.Patch(addBuff,prefix:new HarmonyMethod(typeof(ButcherOpening),nameof(BeforeBoost)),
+                    postfix:new HarmonyMethod(typeof(ButcherOpening),nameof(AfterBoost)));
                 h.Patch(award,postfix:new HarmonyMethod(typeof(ButcherOpening),nameof(StockAward)));
                 return Enabled=true;
             }catch(Exception){h.UnpatchSelf();return false;}
@@ -41,7 +45,25 @@ namespace BladeForgeButcherResearch
         internal static bool StockBuff(NetPackageAddRemoveBuff __instance)
             =>ConnectionManager.Instance?.IsServer!=true||
               !string.Equals(__instance?.buffName,Boost,StringComparison.OrdinalIgnoreCase)&&
-              !string.Equals(__instance?.buffName,Cooldown,StringComparison.OrdinalIgnoreCase);
+              !string.Equals(__instance?.buffName,OldCooldown,StringComparison.OrdinalIgnoreCase);
+
+        static void BeforeBoost(EntityBuffs __instance,string __0,out bool __state)
+        {
+            __state=false;
+            if(!string.Equals(__0,Boost,StringComparison.OrdinalIgnoreCase))return;
+            var active=__instance.GetBuff(Boost);
+            __state=active==null||active.Remove||active.Finished||active.DurationInTicks>=100u;
+        }
+
+        static void AfterBoost(EntityBuffs __instance,string __0,bool __state,EntityBuffs.BuffStatus __result)
+        {
+            if(__result!=EntityBuffs.BuffStatus.Added||!string.Equals(__0,Boost,StringComparison.OrdinalIgnoreCase))return;
+            var active=__instance.GetBuff(Boost);
+            if(active==null)return;
+            if(__state)active.StackEffectMultiplier=1;
+            active.Remove=false;
+            active.DurationInTicks=0;
+        }
 
         internal static void StockAward(GameManager __instance,EntityAlive __0,EntityAlive __1)
         {
@@ -56,7 +78,7 @@ namespace BladeForgeButcherResearch
                     !ReferenceEquals(__1.entityThatKilledMe,p))return;
                 if(!ButcherOpeningRules.Trigger(Enabled&&conn?.IsServer==true&&!world.IsRemote(),
                     p!=__1&&!p.IsDead()&&__1.IsDead()&&__1.Health<=0,
-                    p.Progression?.GetProgressionValue(Book)?.Level==1,p.Buffs?.HasBuff(Cooldown)==true))return;
+                    p.Progression?.GetProgressionValue(Book)?.Level==1))return;
                 ClientInfo recipient=null;
                 if(p.isEntityRemote)
                 {
@@ -64,8 +86,7 @@ namespace BladeForgeButcherResearch
                     if(recipient==null||!recipient.loginDone||!recipient.bAttachedToEntity)return;
                 }
                 if(p.Buffs==null||BuffManager.Buffs==null||
-                    BuffManager.GetBuff(Cooldown)==null||BuffManager.GetBuff(Boost)==null)return;
-                if(p.Buffs.AddBuff(Cooldown,_netSync:false)!=EntityBuffs.BuffStatus.Added)return;
+                    BuffManager.GetBuff(Boost)==null)return;
                 if(p.Buffs.AddBuff(Boost,_netSync:false)!=EntityBuffs.BuffStatus.Added)return;
                 if(recipient!=null)
                     recipient.SendPackage(NetPackageManager.GetPackage<NetPackageAddRemoveBuff>()

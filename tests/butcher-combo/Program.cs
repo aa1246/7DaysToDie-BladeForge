@@ -7,13 +7,13 @@ var rules=new ButcherComboRules();
 long count=0;
 int Hit(long at,bool heavy,bool confirmed=true,object target=null,int type=1,int power=100,int basis=100,int slot=0,ushort seed=16,ushort quality=1){
     C(rules.Begin(target??a,new(type,slot,seed,quality),++count,at,heavy,power,basis,out int extra));
-    rules.Finish(heavy,at,extra,confirmed);
+    rules.Finish(heavy,at,confirmed);
     return extra;
 }
 C(Hit(0,false)==0);C(!rules.Begin(a,new(1,0,16,1),count,100,false,100,100,out _));
 C(Hit(2500,false)==0);C(Hit(4500,true)==20);
-C(Hit(5000,false)==0);C(Hit(6000,false)==0);C(Hit(6500,true)==0);
-C(Hit(11000,false)==0);C(Hit(12000,false)==0);C(Hit(13000,true,power:115)==10);
+C(Hit(5000,false)==0);C(Hit(6000,false)==0);C(Hit(6500,true)==20);
+C(Hit(11000,false)==0);C(Hit(12000,false)==0);C(Hit(13000,true,power:115)==23);
 C(Hit(20000,false)==0);C(Hit(21000,false,target:b)==0);C(Hit(22000,true)==0);
 C(Hit(23000,false)==0);C(Hit(24000,false,type:2)==0);C(Hit(25000,true,type:2)==0);
 C(Hit(26000,false)==0);C(Hit(28501,false)==0);C(Hit(29000,true)==0);
@@ -29,8 +29,7 @@ for(int basis=1;basis<=400;basis++) for(int ext=0;ext<=140;ext+=4){
     rules=new();count=0;
     Hit(1,false);Hit(500,false);
     int bonus=Hit(1000,true,power:basis+ext,basis:basis);
-    C(bonus>=0&&bonus<=(basis+ext)*20/100);
-    C(bonus==0||ext+bonus<=basis*25/100);
+    C(bonus==(basis+ext)*20/100);
 }
 // Ownership of a native target is distinct in host and authorized guest modes.
 for(int mask=0;mask<8;mask++)
@@ -49,7 +48,7 @@ C(Play(false,true,true,400,false)==0);
 C(Play(false,true,true,500,true)==20);
 C(Play(false,true,true,600,false)==0);
 C(Play(false,true,true,700,false)==0);
-C(Play(false,true,true,800,true)==0);
+C(Play(false,true,true,800,true)==20);
 // Native selection does not change on a no-op or an unaccepted request.
 rules=new();count=0;
 Hit(1,false);Hit(500,false);
@@ -65,7 +64,7 @@ C(rules.InvalidateForSlotChange(0,1,1));
 C(rules.InvalidateForSlotChange(1,0,0));
 C(rules.SlotRevision==revision+2);
 C(Hit(800,true)==0);
-Console.WriteLine($"{n} combo, swing deduplication and cap checks passed.");
+Console.WriteLine($"{n} combo, swing deduplication and uncapped repeatable bonus checks passed.");
 
 
 var oneSource=new object();var foreignSource=new object();
@@ -91,7 +90,7 @@ foreach(bool invalid in new[]{false,true})
     for(int i=1;i<=2;i++)
     {
         N(c.Begin(zombie,blade,i,1000*i,false,40,40,out int light)&&light==0);
-        c.Finish(false,1000*i,0,ButcherComboRules.ConfirmStockHit(true,true,1,false,
+        c.Finish(false,1000*i,ButcherComboRules.ConfirmStockHit(true,true,1,false,
             0,100,60,40,oneSource,invalid&&i==2?foreignSource:oneSource));
     }
     N(c.Begin(zombie,blade,3,2100,true,40,40,out int heavy)&&heavy==(invalid?0:8));
