@@ -25,7 +25,7 @@ namespace MaryBladeForge {
    internal SeaxAsset Asset;
    internal Mesh Model;
    internal Material[] Materials;
-   internal Texture2D[] Textures;
+   internal Texture2D[] Textures, NormalTextures, FinishTextures;
    internal readonly int Style;
    internal readonly System.Collections.Generic.HashSet<BlockShape.MeshPurpose> Seen=new();
    internal bool Warned, Failed;
@@ -185,9 +185,13 @@ namespace MaryBladeForge {
     profile.Model=new Mesh{name="Mary BladeForge – "+profile.Id};
     profile.Model.vertices=p;profile.Model.normals=norms;profile.Model.uv=uv;profile.Model.subMeshCount=profile.Asset.Surfaces.Length;
     for(int i=0;i<profile.Asset.Surfaces.Length;i++)profile.Model.SetTriangles(profile.Asset.Surfaces[i].Indices,i,false);
+    profile.Model.RecalculateTangents();
     profile.Model.RecalculateBounds();
     profile.Model.UploadMeshData(true);
-    profile.Textures=new Texture2D[profile.Asset.Surfaces.Length];profile.Materials=new Material[profile.Textures.Length];
+    profile.Textures=new Texture2D[profile.Asset.Surfaces.Length];
+    profile.Materials=new Material[profile.Textures.Length];
+    profile.NormalTextures=new Texture2D[profile.Textures.Length];
+    profile.FinishTextures=new Texture2D[profile.Textures.Length];
     for(int i=0;i<profile.Materials.Length;i++) {
      var surface=profile.Asset.Surfaces[i];
      var m=new Material(shader){name="Mary BladeForge surface "+i};
@@ -208,17 +212,48 @@ namespace MaryBladeForge {
      if(m.HasProperty("_Metallic"))m.SetFloat("_Metallic",surface.Metal*.52f);
      if(m.HasProperty("_Glossiness"))m.SetFloat("_Glossiness",1f-surface.Rough);
      if(m.HasProperty("_Smoothness"))m.SetFloat("_Smoothness",1f-surface.Rough);
+     if(m.HasProperty("_BumpMap")) {
+      var n=MakeLinear(profile.Id+" intrinsic normal "+i,BladeSurfaceArt.Normal(profile.Style,i,surface.Metal));
+      profile.NormalTextures[i]=n;
+      m.SetTexture("_BumpMap",n);
+      if(m.HasProperty("_BumpScale"))m.SetFloat("_BumpScale",1f);
+      m.EnableKeyword("_NORMALMAP");
+     }
+     if(m.HasProperty("_MetallicGlossMap")) {
+      var finish=MakeLinear(profile.Id+" intrinsic finish "+i,BladeSurfaceArt.Finish(profile.Style,i,surface.Metal,surface.Rough));
+      profile.FinishTextures[i]=finish;
+      m.SetTexture("_MetallicGlossMap",finish);
+      if(standard&&!urp) m.EnableKeyword("_METALLICGLOSSMAP");
+      if(urp) {
+       if(m.HasProperty("_WorkflowMode"))m.SetFloat("_WorkflowMode",1f);
+       m.EnableKeyword("_METALLICSPECGLOSSMAP");
+       if(m.HasProperty("_Smoothness"))m.SetFloat("_Smoothness",1f);
+      }
+     }
     }
     return true;
    } catch(Exception e) {
     profile.Failed=true;
     if(profile.Model)UnityEngine.Object.Destroy(profile.Model);
-    if(profile.Textures!=null)foreach(var t in profile.Textures)if(t)UnityEngine.Object.Destroy(t);
+    DropTextures(profile.Textures);
+    DropTextures(profile.NormalTextures);
+    DropTextures(profile.FinishTextures);
     if(profile.Materials!=null)foreach(var m in profile.Materials)if(m)UnityEngine.Object.Destroy(m);
-    profile.Model=null;profile.Textures=null;profile.Materials=null;
+    profile.Model=null;profile.Textures=null;profile.Materials=null;profile.NormalTextures=null;profile.FinishTextures=null;
     Warn(profile,e.Message);
     return false;
    }
   }
+  static Texture2D MakeLinear(string name,byte[] bytes) {
+   var tex=new Texture2D(BladeSurfaceArt.DetailSize,BladeSurfaceArt.DetailSize,TextureFormat.RGBA32,true,true) {
+    name=name,wrapMode=TextureWrapMode.Repeat,filterMode=FilterMode.Trilinear,anisoLevel=4
+   };
+   tex.LoadRawTextureData(bytes);tex.Apply(true,true);
+   return tex;
+  }
+  static void DropTextures(Texture2D[] textures) {
+   if(textures!=null)foreach(var t in textures)if(t)UnityEngine.Object.Destroy(t);
+  }
+
  }
 }

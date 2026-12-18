@@ -4,6 +4,8 @@ var models=new HashSet<string>();
 var geometry=new HashSet<string>();
 var textures=new HashSet<string>();
 var poses=new HashSet<string>();
+var normals=new HashSet<string>();
+var finishes=new HashSet<string>();
 int n=0;
 void Check(bool condition){if(!condition)throw new InvalidDataException("Art check "+n);n++;}
 string[] work={"Seax","Tanto","ClearingMachete","Bowie","Kukri","Tang","Arcback","Sawback","Broadcleaver"};
@@ -30,6 +32,15 @@ for(int k=0;k<work.Length;k++)
         for(int px=0;px<map.Length;px+=4){if(map[px+3]!=255)nonOpaque++;if(map[px]!=map[0])variation++;}
         Check(nonOpaque==0&&variation>4000);
         Check(map.SequenceEqual(BladeSurfaceArt.Albedo(k,i,a.Metal,a.R,a.G,a.B)));
+        var normal=BladeSurfaceArt.Normal(k,i,a.Metal);
+        var finish=BladeSurfaceArt.Finish(k,i,a.Metal,a.Rough);
+        Check(normal.Length==128*128*4&&finish.Length==128*128*4);
+        Check(normal.Where((_,j)=>j%4==3).All(x=>x==255));
+        Check(normal.Where((_,j)=>j%4==2).All(x=>x>196));
+        Check(normals.Add(Convert.ToHexString(SHA256.HashData(normal))));
+        Check(finish.Where((_,j)=>j%4==3).Distinct().Count()>3);
+        // Finish maps are allowed to agree on surfaces with the same physical settings.
+        finishes.Add(Convert.ToHexString(SHA256.HashData(finish)));
     }
     if(k<6)foreach(var heavy in new[]{false,true})
     {
@@ -54,5 +65,5 @@ for(int k=0;k<work.Length;k++)
         catch(InvalidDataException){n++;}
     }
 }
-Check(models.Count==9&&geometry.Count==9&&textures.Count==72&&poses.Count==12);
-Console.WriteLine($"{n} offline art assertions: nine distinct meshes, 72 distinct original textures, twelve preexisting light/heavy pose curves. Unity was not started.");
+Check(models.Count==9&&geometry.Count==9&&textures.Count==72&&poses.Count==12&&normals.Count==72&&finishes.Count>=60);
+Console.WriteLine($"{n} offline art assertions: nine distinct meshes, 72 original albedo and normal maps with separate finish maps, twelve preexisting light/heavy pose curves. Unity was not started.");

@@ -2,7 +2,8 @@
 
 在砍刀之后继续往上打。在工作台用「刀系零件」和锻钢等材料制作进阶刀：从萨克斯刀到唐风横刀，再试试善于伏击的弧背猎刀、距离更长的锯背长刀，或者重击最狠的宽刃斩刀。
 
-[九把精工刀具的模型预览](https://github.com/aa1246/7DaysToDie-BladeForge/blob/master/docs/九刀精工预览.jpg)（离线渲染，不是游戏截图）
+[九把刀重建外观预览](https://github.com/aa1246/7DaysToDie-BladeForge/blob/master/docs/九刀写实重制预览.jpg)（实际游戏资源的离线渲染，不是游戏截图）
+[弧背猎刀近景](https://github.com/aa1246/7DaysToDie-BladeForge/blob/master/docs/弧背猎刀近景.jpg)
 
 ## 制作与搜刮
 
@@ -10,7 +11,6 @@
 
 [九把刀的解锁进度、完整配方和轻重击属性](docs/九把进阶刀配方和属性.md)
 
-[三把新刀的模型预览](https://github.com/aa1246/7DaysToDie-BladeForge/blob/master/docs/新刀预览.jpg)（离线渲染）
 
 ## 《屠夫屠者》七卷
 
