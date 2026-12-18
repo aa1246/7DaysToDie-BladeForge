@@ -17,7 +17,7 @@ static class CombatInheritanceChecks
     var stock = P(XDocument.Load(args[0]).Root);
     var untouched = new XElement(stock);
     var mod = XDocument.Load(args[1]).Root.Element("append").Elements("item").Where(CombatInheritance.IsManaged).ToArray();
-    Require(mod.Length==6,"exact inventory");
+    Require(mod.Length==9,"exact inventory");
     foreach(var e in mod)
     {
       var old=new XElement(e);
@@ -32,7 +32,8 @@ static class CombatInheritanceChecks
       var removed=before.Where(x=>!after.Contains(x)).ToArray();
       bool hasOwnRange=e.Descendants("passive_effect").Any(x=>(string)x.Attribute("name")=="MaxRange");
       var ownOrganic=e.Descendants("passive_effect").SingleOrDefault(x=>(string)x.Attribute("tags")=="organic");
-      Require(removed.Length==8+(hasOwnRange?1:0)+(ownOrganic!=null?1:0),"only known original rows absent");
+      bool hasOwnBlockRange=e.Descendants("passive_effect").Any(x=>(string)x.Attribute("name")=="BlockRange");
+      Require(removed.Length==8+(hasOwnRange?1:0)+(hasOwnBlockRange?1:0)+(ownOrganic!=null?1:0),"only known original rows absent");
       foreach(string material in new[]{"earth","stone","metal","organic"})
       {
         var effective=e.Descendants("passive_effect").Concat(v.Descendants("passive_effect"))

@@ -1,25 +1,16 @@
 Key,english,schinese,tchinese
 maryBladeSeax,Seax,萨克斯刀,薩克斯刀
-maryBladeSeaxDesc,"An old single-edged blade. Unremarkable in the hand, and nothing you'll miss after a day's work. Workbench Q1: Forge Ahead progress 10 and Knife Guy progress 12.",旧式单刃，握着不起眼，用上一整天也不心疼。工作台 Q1：《锻造指南》进度10、《刀剑客》进度12。,舊式單刃，握著不起眼，用上一整天也不心疼。工作站 Q1：《鍛造指南》進度10、《刀劍客》進度12。
+maryBladeSeaxDesc,"An old single-edged blade. Unremarkable in the hand, and nothing you'll miss after a day's work. Workbench Q1: Forge Ahead 25, Knife Guy 40.",旧式单刃，握着不起眼，用上一整天也不心疼。品质 1：《锻造指南》25、《刀剑客》40。,舊式單刃，握著不起眼，用上一整天也不心疼。品質 1：《鍛造指南》25、《刀劍客》40。
 maryBladeTanto,Tantō,日式短刀,日式短刀
-maryBladeTantoDesc,"A quick, short-reaching blade with a lighter edge. Workbench Q1: Forge Ahead progress 15 and Knife Guy progress 24.",近身轻快，出手更省体力，但攻击距离和耐久都不如萨克斯刀。工作台 Q1：《锻造指南》进度15、《刀剑客》进度24。,近身輕快，出手更省體力，但攻擊距離和耐久都不如薩克斯刀。工作站 Q1：《鍛造指南》進度15、《刀劍客》進度24。
+maryBladeTantoDesc,"A quick, short-reaching blade with a lighter edge. Workbench Q1: Forge Ahead 30, Knife Guy 43.",近身轻快，出手更省体力，但攻击距离和耐久都不如萨克斯刀。品质 1：《锻造指南》30、《刀剑客》43。,近身輕快，出手更省體力，但攻擊距離和耐久都不如薩克斯刀。品質 1：《鍛造指南》30、《刀劍客》43。
 maryBladeClearingMachete,Clearing Machete,开山刀,開山刀
-maryBladeClearingMacheteDesc,"A sturdy blade: more reach and damage than the short knife, but slower and more tiring. Workbench Q1: Forge Ahead progress 25 and Knife Guy progress 32.",比日式短刀打得更远也更疼，但动作更慢、更耗体力。工作台 Q1：《锻造指南》进度25、《刀剑客》进度32。,比日式短刀打得更遠也更疼，但動作更慢、更耗體力。工作站 Q1：《鍛造指南》進度25、《刀劍客》進度32。
-maryBladeClearingBlank,Rough Blade Blank,开山刀粗坯,開山刀粗坯
-maryBladeClearingBlankDesc,Workbench component for the Clearing Machete. Not a weapon.,工作台可制的开山刀组件，不可当作武器使用。,工作站可製的開山刀組件，不可當作武器使用。
+maryBladeClearingMacheteDesc,"A sturdy blade: more reach and damage than the short knife, but slower and more tiring. Workbench Q1: Forge Ahead 35, Knife Guy 46.",比日式短刀打得更远也更疼，但动作更慢、更耗体力。品质 1：《锻造指南》35、《刀剑客》46。,比日式短刀打得更遠也更疼，但動作更慢、更耗體力。品質 1：《鍛造指南》35、《刀劍客》46。
 maryBladeBowie,Bowie Knife,鲍伊刀,鮑伊刀
-maryBladeBowieDesc,"A durable single-target knife, heavier on stamina and shorter-reaching than the Clearing Machete. Workbench Q1: Forge Ahead progress 40 and Knife Guy progress 44.",偏单体的耐用刀，比开山刀更费体力、距离更短。工作台 Q1：《锻造指南》进度40、《刀剑客》进度44。,偏單體的耐用刀，比開山刀更費體力、距離更短。工作站 Q1：《鍛造指南》進度40、《刀劍客》進度44。
-maryBladeBowieAssembly,Hunter Fitting Kit,猎刀组件,獵刀組件
-maryBladeBowieAssemblyDesc,Workbench component used for the Bowie Knife. Not a weapon.,工作台可制的鲍伊刀组件，不可当作武器。,工作站可製的鮑伊刀組件，不可當作武器。
+maryBladeBowieDesc,"A durable single-target knife, heavier on stamina and shorter-reaching than the Clearing Machete. Workbench Q1: Forge Ahead 40, Knife Guy 49.",偏单体的耐用刀，比开山刀更费体力、距离更短。品质 1：《锻造指南》40、《刀剑客》49。,偏單體的耐用刀，比開山刀更費體力、距離更短。品質 1：《鍛造指南》40、《刀劍客》49。
 maryBladeKukri,Kukri,尼泊尔库克里,尼泊爾庫克里
-maryBladeKukriDesc,"A slower heavy-use blade that trades reach for durability and lower power-attack stamina than the Tang blade. Workbench Q1: Forge Ahead progress 55 and Knife Guy progress 56.",偏重击的弯刀，出手慢、轻击耗体高；耐用，重击比唐风横刀更省体力。工作台 Q1：《锻造指南》进度55、《刀剑客》进度56。,偏重擊的彎刀，出手慢、輕擊耗體高；耐用，重擊比唐風橫刀更省體力。工作站 Q1：《鍛造指南》進度55、《刀劍客》進度56。
-maryBladeKukriCore,Heavy Blade Core,重刃组件,重刃組件
-maryBladeKukriCoreDesc,Workbench component for the Kukri. Not a weapon.,工作台可制的库克里组件，不可当作武器。,工作站可製的庫克里組件，不可當作武器。
+maryBladeKukriDesc,"A slower heavy-use blade that trades reach for durability and lower power-attack stamina than the Tang blade. Workbench Q1: Forge Ahead 45, Knife Guy 52.",偏重击的弯刀，出手慢、轻击耗体高；耐用，重击比唐风横刀更省体力。品质 1：《锻造指南》45、《刀剑客》52。,偏重擊的彎刀，出手慢、輕擊耗體高；耐用，重擊比唐風橫刀更省體力。品質 1：《鍛造指南》45、《刀劍客》52。
 maryBladeTang,Tang-style Blade,唐风横刀,唐風橫刀
-maryBladeTangDesc,"A late-game blade with longer reach. Not as durable as the Kukri. Workbench Q1: Forge Ahead progress 75 and Knife Guy progress 66.",后期刀具，攻击距离更远，耐久低于库克里。工作台 Q1：《锻造指南》进度75、《刀剑客》进度66。,後期刀具，攻擊距離更遠，耐久低於庫克里。工作站 Q1：《鍛造指南》進度75、《刀劍客》進度66。
-maryBladeTangInsignia,Etched blade fitting,横刀组件,橫刀組件
-maryBladeTangInsigniaDesc,Workbench component for the Tang-style Blade. Not a weapon.,工作台可制的横刀组件，不可当作武器。,工作站可製的橫刀組件，不可當作武器。
-
+maryBladeTangDesc,"A late-game blade with longer reach. Not as durable as the Kukri. Workbench Q1: Forge Ahead 50, Knife Guy 55.",后期刀具，攻击距离更远，耐久低于库克里。品质 1：《锻造指南》50、《刀剑客》55。,後期刀具，攻擊距離更遠，耐久低於庫克里。品質 1：《鍛造指南》50、《刀劍客》55。
 skillMaryBladeButcher,Butcher of Butchers,屠夫屠者,屠夫屠者
 skillMaryBladeButcherDesc,Melee weapons deal 10% more damage. Earn 20% more XP on direct melee weapon kills. Food fills you up 10% more.,用近战武器伤害 +10%，亲手直接击杀额外获得 20% 经验。食物多补 10% 饱食度。,用近戰武器傷害 +10%，親手直接擊殺額外獲得 20% 經驗。食物多補 10% 飽食度。
 skillMaryBladeButcherLongDesc,Melee weapons deal 10% more damage. Earn 20% more XP on direct melee weapon kills. Food fills you up 10% more.,用近战武器伤害 +10%，亲手直接击杀额外获得 20% 经验。食物多补 10% 饱食度。,用近戰武器傷害 +10%，親手直接擊殺額外獲得 20% 經驗。食物多補 10% 飽食度。
@@ -62,3 +53,11 @@ maryBladeKillSpeedName,Hunting Momentum,开猎·乘势,開獵·乘勢
 maryBladeKillSpeedDesc,+10% melee attack speed per stack.,每层近战攻速+10%。,每層近戰攻速+10%。
 maryBladeRetreatStatusName,Blood Surge,血战爆发,血戰爆發
 maryBladeRetreatStatusDesc,+12% running speed; +10 Strength.,跑速+12%；力量+10。,跑速+12%；力量+10。
+maryBladeArcback,Arcback Hunting Blade,弧背猎刀,弧背獵刀
+maryBladeArcbackDesc,"Quick on the draw, with more bite when you catch a target off guard. Workbench Q1: Forge Ahead 55, Knife Guy 58.",轻击出手快，从暗处出手更狠。品质 1：《锻造指南》55、《刀剑客》58。,輕擊出手快，從暗處出手更狠。品質 1：《鍛造指南》55、《刀劍客》58。
+maryBladeSawback,Sawback Long Blade,锯背长刀,鋸背長刀
+maryBladeSawbackDesc,"The extra reach keeps you back from a crowd. Useful for cutting through organic debris. Workbench Q1: Forge Ahead 60, Knife Guy 61.",刀身长，隔开一步也能打中。清理有机杂物也更省力。品质 1：《锻造指南》60、《刀剑客》61。,刀身長，隔開一步也能打中。清理有機雜物也更省力。品質 1：《鍛造指南》60、《刀劍客》61。
+maryBladeBroadcleaver,Broad Cleaver,宽刃斩刀,寬刃斬刀
+maryBladeBroadcleaverDesc,"Slow to swing and thirsty for stamina, but it lands the hardest hit in the set. Workbench Q1: Forge Ahead 65, Knife Guy 64.",出手慢、耗体高，重击最狠。品质 1：《锻造指南》65、《刀剑客》64。,出手慢、耗體高，重擊最狠。品質 1：《鍛造指南》65、《刀劍客》64。
+meleeWpnBladeT3MacheteParts,Blade Parts,刀系零件,刀系零件
+maryBladePartsDesc,Find these in weapon loot or make them at a workbench. Used for machetes and advanced blades.,可以搜刮武器箱获得，也能在工作台制造。用来制作砍刀和进阶刀。,可以搜刮武器箱獲得，也能在工作站製作。用來製作大砍刀和進階刀。

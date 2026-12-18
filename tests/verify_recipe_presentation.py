@@ -29,7 +29,11 @@ for eg in prog.iter('effect_group'):
     passive=eg.find("./passive_effect[@name='RecipeTagUnlocked']")
     if row is not None and passive is not None:levels[passive.get("tags")]=int(row.get("value"))
 render=Path('src/RecipeUnlockPresentation.cs').read_text()
-assert dict((k,int(v)) for k,v in re.findall(r'"(maryBlade\w+)"=>(\d+)',render))==levels
-props={x.get('name'):x.find("./property[@name='UnlockedBy']") for x in E.parse(mod/"items.xml").iter('item')}
+assert dict((k,int(v)) for k,v in re.findall(r'"(\w+)"=>(\d+)',render))==levels
+items=E.parse(mod/'items.xml')
+parts='meleeWpnBladeT3MacheteParts'
+props={x.get('name'):x.find("./property[@name='UnlockedBy']") for x in items.iter('item')}
+props[parts]=next(e.find("property") for e in items.findall("append") if parts in e.get("xpath",""))
+assert len(levels)==10
 for k in levels:assert props[k].get('value')=="craftingBlades,craftingWorkstations"
 print("Stock Ingredients/Unlock controls preserved; six ingredient rows and both magazine thresholds verified.")

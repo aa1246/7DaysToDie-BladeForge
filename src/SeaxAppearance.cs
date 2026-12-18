@@ -39,18 +39,18 @@ namespace MaryBladeForge {
   static readonly Profile Bowie=new Profile(BowieName,"Bowie.mse",BowieMarker,1.02f,3);
   static readonly Profile Kukri=new Profile(KukriName,"Kukri.mse",KukriMarker,1.07f,4);
   static readonly Profile Tang=new Profile(TangName,"Tang.mse",TangMarker,1.18f,5);
+  static readonly Profile Arcback=new Profile("maryBladeArcback","Arcback.mse","MaryArcbackVisual",1.04f,6);
+  static readonly Profile Sawback=new Profile("maryBladeSawback","Sawback.mse","MarySawbackVisual",1.10f,7);
+  static readonly Profile Broadcleaver=new Profile("maryBladeBroadcleaver","Broadcleaver.mse","MaryBroadcleaverVisual",1.12f,8);
+  static readonly Profile[] Profiles={Seax,Tanto,Clearing,Bowie,Kukri,Tang,Arcback,Sawback,Broadcleaver};
   static bool active;
   static Profile FindProfile(string id) {
-   if(string.Equals(id,ItemName,StringComparison.Ordinal))return Seax;
-   if(string.Equals(id,TantoName,StringComparison.Ordinal))return Tanto;
-   if(string.Equals(id,ClearingName,StringComparison.Ordinal))return Clearing;
-   if(string.Equals(id,BowieName,StringComparison.Ordinal))return Bowie;
-   if(string.Equals(id,KukriName,StringComparison.Ordinal))return Kukri;
-   return string.Equals(id,TangName,StringComparison.Ordinal)?Tang:null;
+   foreach(var profile in Profiles)if(string.Equals(id,profile.Id,StringComparison.Ordinal))return profile;
+   return null;
   }
   internal static void Initialize(Mod owner) {
    if(GameManager.IsDedicatedServer||active||owner==null)return;
-   foreach(var profile in new[]{Seax,Tanto,Clearing,Bowie,Kukri,Tang}) {
+   foreach(var profile in Profiles) {
     try { using(var stream=File.OpenRead(Path.Combine(owner.Path,"Resources",profile.File)))profile.Asset=SeaxAsset.Read(stream); }
     catch(Exception e) { Warn(profile,e.Message); }
    }
@@ -61,7 +61,7 @@ namespace MaryBladeForge {
     new Harmony("aa1246.MaryBladeForge.SeaxAppearance").Patch(target,
       postfix:new HarmonyMethod(typeof(SeaxAppearance),nameof(DecorateHeldModel)){priority=Priority.Last});
     active=true;
-   } catch(Exception e) { Warn(Seax,e.Message); Warn(Tanto,e.Message); Warn(Clearing,e.Message); Warn(Bowie,e.Message); Warn(Kukri,e.Message); Warn(Tang,e.Message); }
+   } catch(Exception e) { foreach(var profile in Profiles)Warn(profile,e.Message); }
   }
   static void Warn(Profile profile,string reason) {
    if(profile.Warned)return;profile.Warned=true;

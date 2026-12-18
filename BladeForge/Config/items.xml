@@ -1,168 +1,355 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <configs>
   <append xpath="/items">
     <item name="maryBladeSeax">
-      <property name="Extends" value="meleeWpnBladeT1HuntingKnife"/>
-      <property name="CustomIcon" value="maryBladeSeax"/>
-      <property name="DescriptionKey" value="maryBladeSeaxDesc"/>
-      <property name="UnlockedBy" value="craftingBlades,craftingWorkstations"/>
-      <property name="Stacknumber" value="1"/>
-      <property name="EconomicValue" value="425"/>
+      <property name="Extends" value="meleeWpnBladeT1HuntingKnife" />
+      <property name="CustomIcon" value="maryBladeSeax" />
+      <property name="DescriptionKey" value="maryBladeSeaxDesc" />
+      <property name="UnlockedBy" value="craftingBlades,craftingWorkstations" />
+      <property name="Stacknumber" value="1" />
+      <property name="EconomicValue" value="425" />
       <effect_group name="Mary Seax / attack profile">
-        <passive_effect name="EntityDamage" operation="base_set" value="21" tags="primary"/>
-        <passive_effect name="EntityDamage" operation="base_set" value="44" tags="secondary"/>
-        <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts"/>
-        <passive_effect name="BlockDamage" operation="base_set" value="6" tags="primary"/>
-        <passive_effect name="BlockDamage" operation="base_set" value="12" tags="secondary"/>
-        <passive_effect name="AttacksPerMinute" operation="base_set" value="111.11111" tags="primary"/>
-        <passive_effect name="AttacksPerMinute" operation="base_set" value="54.54545" tags="secondary"/>
-        <passive_effect name="StaminaLoss" operation="base_set" value="7" tags="primary"/>
-        <passive_effect name="StaminaLoss" operation="base_set" value="19" tags="secondary"/>
-        <passive_effect name="MaxRange" operation="base_set" value="2" tags="perkDeepCuts"/>
-        <passive_effect name="DegradationMax" operation="base_set" value="500,800" tier="1,6" tags="perkDeepCuts"/>
+        <passive_effect name="EntityDamage" operation="base_set" value="31.5" tags="primary" />
+        <passive_effect name="EntityDamage" operation="base_set" value="66" tags="secondary" />
+        <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts" />
+        <passive_effect name="BlockDamage" operation="base_set" value="9" tags="primary" />
+        <passive_effect name="BlockDamage" operation="base_set" value="18" tags="secondary" />
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="166.666665" tags="primary" />
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="81.818175" tags="secondary" />
+        <passive_effect name="StaminaLoss" operation="base_set" value="7" tags="primary" />
+        <passive_effect name="StaminaLoss" operation="base_set" value="19" tags="secondary" />
+        <passive_effect name="MaxRange" operation="base_set" value="3" tags="perkDeepCuts" />
+        <passive_effect name="DegradationMax" operation="base_set" value="750,1200" tier="1,6" tags="perkDeepCuts" />
+        <passive_effect name="BlockRange" operation="base_set" value="3.75" tags="perkDeepCuts" />
+        <passive_effect name="DamageModifier" operation="perc_add" value="0.9" tags="organic" />
       </effect_group>
     </item>
     <item name="maryBladeTanto">
-      <property name="Extends" value="meleeWpnBladeT1HuntingKnife"/>
-      <property name="CustomIcon" value="maryBladeTanto"/>
-      <property name="DescriptionKey" value="maryBladeTantoDesc"/>
-      <property name="Stacknumber" value="1"/>
-      <property name="EconomicValue" value="600"/>
-      <property name="UnlockedBy" value="craftingBlades,craftingWorkstations"/>
+      <property name="Extends" value="meleeWpnBladeT1HuntingKnife" />
+      <property name="CustomIcon" value="maryBladeTanto" />
+      <property name="DescriptionKey" value="maryBladeTantoDesc" />
+      <property name="Stacknumber" value="1" />
+      <property name="EconomicValue" value="600" />
+      <property name="UnlockedBy" value="craftingBlades,craftingWorkstations" />
       <effect_group name="Mary Tanto / attack profile">
-        <passive_effect name="EntityDamage" operation="base_set" value="23" tags="primary"/>
-        <passive_effect name="EntityDamage" operation="base_set" value="46" tags="secondary"/>
-        <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts"/>
-        <passive_effect name="BlockDamage" operation="base_set" value="5" tags="primary"/>
-        <passive_effect name="BlockDamage" operation="base_set" value="10" tags="secondary"/>
-        <passive_effect name="DamageModifier" operation="perc_add" value=".35" tags="organic"/>
-        <passive_effect name="AttacksPerMinute" operation="base_set" value="127.65957" tags="primary"/>
-        <passive_effect name="AttacksPerMinute" operation="base_set" value="58.82353" tags="secondary"/>
-        <passive_effect name="StaminaLoss" operation="base_set" value="6" tags="primary"/>
-        <passive_effect name="StaminaLoss" operation="base_set" value="17" tags="secondary"/>
-        <passive_effect name="MaxRange" operation="base_set" value="1.75" tags="perkDeepCuts"/>
-        <passive_effect name="BlockRange" operation="base_set" value="2.1" tags="perkDeepCuts"/>
-        <passive_effect name="DegradationMax" operation="base_set" value="380,608" tier="1,6" tags="perkDeepCuts"/>
+        <passive_effect name="EntityDamage" operation="base_set" value="34.5" tags="primary" />
+        <passive_effect name="EntityDamage" operation="base_set" value="69" tags="secondary" />
+        <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts" />
+        <passive_effect name="BlockDamage" operation="base_set" value="7.5" tags="primary" />
+        <passive_effect name="BlockDamage" operation="base_set" value="15" tags="secondary" />
+        <passive_effect name="DamageModifier" operation="perc_add" value="0.525" tags="organic" />
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="191.489355" tags="primary" />
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="88.235295" tags="secondary" />
+        <passive_effect name="StaminaLoss" operation="base_set" value="6" tags="primary" />
+        <passive_effect name="StaminaLoss" operation="base_set" value="17" tags="secondary" />
+        <passive_effect name="MaxRange" operation="base_set" value="2.625" tags="perkDeepCuts" />
+        <passive_effect name="BlockRange" operation="base_set" value="3.15" tags="perkDeepCuts" />
+        <passive_effect name="DegradationMax" operation="base_set" value="570,912" tier="1,6" tags="perkDeepCuts" />
       </effect_group>
     </item>
     <item name="maryBladeClearingMachete">
-      <property name="Extends" value="meleeWpnBladeT1HuntingKnife"/>
-      <property name="CustomIcon" value="maryBladeClearingMachete"/>
-      <property name="DescriptionKey" value="maryBladeClearingMacheteDesc"/>
-      <property name="Stacknumber" value="1"/>
-      <property name="EconomicValue" value="790"/>
-      <property name="UnlockedBy" value="craftingBlades,craftingWorkstations"/>
+      <property name="Extends" value="meleeWpnBladeT1HuntingKnife" />
+      <property name="CustomIcon" value="maryBladeClearingMachete" />
+      <property name="DescriptionKey" value="maryBladeClearingMacheteDesc" />
+      <property name="Stacknumber" value="1" />
+      <property name="EconomicValue" value="790" />
+      <property name="UnlockedBy" value="craftingBlades,craftingWorkstations" />
       <effect_group name="Mary Clearing Machete / attack profile">
-        <passive_effect name="EntityDamage" operation="base_set" value="24" tags="primary"/>
-        <passive_effect name="EntityDamage" operation="base_set" value="49" tags="secondary"/>
-        <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts"/>
-        <passive_effect name="BlockDamage" operation="base_set" value="5" tags="primary"/>
-        <passive_effect name="BlockDamage" operation="base_set" value="10" tags="secondary"/>
-        <passive_effect name="DamageModifier" operation="perc_add" value=".5" tags="organic"/>
-        <passive_effect name="AttacksPerMinute" operation="base_set" value="103.44828" tags="primary"/>
-        <passive_effect name="AttacksPerMinute" operation="base_set" value="48.38710" tags="secondary"/>
-        <passive_effect name="StaminaLoss" operation="base_set" value="9" tags="primary"/>
-        <passive_effect name="StaminaLoss" operation="base_set" value="22" tags="secondary"/>
-        <passive_effect name="MaxRange" operation="base_set" value="2.15" tags="perkDeepCuts"/>
-        <passive_effect name="DegradationMax" operation="base_set" value="560,896" tier="1,6" tags="perkDeepCuts"/>
+        <passive_effect name="EntityDamage" operation="base_set" value="36" tags="primary" />
+        <passive_effect name="EntityDamage" operation="base_set" value="73.5" tags="secondary" />
+        <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts" />
+        <passive_effect name="BlockDamage" operation="base_set" value="7.5" tags="primary" />
+        <passive_effect name="BlockDamage" operation="base_set" value="15" tags="secondary" />
+        <passive_effect name="DamageModifier" operation="perc_add" value="0.75" tags="organic" />
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="155.17242" tags="primary" />
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="72.58065" tags="secondary" />
+        <passive_effect name="StaminaLoss" operation="base_set" value="9" tags="primary" />
+        <passive_effect name="StaminaLoss" operation="base_set" value="22" tags="secondary" />
+        <passive_effect name="MaxRange" operation="base_set" value="3.225" tags="perkDeepCuts" />
+        <passive_effect name="DegradationMax" operation="base_set" value="840,1344" tier="1,6" tags="perkDeepCuts" />
+        <passive_effect name="BlockRange" operation="base_set" value="3.75" tags="perkDeepCuts" />
       </effect_group>
-    </item>
-    <item name="maryBladeClearingBlank">
-      <property name="Extends" value="resourceForgedIron"/>
-      <property name="CustomIcon" value="resourceForgedIron"/>
-      <property name="DescriptionKey" value="maryBladeClearingBlankDesc"/>
-      <property name="EconomicValue" value="60"/>
     </item>
     <item name="maryBladeBowie">
-      <property name="Extends" value="meleeWpnBladeT1HuntingKnife"/>
-      <property name="CustomIcon" value="maryBladeBowie"/>
-      <property name="DescriptionKey" value="maryBladeBowieDesc"/>
-      <property name="Stacknumber" value="1"/>
-      <property name="EconomicValue" value="1010"/>
-      <property name="UnlockedBy" value="craftingBlades,craftingWorkstations"/>
+      <property name="Extends" value="meleeWpnBladeT1HuntingKnife" />
+      <property name="CustomIcon" value="maryBladeBowie" />
+      <property name="DescriptionKey" value="maryBladeBowieDesc" />
+      <property name="Stacknumber" value="1" />
+      <property name="EconomicValue" value="1010" />
+      <property name="UnlockedBy" value="craftingBlades,craftingWorkstations" />
       <effect_group name="Mary Bowie / attack profile">
-        <passive_effect name="EntityDamage" operation="base_set" value="26" tags="primary"/>
-        <passive_effect name="EntityDamage" operation="base_set" value="52" tags="secondary"/>
-        <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts"/>
-        <passive_effect name="BlockDamage" operation="base_set" value="5" tags="primary"/>
-        <passive_effect name="BlockDamage" operation="base_set" value="10" tags="secondary"/>
-        <passive_effect name="DamageModifier" operation="perc_add" value=".5" tags="organic"/>
-        <passive_effect name="AttacksPerMinute" operation="base_set" value="100" tags="primary"/>
-        <passive_effect name="AttacksPerMinute" operation="base_set" value="50.42017" tags="secondary"/>
-        <passive_effect name="StaminaLoss" operation="base_set" value="10" tags="primary"/>
-        <passive_effect name="StaminaLoss" operation="base_set" value="24" tags="secondary"/>
-        <passive_effect name="DegradationMax" operation="base_set" value="620,992" tier="1,6" tags="perkDeepCuts"/>
+        <passive_effect name="EntityDamage" operation="base_set" value="39" tags="primary" />
+        <passive_effect name="EntityDamage" operation="base_set" value="78" tags="secondary" />
+        <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts" />
+        <passive_effect name="BlockDamage" operation="base_set" value="7.5" tags="primary" />
+        <passive_effect name="BlockDamage" operation="base_set" value="15" tags="secondary" />
+        <passive_effect name="DamageModifier" operation="perc_add" value="0.75" tags="organic" />
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="150" tags="primary" />
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="75.630255" tags="secondary" />
+        <passive_effect name="StaminaLoss" operation="base_set" value="10" tags="primary" />
+        <passive_effect name="StaminaLoss" operation="base_set" value="24" tags="secondary" />
+        <passive_effect name="DegradationMax" operation="base_set" value="930,1488" tier="1,6" tags="perkDeepCuts" />
+        <passive_effect name="MaxRange" operation="base_set" value="3.0" tags="perkDeepCuts" />
+        <passive_effect name="BlockRange" operation="base_set" value="3.75" tags="perkDeepCuts" />
       </effect_group>
-    </item>
-    <item name="maryBladeBowieAssembly">
-      <property name="Extends" value="resourceSpring"/>
-      <property name="CustomIcon" value="resourceSpring"/>
-      <property name="DescriptionKey" value="maryBladeBowieAssemblyDesc"/>
-      <property name="EconomicValue" value="95"/>
     </item>
     <item name="maryBladeKukri">
-      <property name="Extends" value="meleeWpnBladeT1HuntingKnife"/>
-      <property name="CustomIcon" value="maryBladeKukri"/>
-      <property name="DescriptionKey" value="maryBladeKukriDesc"/>
-      <property name="Stacknumber" value="1"/>
-      <property name="EconomicValue" value="1420"/>
-      <property name="UnlockedBy" value="craftingBlades,craftingWorkstations"/>
+      <property name="Extends" value="meleeWpnBladeT1HuntingKnife" />
+      <property name="CustomIcon" value="maryBladeKukri" />
+      <property name="DescriptionKey" value="maryBladeKukriDesc" />
+      <property name="Stacknumber" value="1" />
+      <property name="EconomicValue" value="1420" />
+      <property name="UnlockedBy" value="craftingBlades,craftingWorkstations" />
       <effect_group name="Mary Kukri / attack profile">
-        <passive_effect name="EntityDamage" operation="base_set" value="28" tags="primary"/>
-        <passive_effect name="EntityDamage" operation="base_set" value="56" tags="secondary"/>
-        <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts"/>
-        <passive_effect name="BlockDamage" operation="base_set" value="5" tags="primary"/>
-        <passive_effect name="BlockDamage" operation="base_set" value="10" tags="secondary"/>
-        <passive_effect name="DamageModifier" operation="perc_add" value=".5" tags="organic"/>
-        <passive_effect name="AttacksPerMinute" operation="base_set" value="83.33333" tags="primary"/>
-        <passive_effect name="AttacksPerMinute" operation="base_set" value="42.85714" tags="secondary"/>
-        <passive_effect name="StaminaLoss" operation="base_set" value="12" tags="primary"/>
-        <passive_effect name="StaminaLoss" operation="base_set" value="25" tags="secondary"/>
-        <passive_effect name="MaxRange" operation="base_set" value="2.05" tags="perkDeepCuts"/>
-        <passive_effect name="DegradationMax" operation="base_set" value="690,1104" tier="1,6" tags="perkDeepCuts"/>
+        <passive_effect name="EntityDamage" operation="base_set" value="42" tags="primary" />
+        <passive_effect name="EntityDamage" operation="base_set" value="84" tags="secondary" />
+        <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts" />
+        <passive_effect name="BlockDamage" operation="base_set" value="7.5" tags="primary" />
+        <passive_effect name="BlockDamage" operation="base_set" value="15" tags="secondary" />
+        <passive_effect name="DamageModifier" operation="perc_add" value="0.75" tags="organic" />
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="124.999995" tags="primary" />
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="64.28571" tags="secondary" />
+        <passive_effect name="StaminaLoss" operation="base_set" value="12" tags="primary" />
+        <passive_effect name="StaminaLoss" operation="base_set" value="25" tags="secondary" />
+        <passive_effect name="MaxRange" operation="base_set" value="3.075" tags="perkDeepCuts" />
+        <passive_effect name="DegradationMax" operation="base_set" value="1035,1656" tier="1,6" tags="perkDeepCuts" />
+        <passive_effect name="BlockRange" operation="base_set" value="3.75" tags="perkDeepCuts" />
       </effect_group>
-    </item>
-    <item name="maryBladeKukriCore">
-      <property name="Extends" value="resourceForgedSteel"/>
-      <property name="CustomIcon" value="resourceForgedSteel"/>
-      <property name="DescriptionKey" value="maryBladeKukriCoreDesc"/>
-      <property name="EconomicValue" value="130"/>
     </item>
     <item name="maryBladeTang">
-      <property name="Extends" value="meleeWpnBladeT1HuntingKnife"/>
-      <property name="CustomIcon" value="maryBladeTang"/>
-      <property name="DescriptionKey" value="maryBladeTangDesc"/>
-      <property name="Stacknumber" value="1"/>
-      <property name="EconomicValue" value="1840"/>
-      <property name="UnlockedBy" value="craftingBlades,craftingWorkstations"/>
+      <property name="Extends" value="meleeWpnBladeT1HuntingKnife" />
+      <property name="CustomIcon" value="maryBladeTang" />
+      <property name="DescriptionKey" value="maryBladeTangDesc" />
+      <property name="Stacknumber" value="1" />
+      <property name="EconomicValue" value="1840" />
+      <property name="UnlockedBy" value="craftingBlades,craftingWorkstations" />
       <effect_group name="Mary Tang / attack profile">
-        <passive_effect name="EntityDamage" operation="base_set" value="30" tags="primary"/>
-        <passive_effect name="EntityDamage" operation="base_set" value="60" tags="secondary"/>
-        <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts"/>
-        <passive_effect name="BlockDamage" operation="base_set" value="5" tags="primary"/>
-        <passive_effect name="BlockDamage" operation="base_set" value="10" tags="secondary"/>
-        <passive_effect name="DamageModifier" operation="perc_add" value=".5" tags="organic"/>
-        <passive_effect name="AttacksPerMinute" operation="base_set" value="90.90909" tags="primary"/>
-        <passive_effect name="AttacksPerMinute" operation="base_set" value="45.11278" tags="secondary"/>
-        <passive_effect name="StaminaLoss" operation="base_set" value="11" tags="primary"/>
-        <passive_effect name="StaminaLoss" operation="base_set" value="27" tags="secondary"/>
-        <passive_effect name="MaxRange" operation="base_set" value="2.20" tags="perkDeepCuts"/>
-        <passive_effect name="DegradationMax" operation="base_set" value="650,1040" tier="1,6" tags="perkDeepCuts"/>
+        <passive_effect name="EntityDamage" operation="base_set" value="45" tags="primary" />
+        <passive_effect name="EntityDamage" operation="base_set" value="90" tags="secondary" />
+        <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts" />
+        <passive_effect name="BlockDamage" operation="base_set" value="7.5" tags="primary" />
+        <passive_effect name="BlockDamage" operation="base_set" value="15" tags="secondary" />
+        <passive_effect name="DamageModifier" operation="perc_add" value="0.75" tags="organic" />
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="136.363635" tags="primary" />
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="67.66917" tags="secondary" />
+        <passive_effect name="StaminaLoss" operation="base_set" value="11" tags="primary" />
+        <passive_effect name="StaminaLoss" operation="base_set" value="27" tags="secondary" />
+        <passive_effect name="MaxRange" operation="base_set" value="3.3" tags="perkDeepCuts" />
+        <passive_effect name="DegradationMax" operation="base_set" value="975,1560" tier="1,6" tags="perkDeepCuts" />
+        <passive_effect name="BlockRange" operation="base_set" value="3.75" tags="perkDeepCuts" />
       </effect_group>
     </item>
-    <item name="maryBladeTangInsignia">
-      <property name="Extends" value="resourceForgedSteel"/>
-      <property name="CustomIcon" value="resourceForgedSteel"/>
-      <property name="DescriptionKey" value="maryBladeTangInsigniaDesc"/>
-      <property name="EconomicValue" value="190"/>
+    <item name="maryBladeArcback">
+      <property name="Extends" value="meleeWpnBladeT1HuntingKnife" />
+      <property name="CustomIcon" value="maryBladeArcback" />
+      <property name="DescriptionKey" value="maryBladeArcbackDesc" />
+      <property name="Stacknumber" value="1" />
+      <property name="EconomicValue" value="600" />
+      <property name="UnlockedBy" value="craftingBlades,craftingWorkstations" />
+      <effect_group name="Mary Tanto / attack profile">
+        <passive_effect name="EntityDamage" operation="base_set" value="46" tags="primary" />
+        <passive_effect name="EntityDamage" operation="base_set" value="89" tags="secondary" />
+        <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts" />
+        <passive_effect name="BlockDamage" operation="base_set" value="8" tags="primary" />
+        <passive_effect name="BlockDamage" operation="base_set" value="16" tags="secondary" />
+        <passive_effect name="DamageModifier" operation="perc_add" value="0.525" tags="organic" />
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="170" tags="primary" />
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="86" tags="secondary" />
+        <passive_effect name="StaminaLoss" operation="base_set" value="8" tags="primary" />
+        <passive_effect name="StaminaLoss" operation="base_set" value="20" tags="secondary" />
+        <passive_effect name="MaxRange" operation="base_set" value="2.90" tags="perkDeepCuts" />
+        <passive_effect name="BlockRange" operation="base_set" value="3.15" tags="perkDeepCuts" />
+        <passive_effect name="DegradationMax" operation="base_set" value="1100,1760" tier="1,6" tags="perkDeepCuts" />
+      </effect_group>
+      <effect_group name="Arcback ambush">
+        <requirement name="CVarCompare" cvar="_crouching" operation="Equals" value="1" />
+        <requirement name="CVarCompare" cvar="_notAlerted" operation="GT" value="0" target="other" />
+        <passive_effect name="EntityDamage" operation="perc_add" value=".75" tags="perkDeepCuts" />
+      </effect_group>
+    </item>
+    <item name="maryBladeSawback">
+      <property name="Extends" value="meleeWpnBladeT1HuntingKnife" />
+      <property name="CustomIcon" value="maryBladeSawback" />
+      <property name="DescriptionKey" value="maryBladeSawbackDesc" />
+      <property name="Stacknumber" value="1" />
+      <property name="EconomicValue" value="1840" />
+      <property name="UnlockedBy" value="craftingBlades,craftingWorkstations" />
+      <effect_group name="Mary Tang / attack profile">
+        <passive_effect name="EntityDamage" operation="base_set" value="48" tags="primary" />
+        <passive_effect name="EntityDamage" operation="base_set" value="93" tags="secondary" />
+        <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts" />
+        <passive_effect name="BlockDamage" operation="base_set" value="9" tags="primary" />
+        <passive_effect name="BlockDamage" operation="base_set" value="18" tags="secondary" />
+        <passive_effect name="DamageModifier" operation="perc_add" value="1.05" tags="organic" />
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="132" tags="primary" />
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="68" tags="secondary" />
+        <passive_effect name="StaminaLoss" operation="base_set" value="12" tags="primary" />
+        <passive_effect name="StaminaLoss" operation="base_set" value="28" tags="secondary" />
+        <passive_effect name="MaxRange" operation="base_set" value="3.45" tags="perkDeepCuts" />
+        <passive_effect name="DegradationMax" operation="base_set" value="1100,1760" tier="1,6" tags="perkDeepCuts" />
+        <passive_effect name="BlockRange" operation="base_set" value="4.0" tags="perkDeepCuts" />
+      </effect_group>
+    </item>
+    <item name="maryBladeBroadcleaver">
+      <property name="Extends" value="meleeWpnBladeT1HuntingKnife" />
+      <property name="CustomIcon" value="maryBladeBroadcleaver" />
+      <property name="DescriptionKey" value="maryBladeBroadcleaverDesc" />
+      <property name="Stacknumber" value="1" />
+      <property name="EconomicValue" value="1420" />
+      <property name="UnlockedBy" value="craftingBlades,craftingWorkstations" />
+      <effect_group name="Mary Kukri / attack profile">
+        <passive_effect name="EntityDamage" operation="base_set" value="50" tags="primary" />
+        <passive_effect name="EntityDamage" operation="base_set" value="105" tags="secondary" />
+        <passive_effect name="EntityDamage" operation="perc_add" value=".04,.20" tier="2,6" tags="perkDeepCuts" />
+        <passive_effect name="BlockDamage" operation="base_set" value="10" tags="primary" />
+        <passive_effect name="BlockDamage" operation="base_set" value="20" tags="secondary" />
+        <passive_effect name="DamageModifier" operation="perc_add" value="0.75" tags="organic" />
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="118" tags="primary" />
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="60" tags="secondary" />
+        <passive_effect name="StaminaLoss" operation="base_set" value="14" tags="primary" />
+        <passive_effect name="StaminaLoss" operation="base_set" value="33" tags="secondary" />
+        <passive_effect name="MaxRange" operation="base_set" value="3.10" tags="perkDeepCuts" />
+        <passive_effect name="DegradationMax" operation="base_set" value="1275,2040" tier="1,6" tags="perkDeepCuts" />
+        <passive_effect name="BlockRange" operation="base_set" value="3.75" tags="perkDeepCuts" />
+      </effect_group>
     </item>
   </append>
-<append xpath="/items"><item name="maryBladeButcherRead04"><property name="CreativeMode" value="Player" /><property name="Tags" value="books" /><property name="Group" value="Books,BooksOnly,TCReading" /><property name="Unlocks" value="perkMaryBladeButcher04" /><property name="CustomIcon" value="bookBarBrawling1BasicMoves" /><property name="Extends" value="schematicMaster" /><property name="Stacknumber" value="1" /><property class="Action0"><property name="Class" value="Eat" /></property><effect_group tiered="false"><triggered_effect trigger="onSelfPrimaryActionEnd" action="SetProgressionLevel" progression_name="perkMaryBladeButcher04" level="-1" /><requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher04" operation="Equals" value="0" /></effect_group><property name="DescriptionKey" value="maryBladeButcherRead04Desc" /></item></append>
-<append xpath="/items"><item name="maryBladeButcherRead03"><property name="CreativeMode" value="Player" /><property name="Tags" value="books" /><property name="Group" value="Books,BooksOnly,TCReading" /><property name="Unlocks" value="perkMaryBladeButcher03" /><property name="CustomIcon" value="bookBarBrawling1BasicMoves" /><property name="Extends" value="schematicMaster" /><property name="Stacknumber" value="1" /><property class="Action0"><property name="Class" value="Eat" /></property><effect_group tiered="false"><triggered_effect trigger="onSelfPrimaryActionEnd" action="SetProgressionLevel" progression_name="perkMaryBladeButcher03" level="-1" /><requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher03" operation="Equals" value="0" /></effect_group><property name="DescriptionKey" value="maryBladeButcherRead03Desc" /></item></append>
-<append xpath="/items"><item name="maryBladeButcherRead05"><property name="CreativeMode" value="Player" /><property name="Tags" value="books" /><property name="Group" value="Books,BooksOnly,TCReading" /><property name="Unlocks" value="perkMaryBladeButcher05" /><property name="CustomIcon" value="bookBarBrawling1BasicMoves" /><property name="Extends" value="schematicMaster" /><property name="Stacknumber" value="1" /><property class="Action0"><property name="Class" value="Eat" /></property><effect_group tiered="false"><triggered_effect trigger="onSelfPrimaryActionEnd" action="SetProgressionLevel" progression_name="perkMaryBladeButcher05" level="-1" /><requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher05" operation="Equals" value="0" /></effect_group><property name="DescriptionKey" value="maryBladeButcherRead05Desc" /></item></append>
-<append xpath="/items"><item name="maryBladeButcherRead06"><property name="CreativeMode" value="Player" /><property name="Tags" value="books" /><property name="Group" value="Books,BooksOnly,TCReading" /><property name="Unlocks" value="perkMaryBladeButcher06" /><property name="CustomIcon" value="bookBarBrawling1BasicMoves" /><property name="Extends" value="schematicMaster" /><property name="Stacknumber" value="1" /><property class="Action0"><property name="Class" value="Eat" /></property><effect_group tiered="false"><triggered_effect trigger="onSelfPrimaryActionEnd" action="SetProgressionLevel" progression_name="perkMaryBladeButcher06" level="-1" /><requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher06" operation="Equals" value="0" /></effect_group><property name="DescriptionKey" value="maryBladeButcherRead06Desc" /></item></append>
-<append xpath="/items"><item name="maryBladeButcherRead07"><property name="CreativeMode" value="Player" /><property name="Tags" value="books" /><property name="Group" value="Books,BooksOnly,TCReading" /><property name="Unlocks" value="perkMaryBladeButcher07" /><property name="CustomIcon" value="bookBarBrawling1BasicMoves" /><property name="Extends" value="schematicMaster" /><property name="Stacknumber" value="1" /><property class="Action0"><property name="Class" value="Eat" /></property><effect_group tiered="false"><triggered_effect trigger="onSelfPrimaryActionEnd" action="SetProgressionLevel" progression_name="perkMaryBladeButcher07" level="-1" /><requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher07" operation="Equals" value="0" /></effect_group><property name="DescriptionKey" value="maryBladeButcherRead07Desc" /></item></append>
-<append xpath="/items"><item name="maryBladeButcherRead01"><property name="CreativeMode" value="Player" /><property name="Tags" value="books" /><property name="Group" value="Books,BooksOnly,TCReading" /><property name="Unlocks" value="perkMaryBladeButcher01" /><property name="CustomIcon" value="bookBarBrawling1BasicMoves" /><property name="Extends" value="schematicMaster" /><property name="Stacknumber" value="1" /><property class="Action0"><property name="Class" value="Eat" /></property><effect_group tiered="false"><triggered_effect trigger="onSelfPrimaryActionEnd" action="SetProgressionLevel" progression_name="perkMaryBladeButcher01" level="-1" /><requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher01" operation="Equals" value="0" /></effect_group><property name="DescriptionKey" value="maryBladeButcherRead01Desc" /></item></append>
-<append xpath="/items"><item name="maryBladeButcherRead02"><property name="CreativeMode" value="Player" /><property name="Tags" value="books" /><property name="Group" value="Books,BooksOnly,TCReading" /><property name="Unlocks" value="perkMaryBladeButcher02" /><property name="CustomIcon" value="bookBarBrawling1BasicMoves" /><property name="Extends" value="schematicMaster" /><property name="Stacknumber" value="1" /><property class="Action0"><property name="Class" value="Eat" /></property><effect_group tiered="false"><triggered_effect trigger="onSelfPrimaryActionEnd" action="SetProgressionLevel" progression_name="perkMaryBladeButcher02" level="-1" /><requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher02" operation="Equals" value="0" /></effect_group><property name="DescriptionKey" value="maryBladeButcherRead02Desc" /></item></append>
-<append xpath="/items/item[@name='bladesSkillMagazine']/property[@name='Tags']/@value">,maryButcherKnifeGuy</append>
+  <append xpath="/items">
+    <item name="maryBladeButcherRead04">
+      <property name="CreativeMode" value="Player" />
+      <property name="Tags" value="books" />
+      <property name="Group" value="Books,BooksOnly,TCReading" />
+      <property name="Unlocks" value="perkMaryBladeButcher04" />
+      <property name="CustomIcon" value="bookBarBrawling1BasicMoves" />
+      <property name="Extends" value="schematicMaster" />
+      <property name="Stacknumber" value="1" />
+      <property class="Action0">
+        <property name="Class" value="Eat" />
+      </property>
+      <effect_group tiered="false">
+        <triggered_effect trigger="onSelfPrimaryActionEnd" action="SetProgressionLevel" progression_name="perkMaryBladeButcher04" level="-1" />
+        <requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher04" operation="Equals" value="0" />
+      </effect_group>
+      <property name="DescriptionKey" value="maryBladeButcherRead04Desc" />
+    </item>
+  </append>
+  <append xpath="/items">
+    <item name="maryBladeButcherRead03">
+      <property name="CreativeMode" value="Player" />
+      <property name="Tags" value="books" />
+      <property name="Group" value="Books,BooksOnly,TCReading" />
+      <property name="Unlocks" value="perkMaryBladeButcher03" />
+      <property name="CustomIcon" value="bookBarBrawling1BasicMoves" />
+      <property name="Extends" value="schematicMaster" />
+      <property name="Stacknumber" value="1" />
+      <property class="Action0">
+        <property name="Class" value="Eat" />
+      </property>
+      <effect_group tiered="false">
+        <triggered_effect trigger="onSelfPrimaryActionEnd" action="SetProgressionLevel" progression_name="perkMaryBladeButcher03" level="-1" />
+        <requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher03" operation="Equals" value="0" />
+      </effect_group>
+      <property name="DescriptionKey" value="maryBladeButcherRead03Desc" />
+    </item>
+  </append>
+  <append xpath="/items">
+    <item name="maryBladeButcherRead05">
+      <property name="CreativeMode" value="Player" />
+      <property name="Tags" value="books" />
+      <property name="Group" value="Books,BooksOnly,TCReading" />
+      <property name="Unlocks" value="perkMaryBladeButcher05" />
+      <property name="CustomIcon" value="bookBarBrawling1BasicMoves" />
+      <property name="Extends" value="schematicMaster" />
+      <property name="Stacknumber" value="1" />
+      <property class="Action0">
+        <property name="Class" value="Eat" />
+      </property>
+      <effect_group tiered="false">
+        <triggered_effect trigger="onSelfPrimaryActionEnd" action="SetProgressionLevel" progression_name="perkMaryBladeButcher05" level="-1" />
+        <requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher05" operation="Equals" value="0" />
+      </effect_group>
+      <property name="DescriptionKey" value="maryBladeButcherRead05Desc" />
+    </item>
+  </append>
+  <append xpath="/items">
+    <item name="maryBladeButcherRead06">
+      <property name="CreativeMode" value="Player" />
+      <property name="Tags" value="books" />
+      <property name="Group" value="Books,BooksOnly,TCReading" />
+      <property name="Unlocks" value="perkMaryBladeButcher06" />
+      <property name="CustomIcon" value="bookBarBrawling1BasicMoves" />
+      <property name="Extends" value="schematicMaster" />
+      <property name="Stacknumber" value="1" />
+      <property class="Action0">
+        <property name="Class" value="Eat" />
+      </property>
+      <effect_group tiered="false">
+        <triggered_effect trigger="onSelfPrimaryActionEnd" action="SetProgressionLevel" progression_name="perkMaryBladeButcher06" level="-1" />
+        <requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher06" operation="Equals" value="0" />
+      </effect_group>
+      <property name="DescriptionKey" value="maryBladeButcherRead06Desc" />
+    </item>
+  </append>
+  <append xpath="/items">
+    <item name="maryBladeButcherRead07">
+      <property name="CreativeMode" value="Player" />
+      <property name="Tags" value="books" />
+      <property name="Group" value="Books,BooksOnly,TCReading" />
+      <property name="Unlocks" value="perkMaryBladeButcher07" />
+      <property name="CustomIcon" value="bookBarBrawling1BasicMoves" />
+      <property name="Extends" value="schematicMaster" />
+      <property name="Stacknumber" value="1" />
+      <property class="Action0">
+        <property name="Class" value="Eat" />
+      </property>
+      <effect_group tiered="false">
+        <triggered_effect trigger="onSelfPrimaryActionEnd" action="SetProgressionLevel" progression_name="perkMaryBladeButcher07" level="-1" />
+        <requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher07" operation="Equals" value="0" />
+      </effect_group>
+      <property name="DescriptionKey" value="maryBladeButcherRead07Desc" />
+    </item>
+  </append>
+  <append xpath="/items">
+    <item name="maryBladeButcherRead01">
+      <property name="CreativeMode" value="Player" />
+      <property name="Tags" value="books" />
+      <property name="Group" value="Books,BooksOnly,TCReading" />
+      <property name="Unlocks" value="perkMaryBladeButcher01" />
+      <property name="CustomIcon" value="bookBarBrawling1BasicMoves" />
+      <property name="Extends" value="schematicMaster" />
+      <property name="Stacknumber" value="1" />
+      <property class="Action0">
+        <property name="Class" value="Eat" />
+      </property>
+      <effect_group tiered="false">
+        <triggered_effect trigger="onSelfPrimaryActionEnd" action="SetProgressionLevel" progression_name="perkMaryBladeButcher01" level="-1" />
+        <requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher01" operation="Equals" value="0" />
+      </effect_group>
+      <property name="DescriptionKey" value="maryBladeButcherRead01Desc" />
+    </item>
+  </append>
+  <append xpath="/items">
+    <item name="maryBladeButcherRead02">
+      <property name="CreativeMode" value="Player" />
+      <property name="Tags" value="books" />
+      <property name="Group" value="Books,BooksOnly,TCReading" />
+      <property name="Unlocks" value="perkMaryBladeButcher02" />
+      <property name="CustomIcon" value="bookBarBrawling1BasicMoves" />
+      <property name="Extends" value="schematicMaster" />
+      <property name="Stacknumber" value="1" />
+      <property class="Action0">
+        <property name="Class" value="Eat" />
+      </property>
+      <effect_group tiered="false">
+        <triggered_effect trigger="onSelfPrimaryActionEnd" action="SetProgressionLevel" progression_name="perkMaryBladeButcher02" level="-1" />
+        <requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher02" operation="Equals" value="0" />
+      </effect_group>
+      <property name="DescriptionKey" value="maryBladeButcherRead02Desc" />
+    </item>
+  </append>
+  <append xpath="/items/item[@name='bladesSkillMagazine']/property[@name='Tags']/@value">,maryButcherKnifeGuy</append>
+  <append xpath="/items/item[@name='meleeWpnBladeT3MacheteParts']">
+    <property name="UnlockedBy" value="craftingBlades,craftingWorkstations" />
+    <property name="DescriptionKey" value="maryBladePartsDesc" />
+  </append>
 </configs>

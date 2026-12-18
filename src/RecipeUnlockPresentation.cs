@@ -50,12 +50,16 @@ namespace MaryBladeForge.Gameplay
 
         // Display mirrors progression.xml; release tests enforce parity.
         internal static int Workstations(string id)=>id switch {
-            "maryBladeSeax"=>10,
-            "maryBladeTanto"=>15,
-            "maryBladeClearingMachete"=>25,
+            "maryBladeSeax"=>25,
+            "maryBladeTanto"=>30,
+            "maryBladeClearingMachete"=>35,
             "maryBladeBowie"=>40,
-            "maryBladeKukri"=>55,
-            "maryBladeTang"=>75,
+            "maryBladeKukri"=>45,
+            "maryBladeTang"=>50,
+            "maryBladeArcback"=>55,
+            "maryBladeSawback"=>60,
+            "maryBladeBroadcleaver"=>65,
+            "meleeWpnBladeT3MacheteParts"=>25,
             _=>0
         };
     }

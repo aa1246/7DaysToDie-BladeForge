@@ -12,7 +12,8 @@ namespace MaryBladeForge.Gameplay
         private const string HeavyGroup = "Power Attack";
         private static readonly HashSet<string> Names = new HashSet<string>(StringComparer.Ordinal) {
             "maryBladeSeax", "maryBladeTanto", "maryBladeClearingMachete",
-            "maryBladeBowie", "maryBladeKukri", "maryBladeTang"
+            "maryBladeBowie", "maryBladeKukri", "maryBladeTang",
+            "maryBladeArcback", "maryBladeSawback", "maryBladeBroadcleaver"
         };
         private static readonly string[] PhaseStats = {"EntityDamage","AttacksPerMinute","StaminaLoss"};
         private static readonly (string group,string stat,string modifier,string tags,string tier)[] StockRows = {
@@ -57,6 +58,10 @@ namespace MaryBladeForge.Gameplay
                 removals.Add(matches[0]);
             }
             var stockBase=copy.Elements("effect_group").Single(g=>A(g,"name")==Stock);
+            // Match the same single native block-range row when the child supplies its own reach.
+            var childBlockRange=rows.Where(x=>A(x,"name")=="BlockRange"&&A(x,"operation")=="base_set").ToArray();
+            if(childBlockRange.Length>1 || (childBlockRange.Length==1 && !IsPositive(childBlockRange[0])))return null;
+            if(childBlockRange.Length==1)removals.AddRange(stockBase.Elements("passive_effect").Where(e=>Exact(e,"BlockRange","base_set","perkDeepCuts","")));
             var stockRange=stockBase.Elements("passive_effect").Where(e=>Exact(e,"MaxRange","base_set","perkDeepCuts","")).ToArray();
             if(stockRange.Length>1 || (locations.Length==0 && (stockRange.Length!=1 || !IsPositive(stockRange[0]))))return null;
             // A default-range blade inherits the single original range.

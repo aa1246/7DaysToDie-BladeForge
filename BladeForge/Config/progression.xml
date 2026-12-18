@@ -1,67 +1,106 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <configs>
   <append xpath="/progression/crafting_skills/crafting_skill[@name='craftingBlades']">
-    <display_entry item="maryBladeSeax" unlock_level="12,16,21,26,31,36"/>
-    <effect_group name="Mary Seax / workstation magazine requirement">
-      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="10"/>
-      <passive_effect name="RecipeTagUnlocked" operation="base_set" level="12,75" value="1" tags="maryBladeSeax"/>
-      <passive_effect name="CraftingTier" operation="base_add" level="16,21,26,31,36,75" value="1,2,3,4,5,5" tags="maryBladeSeax"/>
+    <display_entry item="maryBladeSeax" unlock_level="40,47,54,61,68,75" />
+    <effect_group name="maryBladeSeax magazine requirements">
+      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="25" />
+      <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="maryBladeSeax" level="40,75" />
+      <passive_effect name="CraftingTier" operation="base_add" value="1,2,3,4,5" tags="maryBladeSeax" level="47,54,61,68,75" />
     </effect_group>
-    <display_entry item="maryBladeTanto" unlock_level="24,28,33,38,43,48"/>
-    <effect_group name="Mary Tanto / workstation magazine requirement">
-      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="15"/>
-      <passive_effect name="RecipeTagUnlocked" operation="base_set" level="24,75" value="1" tags="maryBladeTanto"/>
-      <passive_effect name="CraftingTier" operation="base_add" level="28,33,38,43,48,75" value="1,2,3,4,5,5" tags="maryBladeTanto"/>
+    <display_entry item="maryBladeTanto" unlock_level="43,49,55,62,69,75" />
+    <effect_group name="maryBladeTanto magazine requirements">
+      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="30" />
+      <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="maryBladeTanto" level="43,75" />
+      <passive_effect name="CraftingTier" operation="base_add" value="1,2,3,4,5" tags="maryBladeTanto" level="49,55,62,69,75" />
     </effect_group>
-    <display_entry item="maryBladeClearingMachete" unlock_level="32,37,42,47,52,57"/>
-    <effect_group name="Mary Clearing Machete / workstation magazine requirement">
-      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="25"/>
-      <passive_effect name="RecipeTagUnlocked" operation="base_set" level="32,75" value="1" tags="maryBladeClearingMachete"/>
-      <passive_effect name="CraftingTier" operation="base_add" level="37,42,47,52,57,75" value="1,2,3,4,5,5" tags="maryBladeClearingMachete"/>
+    <display_entry item="maryBladeClearingMachete" unlock_level="46,51,57,63,69,75" />
+    <effect_group name="maryBladeClearingMachete magazine requirements">
+      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="35" />
+      <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="maryBladeClearingMachete" level="46,75" />
+      <passive_effect name="CraftingTier" operation="base_add" value="1,2,3,4,5" tags="maryBladeClearingMachete" level="51,57,63,69,75" />
     </effect_group>
-    <display_entry item="maryBladeBowie" unlock_level="44,49,54,59,64,69"/>
-    <effect_group name="Mary Bowie / workstation magazine requirement">
-      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="40"/>
-      <passive_effect name="RecipeTagUnlocked" operation="base_set" level="44,75" value="1" tags="maryBladeBowie"/>
-      <passive_effect name="CraftingTier" operation="base_add" level="49,54,59,64,69,75" value="1,2,3,4,5,5" tags="maryBladeBowie"/>
+    <display_entry item="maryBladeBowie" unlock_level="49,54,59,64,70,75" />
+    <effect_group name="maryBladeBowie magazine requirements">
+      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="40" />
+      <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="maryBladeBowie" level="49,75" />
+      <passive_effect name="CraftingTier" operation="base_add" value="1,2,3,4,5" tags="maryBladeBowie" level="54,59,64,70,75" />
     </effect_group>
-    <display_entry item="maryBladeKukri" unlock_level="56,60,64,68,72,75"/>
-    <effect_group name="Mary Kukri / workstation magazine requirement">
-      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="55"/>
-      <passive_effect name="RecipeTagUnlocked" operation="base_set" level="56,75" value="1" tags="maryBladeKukri"/>
-      <passive_effect name="CraftingTier" operation="base_add" level="60,64,68,72,75" value="1,2,3,4,5" tags="maryBladeKukri"/>
+    <display_entry item="maryBladeKukri" unlock_level="52,56,61,66,71,75" />
+    <effect_group name="maryBladeKukri magazine requirements">
+      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="45" />
+      <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="maryBladeKukri" level="52,75" />
+      <passive_effect name="CraftingTier" operation="base_add" value="1,2,3,4,5" tags="maryBladeKukri" level="56,61,66,71,75" />
     </effect_group>
-    <display_entry item="maryBladeTang" unlock_level="66,68,70,72,74,75"/>
-    <effect_group name="Mary Tang / workstation magazine requirement">
-      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="75"/>
-      <passive_effect name="RecipeTagUnlocked" operation="base_set" level="66,75" value="1" tags="maryBladeTang"/>
-      <passive_effect name="CraftingTier" operation="base_add" level="68,70,72,74,75" value="1,2,3,4,5" tags="maryBladeTang"/>
+    <display_entry item="maryBladeTang" unlock_level="55,59,63,67,71,75" />
+    <effect_group name="maryBladeTang magazine requirements">
+      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="50" />
+      <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="maryBladeTang" level="55,75" />
+      <passive_effect name="CraftingTier" operation="base_add" value="1,2,3,4,5" tags="maryBladeTang" level="59,63,67,71,75" />
+    </effect_group>
+    <display_entry item="maryBladeArcback" unlock_level="58,61,64,68,72,75" />
+    <effect_group name="maryBladeArcback magazine requirements">
+      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="55" />
+      <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="maryBladeArcback" level="58,75" />
+      <passive_effect name="CraftingTier" operation="base_add" value="1,2,3,4,5" tags="maryBladeArcback" level="61,64,68,72,75" />
+    </effect_group>
+    <display_entry item="maryBladeSawback" unlock_level="61,64,67,70,73,75" />
+    <effect_group name="maryBladeSawback magazine requirements">
+      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="60" />
+      <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="maryBladeSawback" level="61,75" />
+      <passive_effect name="CraftingTier" operation="base_add" value="1,2,3,4,5" tags="maryBladeSawback" level="64,67,70,73,75" />
+    </effect_group>
+    <display_entry item="maryBladeBroadcleaver" unlock_level="64,67,69,71,73,75" />
+    <effect_group name="maryBladeBroadcleaver magazine requirements">
+      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="65" />
+      <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="maryBladeBroadcleaver" level="64,75" />
+      <passive_effect name="CraftingTier" operation="base_add" value="1,2,3,4,5" tags="maryBladeBroadcleaver" level="67,69,71,73,75" />
+    </effect_group>
+    <display_entry item="meleeWpnBladeT3MacheteParts" unlock_level="40" has_quality="false" />
+    <effect_group name="meleeWpnBladeT3MacheteParts magazine requirements">
+      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="25" />
+      <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="meleeWpnBladeT3MacheteParts" level="40,75" />
     </effect_group>
   </append>
-<append xpath="/progression/skills"><book_group name="skillMaryBladeButcher" parent="attBooks" name_key="skillMaryBladeButcher" desc_key="skillMaryBladeButcherDesc" long_desc_key="skillMaryBladeButcherLongDesc" icon="ui_game_symbol_boxer" /></append>
-<append xpath="/progression/perks"><book name="perkMaryBladeButcher04" max_level="1" base_skill_point_cost="0" desc_key="perkMaryBladeButcher04Desc" long_desc_key="perkMaryBladeButcher04LongDesc" parent="skillMaryBladeButcher" /></append>
-<append xpath="/progression/perks"><book name="perkMaryBladeButcher03" max_level="1" base_skill_point_cost="0" desc_key="perkMaryBladeButcher03Desc" long_desc_key="perkMaryBladeButcher03LongDesc" parent="skillMaryBladeButcher" /></append>
-<append xpath="/progression/perks"><book name="perkMaryBladeButcher05" max_level="1" base_skill_point_cost="0" desc_key="perkMaryBladeButcher05Desc" long_desc_key="perkMaryBladeButcher05LongDesc" parent="skillMaryBladeButcher" /></append>
-<append xpath="/progression/perks"><book name="perkMaryBladeButcher06" max_level="1" base_skill_point_cost="0" desc_key="perkMaryBladeButcher06Desc" long_desc_key="perkMaryBladeButcher06LongDesc" parent="skillMaryBladeButcher" /></append>
-<append xpath="/progression/perks"><book name="perkMaryBladeButcher07" max_level="1" base_skill_point_cost="0" desc_key="perkMaryBladeButcher07Desc" long_desc_key="perkMaryBladeButcher07LongDesc" parent="skillMaryBladeButcher" /></append>
-<append xpath="/progression/perks"><book name="perkMaryBladeButcher01" max_level="1" base_skill_point_cost="0" desc_key="perkMaryBladeButcher01Desc" long_desc_key="perkMaryBladeButcher01LongDesc" parent="skillMaryBladeButcher" /></append>
-<append xpath="/progression/perks"><book name="perkMaryBladeButcher02" max_level="1" base_skill_point_cost="0" desc_key="perkMaryBladeButcher02Desc" long_desc_key="perkMaryBladeButcher02LongDesc" parent="skillMaryBladeButcher" /></append>
+  <append xpath="/progression/skills">
+    <book_group name="skillMaryBladeButcher" parent="attBooks" name_key="skillMaryBladeButcher" desc_key="skillMaryBladeButcherDesc" long_desc_key="skillMaryBladeButcherLongDesc" icon="ui_game_symbol_boxer" />
+  </append>
+  <append xpath="/progression/perks">
+    <book name="perkMaryBladeButcher04" max_level="1" base_skill_point_cost="0" desc_key="perkMaryBladeButcher04Desc" long_desc_key="perkMaryBladeButcher04LongDesc" parent="skillMaryBladeButcher" />
+  </append>
+  <append xpath="/progression/perks">
+    <book name="perkMaryBladeButcher03" max_level="1" base_skill_point_cost="0" desc_key="perkMaryBladeButcher03Desc" long_desc_key="perkMaryBladeButcher03LongDesc" parent="skillMaryBladeButcher" />
+  </append>
+  <append xpath="/progression/perks">
+    <book name="perkMaryBladeButcher05" max_level="1" base_skill_point_cost="0" desc_key="perkMaryBladeButcher05Desc" long_desc_key="perkMaryBladeButcher05LongDesc" parent="skillMaryBladeButcher" />
+  </append>
+  <append xpath="/progression/perks">
+    <book name="perkMaryBladeButcher06" max_level="1" base_skill_point_cost="0" desc_key="perkMaryBladeButcher06Desc" long_desc_key="perkMaryBladeButcher06LongDesc" parent="skillMaryBladeButcher" />
+  </append>
+  <append xpath="/progression/perks">
+    <book name="perkMaryBladeButcher07" max_level="1" base_skill_point_cost="0" desc_key="perkMaryBladeButcher07Desc" long_desc_key="perkMaryBladeButcher07LongDesc" parent="skillMaryBladeButcher" />
+  </append>
+  <append xpath="/progression/perks">
+    <book name="perkMaryBladeButcher01" max_level="1" base_skill_point_cost="0" desc_key="perkMaryBladeButcher01Desc" long_desc_key="perkMaryBladeButcher01LongDesc" parent="skillMaryBladeButcher" />
+  </append>
+  <append xpath="/progression/perks">
+    <book name="perkMaryBladeButcher02" max_level="1" base_skill_point_cost="0" desc_key="perkMaryBladeButcher02Desc" long_desc_key="perkMaryBladeButcher02LongDesc" parent="skillMaryBladeButcher" />
+  </append>
   <append xpath="/progression/perks/book[@name='perkMaryBladeButcher07']">
     <effect_group>
-      <requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher01" operation="Equals" value="1"/>
-      <requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher02" operation="Equals" value="1"/>
-      <requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher03" operation="Equals" value="1"/>
-      <requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher04" operation="Equals" value="1"/>
-      <requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher05" operation="Equals" value="1"/>
-      <requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher06" operation="Equals" value="1"/>
-      <requirement name="ItemHasTags" tags="melee,weapon" has_all_tags="true"/>
-      <requirement name="ItemHasTags" tags="tool,turretMelee,ranged" invert="true"/>
-      <passive_effect name="EntityDamage" operation="perc_add" level="1" value="0.10" tags="melee"/>
+      <requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher01" operation="Equals" value="1" />
+      <requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher02" operation="Equals" value="1" />
+      <requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher03" operation="Equals" value="1" />
+      <requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher04" operation="Equals" value="1" />
+      <requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher05" operation="Equals" value="1" />
+      <requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher06" operation="Equals" value="1" />
+      <requirement name="ItemHasTags" tags="melee,weapon" has_all_tags="true" />
+      <requirement name="ItemHasTags" tags="tool,turretMelee,ranged" invert="true" />
+      <passive_effect name="EntityDamage" operation="perc_add" level="1" value="0.10" tags="melee" />
     </effect_group>
   </append>
-<append xpath="/progression/perks/book[@name='perkMaryBladeButcher04']">
-  <effect_group name="Mary Butcher IV: Knife Guy magazine">
-    <passive_effect name="LootProb" operation="perc_add" level="1" value=".10" tags="maryButcherKnifeGuy"/>
-  </effect_group>
-</append>
+  <append xpath="/progression/perks/book[@name='perkMaryBladeButcher04']">
+    <effect_group name="Mary Butcher IV: Knife Guy magazine">
+      <passive_effect name="LootProb" operation="perc_add" level="1" value=".10" tags="maryButcherKnifeGuy" />
+    </effect_group>
+  </append>
 </configs>

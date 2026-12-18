@@ -6,7 +6,7 @@ var textures=new HashSet<string>();
 var poses=new HashSet<string>();
 int n=0;
 void Check(bool condition){if(!condition)throw new InvalidDataException("Art check "+n);n++;}
-string[] work={"Seax","Tanto","ClearingMachete","Bowie","Kukri","Tang"};
+string[] work={"Seax","Tanto","ClearingMachete","Bowie","Kukri","Tang","Arcback","Sawback","Broadcleaver"};
 for(int k=0;k<work.Length;k++)
 {
     var file=Path.Combine(args[0],work[k]+".mse");
@@ -29,7 +29,7 @@ for(int k=0;k<work.Length;k++)
         Check(nonOpaque==0&&variation>4000);
         Check(map.SequenceEqual(BladeSurfaceArt.Albedo(k,i,a.Metal,a.R,a.G,a.B)));
     }
-    foreach(var heavy in new[]{false,true})
+    if(k<6)foreach(var heavy in new[]{false,true})
     {
         double duration=SeaxPose.Duration(heavy,k==1,k==2,k==3,k==4,k==5);
         string marker="";
@@ -52,5 +52,5 @@ for(int k=0;k<work.Length;k++)
         catch(InvalidDataException){n++;}
     }
 }
-Check(models.Count==6&&textures.Count==48&&poses.Count==12);
-Console.WriteLine($"{n} offline art assertions: six distinct meshes, 48 distinct original textures, twelve light/heavy pose curves. Unity was not started.");
+Check(models.Count==9&&geometry.Count==9&&textures.Count==72&&poses.Count==12);
+Console.WriteLine($"{n} offline art assertions: nine distinct meshes, 72 distinct original textures, twelve preexisting light/heavy pose curves. Unity was not started.");

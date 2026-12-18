@@ -102,6 +102,7 @@ namespace BladeForgeButcherResearch
         {
             string id=value?.ItemClass?.GetItemName();
             return id is "maryBladeSeax" or "maryBladeTanto" or "maryBladeClearingMachete" or "maryBladeBowie" or "maryBladeKukri" or "maryBladeTang"
+                or "maryBladeArcback" or "maryBladeSawback" or "maryBladeBroadcleaver"
                 or "meleeWpnBladeT0BoneKnife" or "meleeWpnBladeT1HuntingKnife" or "meleeWpnBladeT3Machete";
         }
         static ButcherComboRules.Weapon Identify(ItemValue v,int slot)=>

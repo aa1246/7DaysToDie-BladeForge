@@ -35,10 +35,13 @@ client_entries={
     'BladeForge/UIAtlases/ItemIconAtlas/maryBladeSeax.png',
     'BladeForge/UIAtlases/ItemIconAtlas/maryBladeTanto.png',
 }
+for name in ('Arcback','Sawback','Broadcleaver'):
+    client_entries.add(f'BladeForge/Resources/{name}.mse')
+    client_entries.add(f'BladeForge/UIAtlases/ItemIconAtlas/maryBlade{name}.png')
 assert set(module_paths)==client_entries
 server_entries={n for n in client_entries if n.startswith('BladeForge/Config/') or n in ('BladeForge/ModInfo.xml','BladeForge/BladeForge.dll')}
 validate_book_loot(module_paths['BladeForge/Config/loot.xml'])
-docs={p.name:p.read_bytes() for p in [root/'README.md',root/'CHANGELOG.md']}
+docs={p.relative_to(root).as_posix():p.read_bytes() for p in [root/'README.md',root/'CHANGELOG.md',root/'docs/九把进阶刀配方和属性.md']}
 verify_install_text(docs['README.md'])
 out=root/'dist'
 out.mkdir(exist_ok=True)
