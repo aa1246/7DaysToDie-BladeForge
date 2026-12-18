@@ -54,10 +54,10 @@ png_path='BladeForge/UIAtlases/ItemIconAtlas/maryBladeParts.png'
 png=Path(png_path).read_bytes()
 assert png[:8]==b'\x89PNG\r\n\x1a\n'
 assert struct.unpack('>IIBBBBB',png[16:29])[:4]==(128,128,8,6)
-assert hashlib.sha256(png).hexdigest()=='467c9b4fa1a0a83ee23f085983c0d606d88f3ea1d257e09604c131f4289b3d6d'
+assert hashlib.sha256(png).hexdigest()=='d881375c27b3525e37a624e1aaaa6ea2e604d757d6d289b051e0ab05cf4e7f9c'
 if len(sys.argv)>2:
     for side in ('client','server'):
-        file=Path(sys.argv[2])/f'BladeForge-v1.0.1-{side}-PC-V3.5.0.zip'
+        file=Path(sys.argv[2])/f'BladeForge-v1.0.3-{side}-PC-V3.5.0.zip'
         with ZipFile(file) as z:
             assert (png_path in z.namelist())==(side=='client')
             if side=='client':assert z.read(png_path)==png
