@@ -14,7 +14,9 @@ for(int k=0;k<work.Length;k++)
     Check(models.Add(Convert.ToHexString(SHA256.HashData(bytes))));
     using var content=new MemoryStream(bytes);var art=SeaxAsset.Read(content);
     Check(art.Surfaces.Length==8);Check(art.Length>=.64f&&art.Length<=1.35f);
-    Check(art.Vertices.Length/8>=3);
+    var vertexCount=art.Vertices.Length/8;
+    Check(vertexCount>=8000&&vertexCount<=SeaxAsset.MaxVertices);
+    Check(art.Surfaces.Sum(x=>x.Indices.Length)==vertexCount);
     var positions=art.Vertices.Where((_,index)=>index%8<3).ToArray();
     byte[] coordinates=new byte[positions.Length*sizeof(float)];
     Buffer.BlockCopy(positions,0,coordinates,0,coordinates.Length);
@@ -22,7 +24,7 @@ for(int k=0;k<work.Length;k++)
     for(int i=0;i<8;i++)
     {
         var a=art.Surfaces[i];var map=BladeSurfaceArt.Albedo(k,i,a.Metal,a.R,a.G,a.B);
-        Check(map.Length==128*128*4);
+        Check(map.Length==256*256*4);
         Check(textures.Add(Convert.ToHexString(SHA256.HashData(map))));
         int nonOpaque=0,variation=0;
         for(int px=0;px<map.Length;px+=4){if(map[px+3]!=255)nonOpaque++;if(map[px]!=map[0])variation++;}

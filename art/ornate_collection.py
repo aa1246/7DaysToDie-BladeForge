@@ -30,7 +30,7 @@ def cross(a,b):return (a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[
 class Mesh:
     def __init__(self,raw):
         magic,n,s=struct.unpack_from("<4sii",raw)
-        assert magic==b"MSE1" and s==8 and 3<=n<=8190
+        assert magic==b"MSE1" and s==8 and 3<=n<=24000
         self.vertices=[list(struct.unpack_from("<8f",raw,12+32*i)) for i in range(n)]
         self.parts=[];self.mats=[];offset=12+32*n
         for _ in range(s):
@@ -52,7 +52,7 @@ class Mesh:
         self.parts[part].extend((start,start+1,start+2))
         self.vertices.extend((*p,*n,p[0]*6+p[2]*1.7,p[1]*3.8) for p in (a,b,c))
     def bytes(self):
-        assert 3<=len(self.vertices)<=8190 and len(self.vertices)%3==0
+        assert 3<=len(self.vertices)<=24000 and len(self.vertices)%3==0
         chunks=[struct.pack("<4sii",b"MSE1",len(self.vertices),len(self.parts))]
         chunks.extend(struct.pack("<8f",*p) for p in self.vertices)
         for (color,metal,rough),ids in zip(self.mats,self.parts):
