@@ -8,21 +8,21 @@ using HarmonyLib;
 
 namespace BladeForgeButcherResearch
 {
-    // At the stock attack cost (or accepted shot, before the pellet fan).
-    // The attack itself and its original stamina/ammunition debit stay native.
+    // At the stock melee attack cost for a held melee weapon.
+    // The attack itself and its original stamina debit stay native.
     internal static class ButcherAttackCost
     {
         const string Owner="aa1246.mary.bladeforge.butcher.attackcost";
         static readonly MethodInfo AddStamina=AccessTools.Method(typeof(EntityAlive),"AddStamina",new[]{typeof(float)});
         static readonly MethodInfo SetStat=AccessTools.PropertySetter(typeof(Stat),nameof(Stat.Value));
-        static readonly MethodInfo GetLayer=AccessTools.Method(typeof(EntityAlive),"GetModelLayer",Type.EmptyTypes);
+        static readonly FastTags<TagGroup.Global> MeleeWeapon=FastTags<TagGroup.Global>.Parse("melee,weapon");
+        static readonly FastTags<TagGroup.Global> Excluded=FastTags<TagGroup.Global>.Parse("tool,turretMelee,ranged");
         static readonly MethodInfo ChargeMethod=AccessTools.Method(typeof(ButcherAttackCost),nameof(Charge));
         internal static int TryInstall()
         {
             int n=0;
             n+=Patch(typeof(ItemActionDynamicMelee),nameof(ItemActionDynamicMelee.Raycast),typeof(ItemActionDynamic.ItemActionDynamicData),"dynamic","560fb7da971442ce7803424ea7c718ecea3429d22f2499536e2b94c4c589b17c");
             n+=Patch(typeof(ItemActionMelee),nameof(ItemActionMelee.OnHoldingUpdate),typeof(ItemActionData),"legacy","829da04961ac9caf8960dad5f111ef84273fad9d715bfb3d92bcafa82a700e45");
-            n+=Patch(typeof(ItemActionRanged),nameof(ItemActionRanged.TryExecuteAction),typeof(ItemActionData),"ranged","ffae6016031000b18d921b46e853bf50373191104aa5e5310ede287919d27d20");
             return n;
         }
         static int Patch(Type type,string method,Type parameter,string lane,string expected)
@@ -43,7 +43,7 @@ namespace BladeForgeButcherResearch
         internal static IEnumerable<CodeInstruction> Insert(IEnumerable<CodeInstruction> instructions,MethodBase __originalMethod)
         {
             MethodInfo anchor=__originalMethod.DeclaringType==typeof(ItemActionDynamicMelee)?SetStat:
-                __originalMethod.DeclaringType==typeof(ItemActionMelee)?AddStamina:GetLayer;
+                __originalMethod.DeclaringType==typeof(ItemActionMelee)?AddStamina:null;
             var list=instructions.ToList();
             if(anchor==null || ChargeMethod==null || list.Count(i=>i.Calls(anchor))!=1)
                 throw new InvalidOperationException("Unverified native attack cost site "+__originalMethod.Name);
@@ -60,6 +60,8 @@ namespace BladeForgeButcherResearch
             try
             {
                 if(data?.invData?.holdingEntity is not EntityPlayerLocal p ||
+                   data.invData.itemValue?.ItemClass is not ItemClass weapon ||
+                   !weapon.HasAllTags(MeleeWeapon) || weapon.HasAnyTags(Excluded) ||
                    !ButcherMeal.Local(p) || !ButcherMeal.HasSet(p))return;
                 var food=p.Stats?.Food;
                 if(food==null || food.GodModeEntity())return;

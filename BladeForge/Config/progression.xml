@@ -54,6 +54,8 @@
       <requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher04" operation="Equals" value="1"/>
       <requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher05" operation="Equals" value="1"/>
       <requirement name="ProgressionLevel" progression_name="perkMaryBladeButcher06" operation="Equals" value="1"/>
+      <requirement name="ItemHasTags" tags="melee,weapon" has_all_tags="true"/>
+      <requirement name="ItemHasTags" tags="tool,turretMelee,ranged" invert="true"/>
       <passive_effect name="EntityDamage" operation="perc_add" level="1" value="0.10" tags="melee"/>
     </effect_group>
   </append>

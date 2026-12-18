@@ -12,7 +12,7 @@
       <duration value="3"/>
       <effect_group>
         <passive_effect name="RunSpeed" operation="perc_add" value=".12"/>
-        <passive_effect name="AttributeLevel" operation="base_add" value="1" tags="attStrength"/>
+        <passive_effect name="AttributeLevel" operation="base_add" value="10" tags="attStrength"/>
       </effect_group>
     </buff>
     <buff name="buffMaryBladeButcherRetreatRemoteV2" hidden="true">

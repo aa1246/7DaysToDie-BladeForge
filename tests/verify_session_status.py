@@ -65,6 +65,7 @@ for side in ('client','server'):
         retreat=effects.find(".//buff[@name='buffMaryBladeButcherRetreatActive']")
         assert retreat.get("hidden")=="false" and retreat.find("duration").get("value")=="3"
         assert {p.get("name") for p in retreat.findall(".//passive_effect")}=={"RunSpeed","AttributeLevel"}
+        assert retreat.find(".//passive_effect[@name='AttributeLevel'][@tags='attStrength']").get("value")=="10"
         if side=="client":
             module=ElementTree.fromstring(archive.read("BladeForge/MaryModule.xml"))
             assert module.find("./Status[@id='buffMaryBladeButcherRetreatActive']") is not None

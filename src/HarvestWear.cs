@@ -167,7 +167,7 @@ namespace MaryBladeForge.Gameplay
             {
                 meal = global::BladeForgeButcherResearch.ButcherMeal.TryInstall();
                 int cost=global::BladeForgeButcherResearch.ButcherAttackCost.TryInstall();
-                Debug.Log($"[MaryBladeForge] Butcher attack cost sites={cost}/3");
+                Debug.Log($"[MaryBladeForge] Butcher melee-weapon cost sites={cost}/2");
                 Debug.Log($"[MaryBladeForge] Butcher local-host set bonus={meal}");
             }
             catch (Exception ex) { Debug.LogWarning("[MaryBladeForge] Butcher set bonus unavailable: " + ex.Message); }

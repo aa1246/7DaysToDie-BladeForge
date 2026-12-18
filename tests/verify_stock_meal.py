@@ -28,5 +28,25 @@ assert cfg.find(".//buff[@name='buffMaryBladeButcherMealRemoteV2']").get("hidden
 progression=E.parse(root/"BladeForge/Config/progression.xml")
 rules=[g for g in progression.iter('effect_group') if g.find("passive_effect[@name='EntityDamage'][@value='0.10'][@tags='melee']") is not None]
 assert len(rules)==1
-assert {e.get('progression_name') for e in rules[0].findall('requirement')}=={f"perkMaryBladeButcher{i:02d}" for i in range(1,7)}
+assert {e.get('progression_name') for e in rules[0].findall("requirement[@name='ProgressionLevel']")}=={f"perkMaryBladeButcher{i:02d}" for i in range(1,7)}
 print("Native food tags and digestion rules verified; no meal cooldown; seven-volume melee set gate present.")
+
+gate = {r.get("tags"):r.attrib for r in rules[0].findall("requirement[@name='ItemHasTags']")}
+assert gate == {
+    'melee,weapon': dict(name='ItemHasTags', tags='melee,weapon', has_all_tags='true'),
+    'tool,turretMelee,ranged': dict(name='ItemHasTags', tags='tool,turretMelee,ranged', invert='true'),
+}
+def tags(name):
+    i=items.find(f"./item[@name='{name}']")
+    return set(i.find("./property[@name='Tags']").get('value').split(','))
+def eligible(t):
+    return {'melee','weapon'} <= t and not (t & {'tool','turretMelee','ranged'})
+for name in ('meleeWpnBladeT1HuntingKnife','meleeWpnSpearT0StoneSpear','meleeWpnClubT0WoodenClub','meleeWpnKnucklesT1IronKnuckles'):
+    assert eligible(tags(name)), name
+for name in ('meleeHandPlayer','meleeToolRepairT0StoneAxe','meleeToolTorch','gunBotT1JunkSledge','gunHandgunT1Pistol'):
+    assert not eligible(tags(name)), name
+cost=(root/'src/ButcherAttackCost.cs').read_text()
+assert 'ItemActionRanged' not in cost and 'TryExecuteAction' not in cost
+assert 'Parse("melee,weapon")' in cost and 'Parse("tool,turretMelee,ranged")' in cost
+assert 'weapon.HasAllTags(MeleeWeapon)' in cost and 'weapon.HasAnyTags(Excluded)' in cost
+print("Melee weapon gate matches stock weapon/tool/fist/ranged tags on both nutrition and damage.")
