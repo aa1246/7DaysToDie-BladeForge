@@ -136,7 +136,35 @@ static class QA
             ButcherOpening.Attack(actor);
             actor.Health=0;Check(ButcherOpening.Count(actor)==0,"death clears all layers");
         }
-        Check(!ButcherOpening.StockBuff(new NetPackageAddRemoveBuff{buffName=ButcherOpening.Boost}),"never accepts attack stacks from packets");
+        // An authoritative nonlethal melee weapon strike grants one private stack.
+        foreach(string mode in new[]{"valid","no damage","tool","ranged","unarmed","forged","wrong item","out of reach","bleed","missing book"})
+        {
+            (w,p,z,packet,data)=Setup();data.Strength=3;
+            if(mode=="no damage")z.NoLoss=true;
+            if(mode=="tool")p.inventory.holdingItemItemValue.ItemClass.ItemTags=new FastTags<TagGroup.Global>(7);
+            if(mode=="ranged")p.inventory.holdingItemItemValue.ItemClass.ItemTags=new FastTags<TagGroup.Global>(18);
+            if(mode=="unarmed")p.inventory.holdingItemItemValue.ItemClass.ItemTags=new FastTags<TagGroup.Global>(1);
+            if(mode=="forged")packet.attackerEntityId=99;
+            if(mode=="wrong item")data.Source.AttackingItem=new ItemValue{type=19};
+            if(mode=="out of reach")p.Position=new Vec(100);
+            if(mode=="bleed")data.Source.BuffClass=new object();
+            if(mode=="missing book")p.Progression.Value.Level=0;
+            ButcherBreathMultiplayer.ObserveNative(z,data,packet,w);
+            Check(packet.Sender.Sent==(mode=="valid"?1:0),mode);
+            if(mode=="valid")Check(packet.Sender.Last.buffName==ButcherOpening.HitCredit,"confirmed hit sends only the private I marker");
+        }
+        var receipt=new NetPackageAddRemoveBuff{buffName=ButcherOpening.HitCredit,adding=true,entityId=3};
+        var client=new EntityPlayerLocal{entityId=3};
+        var remoteWorld=new World{P=client,Remote=true};
+        hub.World=client.world=remoteWorld;
+        cm.IsServer=true;
+        ButcherOpening.StockBuff(receipt,remoteWorld);Check(ButcherOpening.Count(client)==0,"server refuses client supplied opening hit");
+        cm.IsServer=false;
+        ButcherMeal.Remote=false;ButcherOpening.StockBuff(receipt,remoteWorld);Check(ButcherOpening.Count(client)==0,"no matching authenticated host rule");
+        ButcherMeal.Remote=true;receipt.entityId=77;ButcherOpening.StockBuff(receipt,remoteWorld);Check(ButcherOpening.Count(client)==0,"other player gets no stack");
+        receipt.entityId=3;
+        Check(!ButcherOpening.StockBuff(receipt,remoteWorld)&&ButcherOpening.Count(client)==1,"own host grant is consumed once as a stack without installing the marker");
+        Check(!ButcherOpening.StockBuff(new NetPackageAddRemoveBuff{buffName=ButcherOpening.Boost}),"never accepts display stacks from packets");
         Check(ButcherOpening.StockBuff(new NetPackageAddRemoveBuff{buffName=ButcherBreathMultiplayer.Credit}),"does not intercept V");
         Console.WriteLine(count+" total native stamina and owning player's attack-speed adapter checks passed.");
     }
@@ -205,7 +233,17 @@ public class Prog {public LevelValue Value=new();public LevelValue GetProgressio
 public class LevelValue {public int Level=1;}
 public class Inventory {public ItemValue holdingItemItemValue=new();}
 public class ItemValue {public int type=3;public ItemClass ItemClass=new();}
-public class ItemClass {public ItemAction[] Actions={new ItemActionMelee(),new ItemActionDynamicMelee()};}
+public static class TagGroup{public struct Global{}}
+public struct FastTags<T>{
+ int mask;public FastTags(int v){mask=v;}
+ public static FastTags<T> Parse(string tags)=>new(tags=="melee,weapon"?3:28);
+ public bool All(FastTags<T> other)=>(mask&other.mask)==other.mask;
+ public bool Any(FastTags<T> other)=>(mask&other.mask)!=0;
+}
+public class ItemClass {public FastTags<TagGroup.Global> ItemTags=new(3);
+ public bool HasAllTags(FastTags<TagGroup.Global> t)=>ItemTags.All(t);
+ public bool HasAnyTags(FastTags<TagGroup.Global> t)=>ItemTags.Any(t);
+ public ItemAction[] Actions={new ItemActionMelee(),new ItemActionDynamicMelee()};}
 public class ItemAction {}
 public class ItemActionMelee:ItemAction {}
 public class ItemActionDynamicMelee:ItemAction {}

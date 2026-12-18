@@ -113,6 +113,23 @@ namespace BladeForgeButcherResearch
                 !((p.GetPosition()-z.GetPosition()).sqrMagnitude<=25f))return null;
             return new Witness{World=w,Target=z,Player=p,Source=src,Sender=sender,Before=z.Health};
         }
+        static EntityPlayer OpeningAttacker(Entity victim,DamageResponse result,NetPackageDamageEntity packet,World w)
+        {
+            var connection=ConnectionManager.Instance;
+            if(!InCurrentWorld(w)||w.IsRemote()||connection?.IsServer!=true||packet?.Sender is not ClientInfo sender||
+               !sender.loginDone||!sender.bAttachedToEntity||sender.entityId<=0||!ReferenceEquals(sender,connection.Clients.ForEntityId(sender.entityId))||
+               victim is not EntityAlive living||living.isEntityRemote||living.IsDead()||living.Health<=0||
+               !ReferenceEquals(w.GetEntity(living.entityId),living)||packet.entityId!=living.entityId||
+               result.Strength<=0||result.Source is not DamageSourceEntity src||src.BuffClass!=null||src.bTrapKillXP||
+               src.CreatorEntityId>=0||src.GetSource()!=EnumDamageSource.External||
+               packet.attackerEntityId!=sender.entityId||src.getEntityId()!=sender.entityId||
+               w.GetEntity(sender.entityId) is not EntityPlayer p||p==living||!p.isEntityRemote||p.IsDead()||
+               !ButcherOpening.Learned(p)||!((p.GetPosition()-living.GetPosition()).sqrMagnitude<=25f))return null;
+            var incoming=src.AttackingItem;
+            var held=p.inventory?.holdingItemItemValue;
+            return ButcherWeaponTags.SameStrike(incoming,held)&&NativeMelee(held)?p:null;
+        }
+
         internal static void ObserveNative(Entity victim,DamageResponse response,NetPackageDamageEntity packet,World w)
         {
             if(active!=null)
@@ -125,6 +142,8 @@ namespace BladeForgeButcherResearch
             object corpse=null,bleed=null;
             try {bleed=CaptureBleed?.Invoke(victim,response,packet,w);}catch(Exception){}
             try {corpse=CaptureCorpse?.Invoke(victim,response,packet,w);}catch(Exception){}
+            EntityPlayer opening=null; int beforeOpening=0;
+            try {opening=OpeningAttacker(victim,response,packet,w);if(opening!=null)beforeOpening=((EntityAlive)victim).Health;}catch{}
             Witness frame=null;
             try { frame=Begin(victim,response,packet,w); }
             catch {}
@@ -134,6 +153,7 @@ namespace BladeForgeButcherResearch
                 victim.ProcessDamageResponse(response);
             }
             finally { active=null; }
+            if(opening!=null)ButcherOpening.ConfirmRemoteHit(packet.Sender,opening,(EntityAlive)victim,beforeOpening);
             if(bleed!=null)try {CreditBleed?.Invoke(bleed);}catch(Exception){}
             if(corpse!=null)try {CreditCorpse?.Invoke(corpse);}catch(Exception){}
             try

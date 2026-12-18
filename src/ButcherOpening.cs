@@ -4,13 +4,24 @@ using UnityEngine;
 
 namespace BladeForgeButcherResearch
 {
-    // Original accepted attacks feed a bounded lane for the owning player.
+    // Confirmed original melee damage feeds a bounded lane for the owning player.
     // The native buff still calculates weapon attack speed and shows its last
     // expiry; that visual timer is never used to refresh or age older layers.
+    internal static class ButcherWeaponTags
+    {
+        static readonly FastTags<TagGroup.Global> Required=FastTags<TagGroup.Global>.Parse("melee,weapon");
+        static readonly FastTags<TagGroup.Global> Excluded=FastTags<TagGroup.Global>.Parse("tool,turretMelee,ranged");
+        internal static bool Eligible(ItemValue item)=>item?.ItemClass is ItemClass weapon &&
+            weapon.HasAllTags(Required)&&!weapon.HasAnyTags(Excluded);
+        internal static bool SameStrike(ItemValue incoming,ItemValue held)=>
+            incoming!=null&&incoming.type>0&&held!=null&&incoming.type==held.type&&Eligible(held);
+    }
+
     internal static class ButcherOpening
     {
         internal const string Boost="buffMaryBladeButcherAttackSpeed";
-        internal const string RemoteRules="buffMaryBladeButcherOpeningRemoteV1";
+        internal const string RemoteRules="buffMaryBladeButcherOpeningRemoteV2";
+        internal const string HitCredit="buffMaryBladeButcherOpeningHitV1";
         const string Book="perkMaryBladeButcher01";
         static readonly WeakReference<EntityPlayerLocal> Owner=new WeakReference<EntityPlayerLocal>(null);
         static readonly WeakReference<World> OwnerWorld=new WeakReference<World>(null);
@@ -48,16 +59,35 @@ namespace BladeForgeButcherResearch
 
         static void Reset(){Owner.SetTarget(null);OwnerWorld.SetTarget(null);Live.Clear();}
 
-        internal static bool StockBuff(NetPackageAddRemoveBuff __instance)=>
-            !string.Equals(__instance?.buffName,Boost,StringComparison.OrdinalIgnoreCase)&&
-            !string.Equals(__instance?.buffName,"buffMaryBladeButcherKillSpeed",StringComparison.OrdinalIgnoreCase);
+        internal static bool StockBuff(NetPackageAddRemoveBuff __instance,World __0=null)
+        {
+            string id=__instance?.buffName;
+            if(string.Equals(id,HitCredit,StringComparison.OrdinalIgnoreCase))
+            {
+                // The marker is only an authenticated server message to the
+                // owning client; never apply/save it as a real buff.
+                try
+                {
+                    if(__instance.adding && ConnectionManager.Instance?.IsServer==false &&
+                       __0!=null && __0.IsRemote() && ReferenceEquals(GameManager.Instance?.World,__0) &&
+                       __0.GetPrimaryPlayer() is EntityPlayerLocal p && p.entityId==__instance.entityId)
+                        Attack(p);
+                }
+                catch{ /* keep stock packets and hit behavior untouched */ }
+                return false;
+            }
+            return !string.Equals(id,Boost,StringComparison.OrdinalIgnoreCase)&&
+                !string.Equals(id,"buffMaryBladeButcherKillSpeed",StringComparison.OrdinalIgnoreCase);
+        }
+
+        internal static bool Learned(EntityPlayer p)=>Enabled&&p?.Progression?.GetProgressionValue(Book)?.Level==1;
 
         static bool Eligible(EntityPlayerLocal p)
         {
             if(!Enabled||p==null||p.isEntityRemote||p.IsDead()||p.world==null||p.world.IsEditor()||
                !ReferenceEquals(GameManager.Instance?.World,p.world)||
                !ReferenceEquals(p.world.GetPrimaryPlayer(),p)||
-               p.Progression?.GetProgressionValue(Book)?.Level!=1)return false;
+               !Learned(p))return false;
             return p.world.IsRemote()?ButcherMeal.HostEnablesRemote(RemoteRules):ConnectionManager.Instance?.IsServer==true;
         }
 
@@ -79,6 +109,23 @@ namespace BladeForgeButcherResearch
             active.Remove=false;
             active.DurationInTicks=0;
             active.StackEffectMultiplier=Live.CountAt(now);
+        }
+
+        internal static void ConfirmRemoteHit(ClientInfo peer,EntityPlayer p,EntityAlive victim,int before)
+        {
+            try
+            {
+                if(!Learned(p)||p==null||p.IsDead()||victim==null||before<=0||victim.Health>=before||
+                   peer==null||!peer.loginDone||!peer.bAttachedToEntity||peer.entityId!=p.entityId||
+                   ConnectionManager.Instance?.IsServer!=true||
+                   !ReferenceEquals(ConnectionManager.Instance.Clients.ForEntityId(p.entityId),peer)||
+                   !ReferenceEquals(GameManager.Instance?.World,p.world)||
+                   !ReferenceEquals(p.world?.GetEntity(p.entityId),p)||
+                   !ReferenceEquals(p.world?.GetEntity(victim.entityId),victim))return;
+                peer.SendPackage(NetPackageManager.GetPackage<NetPackageAddRemoveBuff>()
+                    .Setup(p.entityId,HitCredit,-1f,true,-1,Vector3i.zero));
+            }
+            catch { /* base hit already complete */ }
         }
 
         internal static int Count(EntityPlayerLocal p)

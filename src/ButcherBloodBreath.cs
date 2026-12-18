@@ -153,7 +153,7 @@ namespace BladeForgeButcherResearch
                 if(old.Player!=null)return;
                 var holder=data?.invData?.holdingEntity;
                 if(holder is EntityPlayerLocal player&&IsLocal(player)&&
-                    (player.Progression?.GetProgressionValue(ButcherHarvestInterest.Book3)?.Level==1||
+                    (ButcherOpening.Learned(player)||player.Progression?.GetProgressionValue(ButcherHarvestInterest.Book3)?.Level==1||
                      player.Progression?.GetProgressionValue(ButcherHarvestInterest.Book4)?.Level==1||
                      ButcherContinueBleed.Learned(player)||player.Progression?.GetProgressionValue("perkMaryBladeButcher05")?.Level==1||
                     ButcherCombo.Enabled&&player.Progression?.GetProgressionValue("perkMaryBladeButcher07")?.Level==1))
@@ -230,6 +230,19 @@ namespace BladeForgeButcherResearch
             if(trace!=null){trace.Valid=false;trace.Calls=-100;}
             else if(!graze&&!forced&&strength>0&&meleeData!=null&&(IsLocal(player)||ButcherEntityMultiplayer.CanObserve(player)))
                 try {harvestTrace=trace=ButcherStockCorpseStrike.Start(player,meleeData,victim,source,details);}catch(Exception){}
+            EntityAlive openingVictim=null; int openingBefore=0;
+            try
+            {
+                if(!forced&&strength>0&&IsLocal(player)&&ButcherOpening.Learned(player)&&
+                   victim is EntityAlive living&&living!=player&&!living.IsDead()&&living.Health>0&&
+                   ReferenceEquals(player.world.GetEntity(living.entityId),living)&&
+                   source is DamageSourceEntity&&source.GetSource()==EnumDamageSource.External&&
+                   source.getEntityId()==player.entityId&&source.CreatorEntityId<0&&
+                   source.BuffClass==null&&!source.bTrapKillXP&&
+                   ButcherWeaponTags.SameStrike(source.AttackingItem,meleeData?.invData?.itemValue))
+                {openingVictim=living;openingBefore=living.Health;}
+            }
+            catch{}
             int result=0;
             bool returned=false;
             try {
@@ -241,6 +254,8 @@ namespace BladeForgeButcherResearch
                 if(f!=null)active=null;
                 if(combo!=null&&!returned)ButcherCombo.EndHit(combo,false);
             }
+            if(openingVictim!=null&&result>0&&openingVictim.Health<openingBefore)
+                try{ButcherOpening.Attack(player);}catch{}
             if(guestBleed&&f.Calls==1&&!f.Noisy&&f.Target.Health<f.Health)try {
                 ButcherContinueBleed.Report(player,f.Target,source);
             }catch(Exception){}

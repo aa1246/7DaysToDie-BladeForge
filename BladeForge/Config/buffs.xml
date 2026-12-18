@@ -30,7 +30,11 @@
       <duration value="1"/>
     </buff>
     <!-- Inert host capability marker, not an applied effect. -->
-    <buff name="buffMaryBladeButcherOpeningRemoteV1" hidden="true">
+    <buff name="buffMaryBladeButcherOpeningRemoteV2" hidden="true">
+      <stack_type value="ignore"/>
+      <duration value="1"/>
+    </buff>
+    <buff name="buffMaryBladeButcherOpeningHitV1" hidden="true">
       <stack_type value="ignore"/>
       <duration value="1"/>
     </buff>

@@ -115,6 +115,8 @@ namespace MaryBladeForge.Gameplay
             global::BladeForgeButcherResearch.ButcherEntityMultiplayer.Install(guestBreath,wild);
             try { bool loot=global::BladeForgeButcherResearch.ButcherLoot.TryInstall(); Debug.Log($"[MaryBladeForge] Butcher IV-loot={loot}"); }
             catch (Exception ex) { Debug.LogWarning("[MaryBladeForge] Butcher IV loot unavailable: " + ex.Message); }
+            try { Debug.Log("[MaryBladeForge] melee kill XP="+global::BladeForgeButcherResearch.ButcherMeleeKillXP.TryInstall()); }
+            catch(Exception ex){Debug.LogWarning("[MaryBladeForge] melee kill XP unavailable: "+ex.Message);}
             if (GameManager.IsDedicatedServer)
             {
                 // No server-side personal buff, but prevent client attempts to send it.
@@ -166,8 +168,6 @@ namespace MaryBladeForge.Gameplay
             try
             {
                 meal = global::BladeForgeButcherResearch.ButcherMeal.TryInstall();
-                int cost=global::BladeForgeButcherResearch.ButcherAttackCost.TryInstall();
-                Debug.Log($"[MaryBladeForge] Butcher attack witness sites={cost}/3");
                 Debug.Log($"[MaryBladeForge] Butcher local-host set bonus={meal}");
             }
             catch (Exception ex) { Debug.LogWarning("[MaryBladeForge] Butcher set bonus unavailable: " + ex.Message); }

@@ -57,7 +57,8 @@ for side in ('client','server'):
         assert len(bleed)==1 and bleed[0].get('hidden')=='true'
         effects=ElementTree.fromstring(archive.read(buffs))
         speed=effects.find(".//buff[@name='buffMaryBladeButcherAttackSpeed']")
-        assert effects.find(".//buff[@name='buffMaryBladeButcherOpeningRemoteV1']").get("hidden")=="true"
+        for flag in ("buffMaryBladeButcherOpeningRemoteV2","buffMaryBladeButcherOpeningHitV1"):
+            assert effects.find(f".//buff[@name='{flag}']").get("hidden")=="true"
         cooldown=effects.find(".//buff[@name='buffMaryBladeButcherKillSpeedCooldown']")
         assert speed.find('duration').get('value')=='5'
         assert cooldown is None

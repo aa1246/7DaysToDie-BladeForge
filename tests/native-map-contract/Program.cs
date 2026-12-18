@@ -106,6 +106,12 @@ internal static class NativeMapContract {
     var ranged=Get("ItemActionRanged","TryExecuteAction",1);
     var layer=ranged.Single(c=>c.EndsWith(".GetModelLayer"));
     Check(Ordered(ranged,"ItemActionRanged.checkAmmo","ItemActionRanged.ConsumeAmmo",layer,"ItemActionRanged.fireShot"),"one shot debit after ammo check before the pellet fan");
+    var xpAward=Get("EntityAlive","AwardKillXPServer",2);
+    var party=Get("EntityAlive","PartyShareKillServer",2);
+    Check(xpAward.Count(c=>c=="EntityPlayer.AddKillXP")==1&&!xpAward.Any(c=>c.Contains("SharedKillServer")),
+          "one direct killer XP call and no party award in the patched method");
+    Check(party.Any(c=>c=="GameManager.SharedKillServer")&&!party.Contains("EntityPlayer.AddKillXP"),
+          "party shares XP through a separate untouched path");
     Console.WriteLine("Verified original V3.5.0 packet attribution and native map harvest call boundaries.");
   }
 }
