@@ -1,0 +1,47 @@
+using System;
+using System.Globalization;
+using System.Linq;
+using System.Xml.Linq;
+static class Check
+{
+    static float[] Parse(string s)=>s.Split(',').Select(v=>float.Parse(v,CultureInfo.InvariantCulture)).ToArray();
+    static string Get(XElement e,string a)=>(string)e.Attribute(a);
+    static float Evaluate(XElement effect,float start,float level)
+    {
+        var op=(PassiveEffect.ValueModifierTypes)Enum.Parse(typeof(PassiveEffect.ValueModifierTypes), Get(effect,"operation"),true);
+        float baseValue=start, multiplier=1;
+        PassiveEffect.ModValue(op,level,ref baseValue,ref multiplier,Parse(Get(effect,"level")),Parse(Get(effect,"value")));
+        return baseValue*multiplier;
+    }
+    public static void Main(string[] args) {
+        var prog=XDocument.Load(args[0]).Root.Element("append");
+        var rec=XDocument.Load(args[1]).Root.Element("append").Elements("recipe").ToDictionary(x=>Get(x,"name"));
+        int n=0;
+        foreach(var group in prog.Elements("effect_group")) {
+            var unlock=group.Elements("passive_effect").Single(x=>Get(x,"name")=="RecipeTagUnlocked");
+            var tier=group.Elements("passive_effect").Single(x=>Get(x,"name")=="CraftingTier");
+            var id=Get(unlock,"tags");
+            var required=(int)group.Element("requirement").Attribute("value");
+            var first=(int)Parse(Get(unlock,"level"))[0];
+            var tierGate=Parse(Get(tier,"level")).Take(5).ToArray();
+            foreach(int forge in Enumerable.Range(0,76))
+                foreach(int blades in Enumerable.Range(0,76)) {
+                    bool ready=forge>=required&&Evaluate(unlock,0,blades)>0;
+                    if(ready!=(forge>=required&&blades>=first)) throw new Exception(id+" wrong unlock");
+                    int quality=forge>=required?(int)Evaluate(tier,1,blades):1;
+                    if(quality!=1+(forge>=required?tierGate.Count(x=>blades>=x):0))
+                        throw new Exception(id+" wrong quality "+forge+"/"+blades);
+                    ++n;
+                }
+            var values=rec[id].Element("effect_group").Elements("passive_effect").ToArray();
+            foreach(var ingredient in rec[id].Elements("ingredient").Where(i=>Get(values[0],"tags").Split(',').Contains(Get(i,"name")))) {
+                var count=(int)ingredient.Attribute("count");
+                for(int q=1;q<=6;q++) if((int)Evaluate(values[0],count,q)!=(int)(count*(1+(q-1)*0.5f)))
+                    throw new Exception(id+" wrong ingredient quantity");
+            }
+            for(int q=1;q<=6;q++) if((int)Evaluate(values[1],0,q)!=(q==6?1:0))
+                throw new Exception(id+" wrong parts");
+        }
+        Console.WriteLine($"{n} native passive-effect combinations validated across six recipes; all tier ingredient rules passed.");
+    }
+}
