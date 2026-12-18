@@ -3,9 +3,9 @@ using BladeForgeButcherResearch;
 int n=0;
 void C(bool v){if(!v)throw new Exception("Bleed check "+n);n++;}
 var r=new ButcherBleedRules();
-r.Hit(0);r.Hit(2500);C(r.Tick(0,1,true)==0);C(r.Tick(4,1,true)==6);C(r.Tick(4,1,true)==4);
-r.Hit(3000);r.Hit(3100);C(r.Tick(18,2,true)==36);
-r.Hit(6600);r.Hit(6900);C(r.Tick(18,3,true)==45);
+r.Hit(0);r.Hit(2500);C(r.Tick(0,1,true)==0);C(r.Tick(4,1,true)==5);C(r.Tick(4,1,true)==4);
+r.Hit(3000);r.Hit(3100);C(r.Tick(18,2,true)==27);
+r.Hit(6600);r.Hit(6900);C(r.Tick(18,3,true)==31);
 r.Hit(12000);r.Hit(14501);C(r.Tick(18,3,true)==18);
 r.Hit(16000);r.Hit(16100);C(r.Tick(18,3,false)==18);C(r.Tick(18,3,true)==18);
 r.Hit(20000);r.Hit(20100);r.ResetEpisode();C(r.Tick(18,3,true)==18);
@@ -25,14 +25,15 @@ C(ButcherBleedRules.ObserveAdd(true,true,true,false,false,true)==ButcherBleedRul
 C(ButcherBleedRules.ObserveAdd(true,false,true,false,false,true)==ButcherBleedRules.AddDecision.Invalidate);
 for(int stock=1;stock<=5000;stock++)for(int layers=1;layers<=12;layers++){
     var a=new ButcherBleedRules();a.Hit(100);a.Hit(200);
-    C(a.Tick(stock,layers,true)==stock+stock*layers/2);
+    C(a.Tick(stock,layers,true)==stock+stock*layers/4);
     C(a.Tick(stock,layers,true)==stock);
 }
 foreach(float layers in new[]{0,.5f,1.5f,-1,float.NaN,float.PositiveInfinity,float.NegativeInfinity}) {
     r.Hit(0);r.Hit(1);C(r.Tick(100,layers,true)==100);C(r.Tick(100,4,true)==100);
 }
 r.Hit(0);r.Hit(5);C(r.Tick(int.MaxValue-1,float.MaxValue,true)==int.MaxValue);
-r.Hit(10);r.Hit(11);C(r.Tick(1,3,true)==2);
+r.Hit(10);r.Hit(11);C(r.Tick(1,3,true)==1);
+r.Hit(12);r.Hit(13);C(r.Tick(1,4,true)==2);
 Console.WriteLine($"{n} bleed episode, provenance, consecutive triggers, and actual native-layer scaling checks passed.");
 
 
@@ -69,7 +70,7 @@ foreach(int interval in new[]{2000,2500,2501,2600})
     var next=key with {Random=123457};
     pair.Set(next,interval,12,w,p,z,episode);
     C(pair.Take(next,interval+700,12,w,p,z,episode,out long second));rules.Hit(second);
-    C(rules.Tick(8,3,true)==(interval<=2500?20:8));
+    C(rules.Tick(8,3,true)==(interval<=2500?14:8));
     C(rules.Tick(8,3,true)==8);
 }
 Console.WriteLine($"{n-localChecks} remote original-hit confirmation checks passed.");
