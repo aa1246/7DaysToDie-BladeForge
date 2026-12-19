@@ -106,7 +106,7 @@ class Relic(Mesh):
 def make(k):
     m=Relic(k);bot,top=SIZES[k];g=(-.018,-.014,.017,.006,.018,.042,.042,.047,.059)[k]
     rng=random.Random(9100+k);profile=PROFILES[k]
-    ticks=set([t[0] for t in profile]+[j/31 for j in range(32) if k!=7 or not .125<j/31<.64])
+    ticks=set([t[0] for t in profile]+[j/31 for j in range(32) if k!=7 or not .125<j/31<.64 if k!=7 or not .125<j/31<.64])
     if k==7:
         for i in range(10):ticks.update(.124+.052*(i+x) for x in (.16,.24,.97))
     chips=[]
