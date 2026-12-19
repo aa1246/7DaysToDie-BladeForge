@@ -7,7 +7,7 @@ namespace MaryBladeForge
     internal static class SeaxMotion
     {
         private static bool failed;
-        private static readonly System.Collections.Generic.HashSet<string> started=new(StringComparer.Ordinal);
+        private static readonly bool[,] started = new bool[9, 2];
 
         internal static void Install(Harmony harmony)
         {
@@ -24,7 +24,8 @@ namespace MaryBladeForge
         {
             internal Transform Held;
             internal float OldStamp;
-            internal bool Heavy, Tanto, Clearing, Bowie, Kukri, Tang;
+            internal bool Heavy;
+            internal int Style;
         }
 
         private static void Before(ItemActionData _actionData, bool _bReleased, out Start __state)
@@ -37,18 +38,9 @@ namespace MaryBladeForge
             {
                 if (_bReleased || !(_actionData is ItemActionDynamicMelee.ItemActionDynamicMeleeData data) ||
                     data.Attacking || !(data.invData?.holdingEntity is EntityPlayerLocal)) return;
-                var id = data.invData.item?.GetItemName();
-                bool tanto = string.Equals(id, SeaxAppearance.TantoName, StringComparison.Ordinal);
-                bool clearing = string.Equals(id, SeaxAppearance.ClearingName, StringComparison.Ordinal);
-                bool bowie = string.Equals(id, SeaxAppearance.BowieName, StringComparison.Ordinal);
-                bool kukri = string.Equals(id, SeaxAppearance.KukriName, StringComparison.Ordinal);
-                bool tang = string.Equals(id, SeaxAppearance.TangName, StringComparison.Ordinal);
-                if (!tanto && !clearing && !bowie && !kukri && !tang && !string.Equals(id, SeaxAppearance.ItemName, StringComparison.Ordinal)) return;
-                __state.Tanto = tanto;
-                __state.Clearing = clearing;
-                __state.Bowie = bowie;
-                __state.Kukri = kukri;
-                __state.Tang = tang;
+                int style = SeaxAppearance.StyleOf(data.invData.item?.GetItemName());
+                if (style < 0) return;
+                __state.Style = style;
                 __state.Held = data.invData.model;
                 __state.OldStamp = data.lastUseTime;
                 __state.Heavy = data.indexInEntityOfAction == 1;
@@ -73,10 +65,14 @@ namespace MaryBladeForge
                 var player = holder != null ? holder.Player : null;
                 if (player != null && player.gameObject.activeInHierarchy)
                 {
-                    player.StartPose(__state.Heavy, __state.Tanto, data.lastUseTime,
-                        __state.Clearing, __state.Bowie, __state.Kukri, __state.Tang);
-                    string key=data.invData.item?.GetItemName()+(__state.Heavy?":heavy":":light");
-                    if(started.Add(key))Debug.Log("[MaryBladeForge] custom visual pose started "+key);
+                    player.StartPose(__state.Heavy, __state.Style, data.lastUseTime);
+                    int column = __state.Heavy ? 1 : 0;
+                    if (!started[__state.Style, column])
+                    {
+                        started[__state.Style, column] = true;
+                        Debug.Log("[MaryBladeForge] custom visual pose started " + data.invData.item?.GetItemName() +
+                            (__state.Heavy ? ":heavy" : ":light"));
+                    }
                 }
             }
             catch (Exception error) { DisableMotion(error); }
@@ -112,18 +108,18 @@ namespace MaryBladeForge
     public sealed class SeaxPosePlayer : MonoBehaviour
     {
         private Quaternion baseline;
-        private bool active, heavy, tanto, clearing, bowie, kukri, tang;
+        private bool active, heavy;
+        private int style;
         private float startTimestamp;
 
         internal void StartPose(bool isHeavy, bool isTanto, float timestamp, bool isClearing = false, bool isBowie = false, bool isKukri = false, bool isTang = false)
+            => StartPose(isHeavy, SeaxPose.Style(isTanto, isClearing, isBowie, isKukri, isTang), timestamp);
+
+        internal void StartPose(bool isHeavy, int bladeStyle, float timestamp)
         {
             if (!active) baseline = transform.localRotation;
             heavy = isHeavy;
-            tanto = isTanto;
-            clearing = isClearing;
-            bowie = isBowie;
-            kukri = isKukri;
-            tang = isTang;
+            style = bladeStyle;
             startTimestamp = timestamp;
             active = true;
             enabled = true;
@@ -133,12 +129,12 @@ namespace MaryBladeForge
         {
             if (!active) return;
             float elapsed = Time.time - startTimestamp;
-            if (elapsed < 0f || elapsed >= SeaxPose.Duration(heavy, tanto, clearing, bowie, kukri, tang))
+            if (!(elapsed >= 0f && elapsed < SeaxPose.Duration(heavy, style)))
             {
                 enabled = false; // OnDisable restores the original bind pose.
                 return;
             }
-            var pose = SeaxPose.Evaluate(heavy, elapsed, tanto, clearing, bowie, kukri, tang);
+            var pose = SeaxPose.Evaluate(heavy, elapsed, style);
             transform.localRotation = baseline * Quaternion.Euler((float)pose.Tilt, 0f, (float)pose.Roll);
         }
 
