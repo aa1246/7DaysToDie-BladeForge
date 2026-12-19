@@ -30,7 +30,13 @@ for g in loot.iter('lootgroup'):
     if 'WeaponsT' in g.get('name','') and '_Melee' in g.get('name',''):
         print('Melee',g.get('name'),g.get('count'),g.get('loot_quality_template'), [(c.get('name') or c.get('group'),c.get('loot_prob_template'),c.get('prob')) for c in g.findall('item')])
 for g in loot.iter():
-    if g.get('name') in ['ProbT'+str(i) for i in range(5)] + ['QLTemplateT'+str(i) for i in range(5)]:
-        print('Ladder',g.get('name'),[tuple(n.attrib.values()) for n in g])
+    if g.get('name') in ['ProbT1', 'ProbT2Cap', 'ProbT3']:
+        print('Ladder',g.tag,g.get('name'),g[0].attrib,g[1].attrib,g[-1].attrib)
+    for ref in g.findall('item'):
+        if ref.get('group') in ('groupWeaponsT1_Melee','groupWeaponsT2_Melee'):
+            print('Path',g.get('name'),ref.attrib)
+for skill in prog.findall(".//crafting_skill[@name='craftingWorkstations']"):
+    for entry in skill.findall('display_entry'):
+        print('Stations',entry.get('unlock_level'),[(c.get('item'),c.get('unlock_tier')) for c in entry])
 with (cfg/'Localization.csv').open(encoding='utf-8-sig',newline='') as f:
     print('Ingredients',[(r['Key'],r['schinese']) for r in csv.DictReader(f) if r['Key'] in ('resourceForgedIron','resourceScrapIron','resourceWood','resourceLeather','resourceDuctTape','resourceForgedSteel','resourceSpring','resourceMechanicalParts','resourceCloth','resourceGlue','resourceBone','resourceOil')])
