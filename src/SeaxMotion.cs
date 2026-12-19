@@ -6,7 +6,7 @@ namespace MaryBladeForge
 {
     internal static class SeaxMotion
     {
-        private static bool failed;
+        private static float warnAt;
         private static readonly bool[,] started = new bool[9, 2];
 
         internal static void Install(Harmony harmony)
@@ -33,7 +33,6 @@ namespace MaryBladeForge
             __state = default(Start);
             // Input, animation acceptance and hit testing all remain stock. Only
             // the local weapon's generated decoration gets these small pose accents.
-            if (failed) return;
             try
             {
                 if (_bReleased || !(_actionData is ItemActionDynamicMelee.ItemActionDynamicMeleeData data) ||
@@ -48,13 +47,12 @@ namespace MaryBladeForge
             catch (Exception error)
             {
                 __state = default(Start);
-                DisableMotion(error);
+                Report(error);
             }
         }
 
         private static void After(ItemActionData _actionData, Start __state)
         {
-            if (failed) return;
             try
             {
                 if (__state.Held == null ||
@@ -65,7 +63,7 @@ namespace MaryBladeForge
                 var player = holder != null ? holder.Player : null;
                 if (player != null && player.gameObject.activeInHierarchy)
                 {
-                    player.StartPose(__state.Heavy, __state.Style, data.lastUseTime);
+                    if (!player.TryStart(__state.Heavy, __state.Style, data.lastUseTime)) return;
                     int column = __state.Heavy ? 1 : 0;
                     if (!started[__state.Style, column])
                     {
@@ -75,13 +73,15 @@ namespace MaryBladeForge
                     }
                 }
             }
-            catch (Exception error) { DisableMotion(error); }
+            catch (Exception error) { Report(error); }
         }
-        private static void DisableMotion(Exception error)
+        internal static void Report(Exception error)
         {
-            if (failed) return;
-            failed = true;
-            Debug.LogWarning("[MaryBladeForge] custom blade visual motion disabled; native actions unchanged: " + error.GetType().Name);
+            // Throttle logs only. A lost Unity object never gates another item.
+            float now = Time.realtimeSinceStartup;
+            if (now < warnAt) return;
+            warnAt = now + 15f;
+            Debug.LogWarning("[MaryBladeForge] Skipped a visual pose. Native actions unchanged. " + error.GetType().Name);
         }
     }
 
@@ -111,6 +111,20 @@ namespace MaryBladeForge
         private bool active, heavy;
         private int style;
         private float startTimestamp;
+        private VisualRetry retry;
+
+        internal bool TryStart(bool isHeavy, int bladeStyle, float timestamp)
+        {
+            if (!retry.Ready(Time.realtimeSinceStartup)) return false;
+            try { StartPose(isHeavy, bladeStyle, timestamp); return true; }
+            catch (Exception e) { Skip(e); return false; }
+        }
+
+        private void Skip(Exception error)
+        {
+            if (retry.Fail(Time.realtimeSinceStartup)) SeaxMotion.Report(error);
+            if (this) enabled = false;
+        }
 
         internal void StartPose(bool isHeavy, bool isTanto, float timestamp, bool isClearing = false, bool isBowie = false, bool isKukri = false, bool isTang = false)
             => StartPose(isHeavy, SeaxPose.Style(isTanto, isClearing, isBowie, isKukri, isTang), timestamp);
@@ -128,6 +142,12 @@ namespace MaryBladeForge
         private void LateUpdate()
         {
             if (!active) return;
+            try { ApplyPose(); retry = default; }
+            catch (Exception e) { Skip(e); }
+        }
+
+        private void ApplyPose()
+        {
             float elapsed = Time.time - startTimestamp;
             if (!(elapsed >= 0f && elapsed < SeaxPose.Duration(heavy, style)))
             {
@@ -141,8 +161,9 @@ namespace MaryBladeForge
         private void OnDisable()
         {
             if (!active) return;
-            transform.localRotation = baseline;
             active = false;
+            try { if (this) transform.localRotation = baseline; }
+            catch (Exception e) { SeaxMotion.Report(e); }
         }
     }
 }

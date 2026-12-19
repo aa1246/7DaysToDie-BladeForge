@@ -31,33 +31,39 @@ namespace MaryBladeForge {
    internal Material[] Paint;
   }
   sealed class Art {
-   internal Part Link, Eye, Beads, Fringe;
-   internal readonly Material[] Paint=new Material[4];
-   internal int Users;
-   internal bool Retired;
+   internal Part Link, Eye, Beads;
+   internal Material[] Paint;
+   internal Texture2D Tint, Finish;
+   internal string BaseSlot;
    internal bool Valid(Shader shader) {
-    if(!shader||!shader.isSupported||!Link.Shape||!Eye.Shape||!Beads.Shape||!Fringe.Shape)return false;
+    if(!shader||!shader.isSupported||!Link.Shape||!Eye.Shape||!Beads.Shape)return false;
     foreach(var p in Paint)if(!p||p.shader!=shader)return false;
-    return true;
+    return BaseSlot==null||Tint&&Finish&&Paint[0].GetTexture(BaseSlot)==Tint&&
+     Paint[0].GetTexture("_MetallicGlossMap")==Finish;
    }
    internal void Dispose() {
     if(Link!=null&&Link.Shape)UnityEngine.Object.Destroy(Link.Shape);
     if(Eye!=null&&Eye.Shape)UnityEngine.Object.Destroy(Eye.Shape);
     if(Beads!=null&&Beads.Shape)UnityEngine.Object.Destroy(Beads.Shape);
-    if(Fringe!=null&&Fringe.Shape)UnityEngine.Object.Destroy(Fringe.Shape);
-    foreach(var p in Paint)if(p)UnityEngine.Object.Destroy(p);
+    if(Paint!=null)foreach(var p in Paint)if(p)UnityEngine.Object.Destroy(p);
+    if(Tint)UnityEngine.Object.Destroy(Tint);
+    if(Finish)UnityEngine.Object.Destroy(Finish);
    }
   }
   static readonly Art[] Shared=new Art[Designs.Length];
-  static readonly int[] Failures=new int[Designs.Length];
-  static readonly float[] RetryAt=new float[Designs.Length];
+  static readonly VisualRetry[] Retry=new VisualRetry[Designs.Length];
+  internal static void Release(int id) {
+   var art=Shared[id];
+   Shared[id]=null;Retry[id]=default;
+   art?.Dispose();
+  }
   readonly TasselDynamics rope=new();
   readonly Transform[] links=new Transform[TasselDynamics.Count-1];
   Transform fringe;
   MeshRenderer carrier;
   Design style;
   Art art;
-  bool ready;
+  bool ready,broken;
   const string Marker="MaryBladeForgeTassel";
   static readonly Vector3 Knot=new Vector3(0,-.032f,.002f);
   static N V(Vector3 v)=>new N(v.x,v.y,v.z);
@@ -81,7 +87,7 @@ namespace MaryBladeForge {
   internal static void Add(GameObject prop,MeshRenderer renderer,int id,Shader shader,Bounds limits,bool mobile) {
    Add(prop,renderer,id,shader,new Vector3(0,limits.min.y+.018f,limits.max.z),mobile);
   }
-  internal bool Current(int id,Shader shader) => art!=null&&art==Shared[id]&&art.Valid(shader);
+  internal bool Current(int id,Shader shader) => !broken&&art!=null&&art==Shared[id]&&art.Valid(shader);
   internal static BladeTassel Add(GameObject prop,MeshRenderer renderer,int id,Shader shader,Vector3 support,bool mobile) {
    if((uint)id>=(uint)Designs.Length||!prop||!renderer||!shader)return null;
    var existing=prop.transform.Find(Marker);
@@ -96,16 +102,24 @@ namespace MaryBladeForge {
     }
     return attached;
    }
-   if(Failures[id]>=4||Time.realtimeSinceStartup<RetryAt[id])return null;
+   var design=Designs[id];
+   var assets=Shared[id];
+   if(assets==null||!assets.Valid(shader)) {
+    if(!Retry[id].Ready(Time.realtimeSinceStartup))return null;
+    try {
+     var next=Build(design,shader);
+     // One owner per style. Disabled clones rebind in OnEnable, even if they
+     // never ran OnDestroy (Unity can discard a never-enabled clone directly).
+     Shared[id]=next;Retry[id]=default;
+     assets?.Dispose();assets=next;
+    }catch(Exception ex){
+     if(Retry[id].Fail(Time.realtimeSinceStartup))
+      Debug.LogWarning("[MaryBladeForge] Tassel art "+id+" will retry. "+ex.Message);
+     return null;
+    }
+   }
    GameObject go=null;
    try{
-    var design=Designs[id];
-    var assets=Shared[id];
-    if(assets==null||!assets.Valid(shader)) {
-     var next=Build(design,shader);
-     if(assets!=null){assets.Retired=true;if(assets.Users==0)assets.Dispose();}
-     Shared[id]=assets=next;
-    }
     go=new GameObject(Marker){layer=prop.layer};
     go.SetActive(false);
     var root=go.transform;root.SetParent(prop.transform,false);
@@ -113,27 +127,17 @@ namespace MaryBladeForge {
     var self=go.AddComponent<BladeTassel>();self.carrier=renderer;self.style=design;
     self.Piece("Eyelet and knot",assets.Eye);
     for(int i=0;i<self.links.Length;i++)self.links[i]=self.Piece("Braided link "+i,assets.Link);
-    self.fringe=self.Piece("Beaded tie",assets.Beads);
-    var tails=self.Piece("Silk split ends",assets.Fringe);
-    tails.SetParent(self.fringe,false);
+    self.fringe=self.Piece("Beaded tie and fringe",assets.Beads);
     self.Rest();
     self.enabled=mobile;
     if(existing){existing.name=Marker+" old";existing.gameObject.SetActive(false);UnityEngine.Object.Destroy(existing.gameObject);}
-    self.art=assets;assets.Users++;
+    self.art=assets;
     go.SetActive(true);
-    Failures[id]=0;RetryAt[id]=0;
     return self;
-   }catch(Exception ex){
+   }catch{
     if(go){go.name=Marker+" incomplete";go.SetActive(false);UnityEngine.Object.Destroy(go);}
-    int n=++Failures[id];
-    RetryAt[id]=Time.realtimeSinceStartup+(n==1?2f:n==2?5f:15f);
-    if(n==1||n==4)Debug.LogWarning("[MaryBladeForge] Optional tassel "+id+" attempt "+n+" failed: "+ex.Message);
-    return null;
+    throw; // Cool down this individual binding, never another clone of the same knife.
    }
-  }
-  void OnDestroy(){
-   if(art!=null&&--art.Users==0&&art.Retired)art.Dispose();
-   art=null;
   }
   Transform Piece(string label,Part part){
    var go=new GameObject(label){layer=gameObject.layer};
@@ -156,6 +160,13 @@ namespace MaryBladeForge {
   }
   void OnDisable(){ready=false;}
   void LateUpdate(){
+   try {Animate();}
+   catch(Exception e){
+    broken=true;enabled=false;
+    Debug.LogWarning("[MaryBladeForge] Rebuilding damaged tassel. "+e.Message);
+   }
+  }
+  void Animate(){
    if(style==null)return;
    if(!carrier||!carrier.isVisible){ready=false;return;}
    if(!ready)Rest();
@@ -189,13 +200,49 @@ namespace MaryBladeForge {
     return m;
    }catch{UnityEngine.Object.Destroy(m);throw;}
   }
-  static Art Build(Design d,Shader shader) {
-   var r=new Art();
+  static Texture2D Palette(string name,bool linear,Color32[] values) {
+   var tex=new Texture2D(4,1,TextureFormat.RGBA32,false,linear);
    try {
+    tex.name=name;tex.filterMode=FilterMode.Point;tex.wrapMode=TextureWrapMode.Clamp;
+    tex.SetPixelData<Color32>(values,0,0);
+    tex.Apply(false,true);
+    return tex;
+   }catch{UnityEngine.Object.Destroy(tex);throw;}
+  }
+  static Color32 Tint(int rgb)=>new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255);
+  static Color32 Properties(float metal,float gloss)=>new Color32((byte)(255*metal+.5f),0,0,(byte)(255*gloss+.5f));
+  static void PaintParts(Design d,Shader shader,Art r) {
+   bool urp=shader.name=="Universal Render Pipeline/Lit";
+   if(!urp&&shader.name!="Standard") {
+    // Fallback shaders lack metallic textures. Preserve the original flat colours.
+    r.Paint=new Material[4];
     r.Paint[0]=Paint(shader,d.Name+" cord",d.Thread,.03f,.37f);
     r.Paint[1]=Paint(shader,d.Name+" contrasting weave",d.Accent,.07f,.46f);
     r.Paint[2]=Paint(shader,d.Name+" clasp",d.Metal,.82f,.50f);
     r.Paint[3]=Paint(shader,d.Name+" bead",d.Bead,.17f,.62f);
+    return;
+   }
+   // One tiny point-sampled texture pair. Vertices on each flat face all use
+   // the same texel centre, preserving the four colours and material finishes.
+   r.Paint=new Material[1];
+   var material=r.Paint[0]=Paint(shader,d.Name,0xFFFFFF,1,1);
+   r.BaseSlot=urp?"_BaseMap":"_MainTex";
+   r.Tint=Palette(d.Name+" albedo",false,new[]{Tint(d.Thread),Tint(d.Accent),Tint(d.Metal),Tint(d.Bead)});
+   r.Finish=Palette(d.Name+" metal/gloss",true,new[]{Properties(.03f,.37f),Properties(.07f,.46f),Properties(.82f,.50f),Properties(.17f,.62f)});
+   material.SetTexture(r.BaseSlot,r.Tint);
+   material.SetTexture("_MetallicGlossMap",r.Finish);
+   if(urp){
+    if(material.HasProperty("_WorkflowMode"))material.SetFloat("_WorkflowMode",1f);
+    material.EnableKeyword("_METALLICSPECGLOSSMAP");
+   }else{
+    if(material.HasProperty("_GlossMapScale"))material.SetFloat("_GlossMapScale",1f);
+    material.EnableKeyword("_METALLICGLOSSMAP");
+   }
+  }
+  static Art Build(Design d,Shader shader) {
+   var r=new Art();
+   try {
+    PaintParts(d,shader,r);
     var m=new SmallMesh();
     // The clasp enters the handle by .008. The top of the ring runs through
     // the clasp axis, and the bottom passes through the body of the knot.
@@ -214,15 +261,14 @@ namespace MaryBladeForge {
      m.Drop(.015f,-.010f,.002f,.0038f,.021f,6,1,3);
      m.Drop(-.015f,-.010f,-.002f,.0038f,.015f,6,1,3);
     }
-    r.Beads=m.Finish(d.Name+" pendant",r.Paint);
-    m=new SmallMesh();
+    // The pendant and tails share a transform and never move independently.
     for(int i=0;i<d.Tails;i++){
      float a=i*2.3999632f;
      float q=.0065f+(i%3)*.003f;
      float l=d.Fringe*(.67f+(i%4)*.105f);
      m.Drop(Mathf.Cos(a)*q,-.024f-l*.46f,Mathf.Sin(a)*q,.0028f+(i%2)*.0012f,l,5,i%3==0?1:0,i%3==0?1:0);
     }
-    r.Fringe=m.Finish(d.Name+" silk fringe",r.Paint);
+    r.Beads=m.Finish(d.Name+" pendant and silk fringe",r.Paint);
     if(!r.Valid(shader))throw new InvalidOperationException("Incomplete tassel geometry or materials.");
     return r;
    }catch{r.Dispose();throw;}
@@ -270,13 +316,25 @@ namespace MaryBladeForge {
    internal Part Finish(string name,Material[] paint){
     var m=new Mesh{name=name};
     try {
-     int count=0;
-     foreach(var group in tri)if(group.Count!=0)count++;
-     var used=new Material[count];
-     m.SetVertices(v);m.subMeshCount=count;
-     int slot=0;
-     for(int i=0;i<tri.Length;i++)if(tri[i].Count!=0){
-      used[slot]=paint[i];m.SetTriangles(tri[i],slot++,false);
+     m.SetVertices(v);
+     Material[] used=paint;
+     if(paint.Length==1){
+      var uv=new Vector2[v.Count];
+      var all=new List<int>();
+      for(int i=0;i<tri.Length;i++){
+       var centre=new Vector2((i+.5f)/4f,.5f);
+       foreach(int index in tri[i])uv[index]=centre;
+       all.AddRange(tri[i]);
+      }
+      m.uv=uv;m.subMeshCount=1;m.SetTriangles(all,0,false);
+     }else{
+      int count=0;
+      foreach(var group in tri)if(group.Count!=0)count++;
+      used=new Material[count];m.subMeshCount=count;
+      int slot=0;
+      for(int i=0;i<tri.Length;i++)if(tri[i].Count!=0){
+       used[slot]=paint[i];m.SetTriangles(tri[i],slot++,false);
+      }
      }
      m.RecalculateNormals();m.RecalculateBounds();m.UploadMeshData(true);
      return new Part{Shape=m,Paint=used};

@@ -15,13 +15,15 @@ namespace MaryBladeForge {
   [SerializeField] internal MeshFilter Filter;
   [SerializeField] internal Transform Mount;
   [SerializeField] internal BladeTassel Tassel;
-  internal int Revision, MountFailures;
+  internal int Revision;
+  internal VisualRetry MountRetry, MotionRetry, TasselRetry;
   void OnEnable(){
    SeaxAppearance.Activate(this);
    InvokeRepeating(nameof(Check),2f,2f);
   }
   void Check(){SeaxAppearance.Refresh(this,false);}
   void OnDisable(){CancelInvoke(nameof(Check));SeaxAppearance.Deactivate(this);}
+  void OnDestroy(){SeaxAppearance.Deactivate(this);}
  }
 
  // Decorate only the already-cloned visual. Leave the prefab, generated hand
@@ -85,8 +87,10 @@ namespace MaryBladeForge {
    internal Vector3 Support;
    internal SeaxAsset.Surface[] Finishes;
    internal Skin Surface;
-   internal int Failures, Revision;
-   internal float CheckAt, RetryAt;
+   internal int Revision;
+   internal float CheckAt;
+   internal VisualRetry Retry;
+   internal VisualLifetime Lifetime;
    internal bool Healthy, Warned;
    internal Profile(string id,string file,string marker,float size,int style) {
     Id=id;File=file;Marker=marker;Mount=marker+"Mount";Size=size;Style=style;
@@ -117,7 +121,36 @@ namespace MaryBladeForge {
     new Harmony("aa1246.MaryBladeForge.SeaxAppearance").Patch(target,
       postfix:new HarmonyMethod(typeof(SeaxAppearance),nameof(DecorateHeldModel)){priority=Priority.Last});
     active=true;
+    ModEvents.GameUpdate.RegisterHandler(Trim);
+    ModEvents.GameShutdown.RegisterHandler(Shutdown);
    }catch(Exception e){Debug.LogError("[MaryBladeForge] Could not install visual hook: "+e.Message);}
+  }
+  static float trimAt;
+  static void Trim(ref ModEvents.SGameUpdateData _) {
+   float now=Time.realtimeSinceStartup;
+   if(now<trimAt)return;
+   trimAt=now+10f;
+   Active.RemoveWhere(view=>!view);
+   int activeStyles=0;
+   foreach(var view in Active)
+    if((uint)view.Style<(uint)Profiles.Length)activeStyles|=1<<view.Style;
+   bool any=false;
+   foreach(var p in Profiles) {
+    if(p.Lifetime.Expired(now,(activeStyles&(1<<p.Style))!=0))Release(p);
+    any|=p.Model!=null;
+   }
+   if(!any)channelBuffer=null;
+  }
+  static void Shutdown(ref ModEvents.SGameShutdownData _) {
+   foreach(var p in Profiles)Release(p);
+   Active.Clear();MaterialCheck.Clear();channelBuffer=null;trimAt=0;
+  }
+  static void Release(Profile p) {
+   p.Surface?.Dispose();p.Surface=null;
+   if(p.Model)Object.Destroy(p.Model);
+   p.Model=null;p.Finishes=null;p.Healthy=p.Warned=false;
+   p.CheckAt=0;p.Retry=default;p.Lifetime=default;
+   BladeTassel.Release(p.Style);
   }
   static void Warn(Profile profile,string reason) {
    if(profile.Warned)return;profile.Warned=true;
@@ -149,14 +182,16 @@ namespace MaryBladeForge {
      Object.Destroy(view.Mount.gameObject);
      view.Mount=null;view.Art=null;view.Filter=null;view.Tassel=null;
     }
-    view.Style=id;view.Purpose=_purpose;view.MountFailures=0;
+    if(view.Style!=id)view.MountRetry=view.MotionRetry=view.TasselRetry=default;
+    view.Style=id;view.Purpose=_purpose;
     Refresh(view,true);
    }catch(Exception e){SuppressStockItemVisual(_instance);Warn(profile,e.Message);}
   }
   internal static void Refresh(SeaxVisualBinding view,bool force) {
-   if((uint)view.Style>=(uint)Profiles.Length||!view.Stock||view.MountFailures>=4)return;
+   if((uint)view.Style>=(uint)Profiles.Length||!view.Stock||!view.MountRetry.Ready(Time.realtimeSinceStartup))return;
    var p=Profiles[view.Style];
    try {
+    p.Lifetime.Used(Time.realtimeSinceStartup);
     view.Stock.forceRenderingOff=true;
     if(!EnsureAssets(p,force)) {
      if(view.Mount)view.Mount.gameObject.SetActive(false);
@@ -165,22 +200,37 @@ namespace MaryBladeForge {
     bool mobile=view.Purpose==BlockShape.MeshPurpose.Hold;
     if(!view.Mount||!view.Filter||!view.Art) {
      if(!Mount(view,p)) {
-      view.MountFailures=4;
+      view.MountRetry.Fail(Time.realtimeSinceStartup);
       Warn(p,"Native grip could not be fitted. Collider retained.");
       return;
      }
      force=true;
     }
     if(force||view.Revision!=p.Revision||!Bound(view,p))BindSurface(view,p);
-    if(mobile&&force)SeaxHeldMotion.Bind(view.gameObject,view.Art.gameObject);
-    if(force||!view.Tassel||!view.Tassel.Current(p.Style,p.Surface.Shader))
-     view.Tassel=BladeTassel.Add(view.Art.gameObject,view.Art,p.Style,p.Surface.Shader,p.Support,mobile);
     if(!view.Mount.gameObject.activeSelf)view.Mount.gameObject.SetActive(true);
-    view.MountFailures=0;
+    view.MountRetry=default;
+    // Neither optional decoration can suppress the blade or block the other.
+    float now=Time.realtimeSinceStartup;
+    if(mobile&&view.MotionRetry.Ready(now)) {
+     try {
+      var held=view.GetComponent<SeaxHeldMotion>();
+      if(force||!held||!held.Player)SeaxHeldMotion.Bind(view.gameObject,view.Art.gameObject);
+      view.MotionRetry=default;
+     }catch(Exception e){if(view.MotionRetry.Fail(now))SeaxMotion.Report(e);}
+    }
+    if(view.TasselRetry.Ready(now)) {
+     try {
+      if(force||!view.Tassel||!view.Tassel.Current(p.Style,p.Surface.Shader))
+       view.Tassel=BladeTassel.Add(view.Art.gameObject,view.Art,p.Style,p.Surface.Shader,p.Support,mobile);
+      view.TasselRetry=default;
+     }catch(Exception e){
+      if(view.TasselRetry.Fail(now))Debug.LogWarning("[MaryBladeForge] Tassel binding will retry. "+e.Message);
+     }
+    }
     if(p.Seen.Add(view.Purpose))Debug.Log("[MaryBladeForge] custom visual mounted item="+p.Id+" purpose="+view.Purpose+
       " materials="+p.Surface.Materials.Length+" textures="+(p.Surface.Maps?.Length??0)+" shader="+p.Surface.Shader.name);
    }catch(Exception e){
-    view.MountFailures++;
+    view.MountRetry.Fail(Time.realtimeSinceStartup);
     if(view.Mount)view.Mount.gameObject.SetActive(false);
     Warn(p,e.Message);
    }
@@ -188,11 +238,12 @@ namespace MaryBladeForge {
   static bool Bound(SeaxVisualBinding view,Profile p) {
    if(view.Art.forceRenderingOff||view.Filter.sharedMesh!=p.Model)return false;
    MaterialCheck.Clear();
-   view.Art.GetSharedMaterials(MaterialCheck);
-   bool ok=MaterialCheck.Count==SurfaceCount;
-   for(int i=0;ok&&i<SurfaceCount;i++)ok=MaterialCheck[i]==p.Surface.Materials[i];
-   MaterialCheck.Clear();
-   return ok;
+   try {
+    view.Art.GetSharedMaterials(MaterialCheck);
+    if(MaterialCheck.Count!=SurfaceCount)return false;
+    for(int i=0;i<SurfaceCount;i++)if(MaterialCheck[i]!=p.Surface.Materials[i])return false;
+    return true;
+   }finally{MaterialCheck.Clear();}
   }
   static void BindSurface(SeaxVisualBinding view,Profile p) {
    view.Filter.sharedMesh=p.Model;
@@ -205,9 +256,13 @@ namespace MaryBladeForge {
    p.Surface=next;p.Revision++;p.Healthy=true;
    // Move all visible instances before releasing any resources shared by them.
    // Disabled instances are rebound synchronously in OnEnable.
-   foreach(var view in Active)
-    if(view&&view.Style==p.Style&&view.Filter&&view.Art)BindSurface(view,p);
-   old?.Dispose();
+   try {
+    foreach(var view in Active) {
+     if(!view||view.Style!=p.Style||!view.Filter||!view.Art)continue;
+     try {BindSurface(view,p);}
+     catch(Exception e){Warn(p,e.Message);} // A stale clone can rebind on its next check.
+    }
+   }finally{old?.Dispose();}
   }
   static bool Mount(SeaxVisualBinding view,Profile p) {
    var stock=view.Stock;
@@ -300,10 +355,8 @@ namespace MaryBladeForge {
    }catch{Object.Destroy(model);throw;}
   }
   static void Retry(Profile p,Exception error,bool solid) {
-   int n=++p.Failures;
-   p.RetryAt=Time.realtimeSinceStartup+(n==1?2f:n==2?5f:15f);
-   if(n==1||n==4)Debug.LogWarning("[MaryBladeForge] "+p.Id+" attempt "+n+"/4: "+error.Message+
-    (solid?" Using solid custom surfaces.":" Custom model pending.")+(n==4?" Retry limit reached.":""));
+   if(p.Retry.Fail(Time.realtimeSinceStartup))Debug.LogWarning("[MaryBladeForge] "+p.Id+" will retry. "+error.Message+
+    (solid?" Using solid custom surfaces.":" Custom model pending."));
   }
   static bool EnsureAssets(Profile p,bool force) {
    float now=Time.realtimeSinceStartup;
@@ -313,10 +366,10 @@ namespace MaryBladeForge {
    }
    if(!valid&&p.Healthy) {
     // A previously good Unity object was unloaded. Start one new retry cycle.
-    p.Healthy=false;p.Failures=0;p.RetryAt=0;
+    p.Healthy=false;p.Retry=default;
    }
    if(valid&&p.Surface.Maps!=null)return true;
-   if(p.Failures>=4||now<p.RetryAt)return valid;
+   if(!p.Retry.Ready(now))return valid;
    try {
     if(!p.Model)BuildMesh(p);
     bool srp=UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline!=null;
@@ -335,8 +388,8 @@ namespace MaryBladeForge {
      return true;
     }
     Publish(p,next);
-    if(p.Failures!=0)Debug.Log("[MaryBladeForge] Restored textured custom model "+p.Id);
-    p.Failures=0;p.RetryAt=0;p.CheckAt=now+1.5f;
+    if(p.Retry.Pending)Debug.Log("[MaryBladeForge] Restored textured custom model "+p.Id);
+    p.Retry=default;p.CheckAt=now+1.5f;
     return true;
    }catch(Exception error){Retry(p,error,valid);return valid;}
   }

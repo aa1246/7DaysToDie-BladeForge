@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
@@ -13,7 +12,9 @@ namespace BladeForgeButcherResearch
         internal const string RemoteRules="buffMaryBladeButcherComboRemoteV2";
         const string Id="aa1246.mary.bladeforge.butcher.v07";
         const string SlotHookId="aa1246.mary.bladeforge.butcher.v07.slot";
-        static readonly Stopwatch time=Stopwatch.StartNew();
+        // Combat follows the same scaled clock as volume I. Host packet
+        // freshness checks are intentionally kept on their real-time clock.
+        internal static long CombatMs=>(long)(UnityEngine.Time.timeAsDouble*1000d);
         static readonly ConditionalWeakTable<EntityPlayerLocal,Session> sessions=new();
         internal static bool Enabled{get;private set;}
         internal static bool SlotHookEnabled{get;private set;}
@@ -177,7 +178,7 @@ namespace BladeForgeButcherResearch
             if(!ButcherBloodBreath.IsLocal(player)&&!ButcherBloodBreath.IsComboGuest(player)||!Take(player,action,out var s))return null;
             if(zombie==null||Identify(src?.AttackingItem,s.Weapon.Slot)!=s.Weapon||float.IsNaN(originalBase)||float.IsInfinity(originalBase)||
                 originalBase<1||originalBase>=int.MaxValue){s.Rules.Broken();return null;}
-            long now=time.ElapsedMilliseconds;
+            long now=CombatMs;
             return s.Rules.Begin(zombie,s.Weapon,s.Swing,now,s.Heavy,incoming,(int)originalBase,out int extra)?
                 new Ticket{Rules=s.Rules,Heavy=s.Heavy,At=now,Extra=extra,SlotRevision=s.Rules.SlotRevision}:null;
         }

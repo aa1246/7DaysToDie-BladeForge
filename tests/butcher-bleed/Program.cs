@@ -73,4 +73,13 @@ foreach(int interval in new[]{2000,2500,2501,2600})
     C(rules.Tick(8,3,true)==(interval<=2500?14:8));
     C(rules.Tick(8,3,true)==8);
 }
+// Wall-clock packet age and the gameplay interval are deliberately independent.
+var paused=new ButcherBleedRules();
+pair.Set(key,1000,12,w,p,z,episode,250);
+C(pair.Take(key,1300,12,w,p,z,episode,out long start)&&start==250);paused.Hit(start);
+pair.Set(key,9000,12,w,p,z,episode,2750);
+C(pair.Take(key,9600,12,w,p,z,episode,out long end)&&end==2750);paused.Hit(end);
+C(paused.Tick(8,1,true)==10);
+pair.Set(key,10000,12,w,p,z,episode,2750);
+C(!Take(key,10901));
 Console.WriteLine($"{n-localChecks} remote original-hit confirmation checks passed.");

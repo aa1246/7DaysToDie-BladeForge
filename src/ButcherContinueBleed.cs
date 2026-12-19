@@ -132,7 +132,7 @@ namespace BladeForgeButcherResearch
             if(c==null||!confirmed||!InWorld(c.Mob)||!lanes.TryGetValue(c.Mob,out var row)||
                 !ReferenceEquals(c.Owner,row.Owner)||!ReferenceEquals(c.Before,row.Current)||
                 !ReferenceEquals(c.Before,Active(c.Mob)))return;
-            row.Rules.Hit(clock.ElapsedMilliseconds);
+            row.Rules.Hit(ButcherCombo.CombatMs);
         }
         sealed record Pair(World World,ClientInfo Sender,EntityPlayer Owner,EntityZombie Target,BuffValue Buff,
             DamageSource Source,int Health,long TickSerial,ButcherBleedConfirmation.Hit Hit);
@@ -157,7 +157,7 @@ namespace BladeForgeButcherResearch
         {
             if(proof is not Pair f||!InWorld(f.Target)||f.Target.Health>=f.Health||
                 !ReferenceEquals(f.Target.RecordedDamage.Source,f.Source)||!ReferenceEquals(f.Buff,Active(f.Target)))return;
-            pending.GetValue(f.Sender,_=>new ButcherBleedConfirmation()).Set(f.Hit,clock.ElapsedMilliseconds,f.TickSerial,f.World,f.Owner,f.Target,f.Buff);
+            pending.GetValue(f.Sender,_=>new ButcherBleedConfirmation()).Set(f.Hit,clock.ElapsedMilliseconds,f.TickSerial,f.World,f.Owner,f.Target,f.Buff,ButcherCombo.CombatMs);
         }
         internal static void Report(EntityPlayerLocal p,EntityZombie z,DamageSource source)
         {
