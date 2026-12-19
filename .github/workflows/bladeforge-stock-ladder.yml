@@ -1,0 +1,28 @@
+name: Check the pinned V3.5.0 knife progression and loot tables
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/blade-progression-v1010]
+    paths: ['tests/stock_blade_ladder.py', '.github/workflows/bladeforge-stock-ladder.yml']
+permissions:
+  contents: read
+jobs:
+  balance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Inspect the stock curves without starting the game
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP"
+          mkdir -p "$d/depot" "$d/steam"
+          curl -fLsS --retry 3 --max-time 100 https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-linux-x64.zip -o "$d/cli.zip"
+          echo "a999dec66b4850fc961bd50366696d23c2d0fad7b18790e6a5647b2f19097a53  $d/cli.zip" | sha256sum -c
+          unzip -oq "$d/cli.zip" -d "$d/depot"
+          printf '%s\n' 'Data/Config/items.xml' 'Data/Config/recipes.xml' 'Data/Config/progression.xml' 'Data/Config/Localization.csv' 'Data/Config/loot.xml' > "$d/files.txt"
+          HOME="$d/steam" XDG_DATA_HOME="$d/steam" "$d/depot/DepotDownloader" -app 294420 -depot 294421 -manifest 8207512558601358294 -branch v3.5.0 -os windows -dir "$d/refs" -filelist "$d/files.txt" -max-downloads 4 -validate
+          echo "03469ffa5aed953a95d1e78a2fa12b60f7ed624ba435184d7831d3aacd349deb  $d/refs/Data/Config/loot.xml" | sha256sum -c
+          python3 tests/stock_blade_ladder.py "$d/refs/Data/Config"
