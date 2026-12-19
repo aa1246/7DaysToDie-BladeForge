@@ -79,7 +79,7 @@ class Relic(Mesh):
                 def pt(l,k):return (*pos(l,k),k/n,l/(len(rows)-1))
                 def norm(l,k):
                     n=unit(cross(sub(pos(l,k+1),pos(l,k-1)),sub(pos(j+1,k),pos(j,k))))
-                    return tuple(-x for x in n) if axis==1 else n
+                    return tuple(-x for x in n) if (axis==1) != (rows[0][0]>rows[-1][0]) else n
                 order=[(j,i),(j,i+1),(j+1,i+1),(j+1,i)];norms=[norm(*o) for o in order]
                 self.quad(slot,*(pt(*o) for o in order),norm(j,i+.5),norms)
         for j,sign in ((0,-1),(len(rows)-1,1)):
@@ -106,9 +106,9 @@ class Relic(Mesh):
 def make(k):
     m=Relic(k);bot,top=SIZES[k];g=(-.018,-.014,.017,.006,.018,.042,.042,.047,.059)[k]
     rng=random.Random(9100+k);profile=PROFILES[k]
-    ticks=set([t[0] for t in profile]+[j/31 for j in range(32)])
+    ticks=set([t[0] for t in profile]+[j/31 for j in range(32) if k!=7 or not .125<j/31<.64])
     if k==7:
-        for i in range(10):ticks.update(.124+.052*(i+x) for x in (0,.16,.24,.39,.97))
+        for i in range(10):ticks.update(.124+.052*(i+x) for x in (.16,.24,.97))
     chips=[]
     for i in range((3,1,5,2,3,1,2,5,6)[k]):
         t=.18+.58*(i+.5+rng.uniform(-.2,.2))/(3,1,5,2,3,1,2,5,6)[k];r=rng.uniform(.0025,.007)
