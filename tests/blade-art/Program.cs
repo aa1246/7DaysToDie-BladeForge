@@ -42,15 +42,19 @@ for(int k=0;k<work.Length;k++)
         // Finish maps are allowed to agree on surfaces with the same physical settings.
         finishes.Add(Convert.ToHexString(SHA256.HashData(finish)));
     }
-    if(k<6)foreach(var heavy in new[]{false,true})
+    foreach(var heavy in new[]{false,true})
     {
-        double duration=SeaxPose.Duration(heavy,k==1,k==2,k==3,k==4,k==5);
+        double duration=SeaxPose.Duration(heavy,k);
         string marker="";
-        for(int j=0;j<=100;j++)
+        for(int j=0;j<=1000;j++)
         {
-            var key=SeaxPose.Evaluate(heavy,j*duration/100,k==1,k==2,k==3,k==4,k==5);
+            var key=SeaxPose.Evaluate(heavy,j*duration/1000,k);
+            if(k<6) {
+                var legacy=SeaxPose.Evaluate(heavy,j*duration/1000,k==1,k==2,k==3,k==4,k==5);
+                Check(legacy.Roll==key.Roll && legacy.Tilt==key.Tilt);
+            }
             Check(Math.Abs(key.Roll)<7&&Math.Abs(key.Tilt)<3);
-            if(j==0||j==100)Check(Math.Abs(key.Roll)+Math.Abs(key.Tilt)<.0000001);
+            if(j==0||j==1000)Check(Math.Abs(key.Roll)+Math.Abs(key.Tilt)<.0000001);
             marker+=key.Roll.ToString("f3",System.Globalization.CultureInfo.InvariantCulture)+",";
         }
         Check(poses.Add(marker));
@@ -65,5 +69,5 @@ for(int k=0;k<work.Length;k++)
         catch(InvalidDataException){n++;}
     }
 }
-Check(models.Count==9&&geometry.Count==9&&textures.Count==72&&poses.Count==12&&normals.Count==72&&finishes.Count>=60);
-Console.WriteLine($"{n} offline art assertions: nine distinct meshes, 72 original albedo and normal maps with separate finish maps, twelve preexisting light/heavy pose curves. Unity was not started.");
+Check(models.Count==9&&geometry.Count==9&&textures.Count==72&&poses.Count==18&&normals.Count==72&&finishes.Count>=60);
+Console.WriteLine($"{n} offline art assertions: nine distinct meshes, legacy generator regression, eighteen light/heavy pose curves. Unity was not started.");

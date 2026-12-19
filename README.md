@@ -2,7 +2,9 @@
 
 在砍刀之后继续往上打。在工作台用「刀系零件」和锻钢等材料制作进阶刀：从萨克斯刀到唐风横刀，再试试善于伏击的弧背猎刀、距离更长的锯背长刀，或者重击最狠的宽刃斩刀。
 
-[九把刀的新轮廓与材质预览](https://github.com/aa1246/7DaysToDie-BladeForge/blob/master/docs/九刀定型预览.jpg)（实际游戏资源的离线渲染）
+[末世遗珍 · 九把刀全览](https://github.com/aa1246/7DaysToDie-BladeForge/blob/v1.0.7/docs/Relics.jpg) · [鲍伊刀、横刀和斩刀近景](https://github.com/aa1246/7DaysToDie-BladeForge/blob/v1.0.7/docs/RelicsDetail.jpg)
+
+九把刀各有不同的轮廓、护手和旧化纹样。刀脊的磨损、刃口的细小缺口和握柄的缠带，都在武器模型与材质上。预览为离线光照渲染，游戏中的手部、动态刀穗及环境光照以实际画面为准。
 
 手持时九把刀各有不同的刀穗。移动或挥刀时会滞后摆动，停下后自然落回。刀穗是客户端装饰，不改变攻击或碰撞。
 

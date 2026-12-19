@@ -39,6 +39,7 @@ for name in ('Arcback','Sawback','Broadcleaver'):
     client_entries.add(f'BladeForge/Resources/{name}.mse')
     client_entries.add(f'BladeForge/UIAtlases/ItemIconAtlas/maryBlade{name}.png')
 client_entries.add("BladeForge/UIAtlases/ItemIconAtlas/maryBladeParts.png")
+client_entries.update({p[:-4]+'.rgba' for p in client_entries if p.endswith('.mse')})
 assert set(module_paths)==client_entries
 server_entries={n for n in client_entries if n.startswith('BladeForge/Config/') or n in ('BladeForge/ModInfo.xml','BladeForge/BladeForge.dll')}
 validate_book_loot(module_paths['BladeForge/Config/loot.xml'])
