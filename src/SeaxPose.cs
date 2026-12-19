@@ -66,15 +66,61 @@ namespace MaryBladeForge
             new Key(.64, 2.6, -.5), new Key(.78, 3.3, -.9), new Key(1, 0, 0)
         };
 
+        // Arcback rolls through the cut and sweeps back past neutral.
+        private static readonly Key[] ArcbackLight = {
+            new Key(0, 0, 0), new Key(.16, -1.6, .8), new Key(.41, 4.0, -1.5),
+            new Key(.63, 2.4, -.4), new Key(.84, -.35, .2), new Key(1, 0, 0)
+        };
+        private static readonly Key[] ArcbackHeavy = {
+            new Key(0, 0, 0), new Key(.32, -4.3, 1.7), new Key(.55, 6.0, -2.3),
+            new Key(.71, 4.2, -1.1), new Key(.90, -.6, .25), new Key(1, 0, 0)
+        };
+
+        // Sawback has a short, distinct pull on the return stroke.
+        private static readonly Key[] SawbackLight = {
+            new Key(0, 0, 0), new Key(.22, -2.1, 1.2), new Key(.43, 3.5, -1.7),
+            new Key(.62, -.95, .55), new Key(.78, .7, -.2), new Key(1, 0, 0)
+        };
+        private static readonly Key[] SawbackHeavy = {
+            new Key(0, 0, 0), new Key(.34, -4.6, 2.3), new Key(.56, 5.5, -2.7),
+            new Key(.73, -1.8, .9), new Key(.86, .8, -.35), new Key(1, 0, 0)
+        };
+
+        // Broadcleaver settles briefly at the bottom of a late, heavier chop.
+        private static readonly Key[] BroadcleaverLight = {
+            new Key(0, 0, 0), new Key(.30, -2.9, 1.4), new Key(.54, 4.8, -1.9),
+            new Key(.68, 4.2, -1.7), new Key(.86, 1.0, -.25), new Key(1, 0, 0)
+        };
+        private static readonly Key[] BroadcleaverHeavy = {
+            new Key(0, 0, 0), new Key(.45, -5.6, 2.5), new Key(.66, 6.8, -2.8),
+            new Key(.75, 6.1, -2.3), new Key(.90, 1.5, -.4), new Key(1, 0, 0)
+        };
+
+        // Indexed by SeaxAppearance.Profile.Style. Preserve the original six
+        // durations and the precedence of the optional flags in the old API.
+        private static readonly Key[][] LightKeys = { Light, TantoLight, ClearingLight, BowieLight, KukriLight, TangLight, ArcbackLight, SawbackLight, BroadcleaverLight };
+        private static readonly Key[][] HeavyKeys = { Heavy, TantoHeavy, ClearingHeavy, BowieHeavy, KukriHeavy, TangHeavy, ArcbackHeavy, SawbackHeavy, BroadcleaverHeavy };
+        private static readonly double[] LightSeconds = { .29, .22, .34, .31, .39, .36, .33, .37, .42 };
+        private static readonly double[] HeavySeconds = { .54, .43, .65, .57, .72, .63, .61, .69, .76 };
+
+        internal static int Style(bool tanto, bool clearing, bool bowie, bool kukri, bool tang)
+            => tang ? 5 : kukri ? 4 : bowie ? 3 : clearing ? 2 : tanto ? 1 : 0;
+
         internal static double Duration(bool heavy, bool tanto = false, bool clearing = false, bool bowie = false, bool kukri = false, bool tang = false)
-            => tang ? (heavy ? .63 : .36) : kukri ? (heavy ? .72 : .39) : bowie ? (heavy ? .57 : .31) : clearing ? (heavy ? .65 : .34) : tanto ? (heavy ? .43 : .22) : (heavy ? .54 : .29);
+            => Duration(heavy, Style(tanto, clearing, bowie, kukri, tang));
+
+        internal static double Duration(bool heavy, int style)
+            => (heavy ? HeavySeconds : LightSeconds)[style];
 
         internal static Key Evaluate(bool heavy, double elapsedSeconds, bool tanto = false, bool clearing = false, bool bowie = false, bool kukri = false, bool tang = false)
+            => Evaluate(heavy, elapsedSeconds, Style(tanto, clearing, bowie, kukri, tang));
+
+        internal static Key Evaluate(bool heavy, double elapsedSeconds, int style)
         {
             if (elapsedSeconds <= 0 || double.IsNaN(elapsedSeconds)) return new Key(0, 0, 0);
-            double t = elapsedSeconds / Duration(heavy, tanto, clearing, bowie, kukri, tang);
+            double t = elapsedSeconds / Duration(heavy, style);
             if (t >= 1) return new Key(1, 0, 0);
-            var keys = tang ? (heavy ? TangHeavy : TangLight) : kukri ? (heavy ? KukriHeavy : KukriLight) : bowie ? (heavy ? BowieHeavy : BowieLight) : clearing ? (heavy ? ClearingHeavy : ClearingLight) : tanto ? (heavy ? TantoHeavy : TantoLight) : (heavy ? Heavy : Light);
+            var keys = (heavy ? HeavyKeys : LightKeys)[style];
             for (int i = 1; i < keys.Length; i++)
             {
                 var b = keys[i];
