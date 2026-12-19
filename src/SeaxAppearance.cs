@@ -1,11 +1,31 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using HarmonyLib;
 using UnityEngine;
+using Object=UnityEngine.Object;
 
 namespace MaryBladeForge {
- // Decoration of the already-cloned stock visual only. Do not replace the
- // prefab, game-generated hand attachment, animator, collider, or item data.
+ // Belongs to the private item clone. Inactive items perform no work, and are
+ // rebound to the current shared meshes/materials as soon as they wake up.
+ public sealed class SeaxVisualBinding : MonoBehaviour {
+  [SerializeField] internal int Style=-1;
+  [SerializeField] internal BlockShape.MeshPurpose Purpose;
+  [SerializeField] internal MeshRenderer Stock, Art;
+  [SerializeField] internal MeshFilter Filter;
+  [SerializeField] internal Transform Mount;
+  [SerializeField] internal BladeTassel Tassel;
+  internal int Revision, MountFailures;
+  void OnEnable(){
+   SeaxAppearance.Activate(this);
+   InvokeRepeating(nameof(Check),2f,2f);
+  }
+  void Check(){SeaxAppearance.Refresh(this,false);}
+  void OnDisable(){CancelInvoke(nameof(Check));SeaxAppearance.Deactivate(this);}
+ }
+
+ // Decorate only the already-cloned visual. Leave the prefab, generated hand
+ // attachment, animator, colliders and native item instance intact.
  internal static class SeaxAppearance {
   internal const string ItemName="maryBladeSeax";
   internal const string TangName="maryBladeTang";
@@ -19,16 +39,55 @@ namespace MaryBladeForge {
   internal const string TantoName="maryBladeTanto";
   internal const string Marker="MarySeaxVisual";
   internal const string TantoMarker="MaryTantoVisual";
+  const int SurfaceCount=8;
+  // Headerless RGBA32. The blade has a 512 base and two 256 detail maps.
+  // Seven smaller surfaces each use a 256 base and two 128 detail maps.
+  internal const int TextureBytes=4325376;
+  static byte[] channelBuffer;
+  static string resourceDir;
+  static readonly HashSet<SeaxVisualBinding> Active=new();
+  static readonly List<Material> MaterialCheck=new(SurfaceCount);
+
+  sealed class Skin {
+   internal readonly Material[] Materials=new Material[SurfaceCount];
+   internal readonly Texture2D[] Maps;
+   internal readonly Shader Shader;
+   internal readonly string BaseSlot;
+   internal Skin(Shader shader,bool textured) {
+    Shader=shader;
+    BaseSlot=shader.name=="Universal Render Pipeline/Lit"?"_BaseMap":"_MainTex";
+    if(textured)Maps=new Texture2D[SurfaceCount*3];
+   }
+   internal bool Valid() {
+    if(!Shader||!Shader.isSupported)return false;
+    for(int i=0;i<Materials.Length;i++) {
+     var m=Materials[i];
+     if(!m||m.shader!=Shader)return false;
+     if(Maps==null)continue;
+     int k=3*i;
+     if(!Maps[k]||!Maps[k+1]||!Maps[k+2]||m.GetTexture(BaseSlot)!=Maps[k]||
+        m.GetTexture("_BumpMap")!=Maps[k+1]||m.GetTexture("_MetallicGlossMap")!=Maps[k+2])return false;
+    }
+    return true;
+   }
+   internal void Dispose() {
+    foreach(var m in Materials)if(m)Object.Destroy(m);
+    if(Maps!=null)foreach(var t in Maps)if(t)Object.Destroy(t);
+   }
+  }
   sealed class Profile {
    internal readonly string Id, File, Marker, Mount;
    internal readonly float Size;
-   internal SeaxAsset Asset;
-   internal Mesh Model;
-   internal Material[] Materials;
-   internal Texture2D[] Textures, NormalTextures, FinishTextures;
    internal readonly int Style;
-   internal readonly System.Collections.Generic.HashSet<BlockShape.MeshPurpose> Seen=new();
-   internal bool Warned, Failed;
+   internal readonly HashSet<BlockShape.MeshPurpose> Seen=new();
+   internal Mesh Model;
+   internal float Length;
+   internal Vector3 Support;
+   internal SeaxAsset.Surface[] Finishes;
+   internal Skin Surface;
+   internal int Failures, Revision;
+   internal float CheckAt, RetryAt;
+   internal bool Healthy, Warned;
    internal Profile(string id,string file,string marker,float size,int style) {
     Id=id;File=file;Marker=marker;Mount=marker+"Mount";Size=size;Style=style;
    }
@@ -44,223 +103,303 @@ namespace MaryBladeForge {
   static readonly Profile Broadcleaver=new Profile("maryBladeBroadcleaver","Broadcleaver.mse","MaryBroadcleaverVisual",1.12f,8);
   static readonly Profile[] Profiles={Seax,Tanto,Clearing,Bowie,Kukri,Tang,Arcback,Sawback,Broadcleaver};
   static bool active;
-  static Profile FindProfile(string id) {
-   foreach(var profile in Profiles)if(string.Equals(id,profile.Id,StringComparison.Ordinal))return profile;
-   return null;
+  internal static int StyleOf(string id) {
+   foreach(var profile in Profiles)if(string.Equals(id,profile.Id,StringComparison.Ordinal))return profile.Style;
+   return -1;
   }
   internal static void Initialize(Mod owner) {
    if(GameManager.IsDedicatedServer||active||owner==null)return;
-   foreach(var profile in Profiles) {
-    try { using(var stream=File.OpenRead(Path.Combine(owner.Path,"Resources",profile.File)))profile.Asset=SeaxAsset.Read(stream); }
-    catch(Exception e) { Warn(profile,e.Message); }
-   }
    try {
+    resourceDir=Path.Combine(owner.Path,"Resources");
     var target=AccessTools.Method(typeof(ItemClass),"InitializeModel",
       new[]{typeof(GameObject),typeof(ItemValue),typeof(Transform),typeof(BlockShape.MeshPurpose)});
     if(target==null||target.ReturnType!=typeof(bool))throw new MissingMethodException("ItemClass.InitializeModel");
     new Harmony("aa1246.MaryBladeForge.SeaxAppearance").Patch(target,
       postfix:new HarmonyMethod(typeof(SeaxAppearance),nameof(DecorateHeldModel)){priority=Priority.Last});
     active=true;
-   } catch(Exception e) { foreach(var profile in Profiles)Warn(profile,e.Message); }
+   }catch(Exception e){Debug.LogError("[MaryBladeForge] Could not install visual hook: "+e.Message);}
   }
   static void Warn(Profile profile,string reason) {
    if(profile.Warned)return;profile.Warned=true;
    Debug.LogError("[MaryBladeForge] "+profile.Id+" custom visual unavailable: "+reason);
   }
+  internal static void Activate(SeaxVisualBinding view) {
+   Active.Add(view);
+   Refresh(view,true);
+  }
+  internal static void Deactivate(SeaxVisualBinding view){Active.Remove(view);}
   static void DecorateHeldModel(ItemClass __instance,GameObject _instance,BlockShape.MeshPurpose _purpose,bool __result) {
    if(!__result||!_instance||_purpose==BlockShape.MeshPurpose.SimplifiedCollisionOnly)return;
-   var profile=FindProfile(__instance?.GetItemName());
-   if(profile==null)return;
-   if(profile.Asset==null||profile.Failed){SuppressStockItemVisual(_instance);return;}
-   GameObject mount=null;MeshRenderer stock=null;
+   int id=StyleOf(__instance?.GetItemName());
+   if(id<0)return;
+   var profile=Profiles[id];
    try {
-    // Held instances may be revived or inspected again; never duplicate a marker.
-    foreach(var child in _instance.GetComponentsInChildren<Transform>(true)) {
-     if(child.name!=profile.Mount)continue;
-     var decoration=child.Find(profile.Marker);
-     if(decoration){
-      if(_purpose==BlockShape.MeshPurpose.Hold)SeaxHeldMotion.Bind(_instance,decoration.gameObject);
-      BladeTassel.Add(decoration.gameObject,decoration.GetComponent<MeshRenderer>(),profile.Style,
-       profile.Materials[0].shader,profile.Model.bounds,_purpose==BlockShape.MeshPurpose.Hold);
+    var view=_instance.GetComponent<SeaxVisualBinding>();
+    if(!view||!view.Stock) {
+     if(!FindStockVisual(_instance,out var stock)) {
+      SuppressStockItemVisual(_instance);
+      Warn(profile,"No unambiguous item mount. Native item visuals suppressed, collider retained.");
       return;
      }
+     if(!view)view=_instance.AddComponent<SeaxVisualBinding>();
+     view.Stock=stock;
     }
-    if(!FindStockVisual(_instance,profile,out stock,out var position,out var rotation,out float scale)) {
-     SuppressStockItemVisual(_instance);
-     Warn(profile,"The original item mount could not be identified; its visuals were suppressed without changing the collider.");
+    if(view.Style!=id&&view.Mount) {
+     view.Mount.gameObject.SetActive(false);
+     Object.Destroy(view.Mount.gameObject);
+     view.Mount=null;view.Art=null;view.Filter=null;view.Tassel=null;
+    }
+    view.Style=id;view.Purpose=_purpose;view.MountFailures=0;
+    Refresh(view,true);
+   }catch(Exception e){SuppressStockItemVisual(_instance);Warn(profile,e.Message);}
+  }
+  internal static void Refresh(SeaxVisualBinding view,bool force) {
+   if((uint)view.Style>=(uint)Profiles.Length||!view.Stock||view.MountFailures>=4)return;
+   var p=Profiles[view.Style];
+   try {
+    view.Stock.forceRenderingOff=true;
+    if(!EnsureAssets(p,force)) {
+     if(view.Mount)view.Mount.gameObject.SetActive(false);
      return;
     }
-    // Build shared resources before touching any stock renderers.
-    if(!EnsureAssets(profile)){SuppressStockItemVisual(_instance);return;}
-    mount=new GameObject(profile.Mount){layer=stock.gameObject.layer};
-    mount.SetActive(false);
-    mount.transform.SetParent(stock.transform,false);
-    mount.transform.SetLocalPositionAndRotation(position,rotation);
-    mount.transform.localScale=Vector3.one*(scale*profile.Size);
-    var art=new GameObject(profile.Marker){layer=stock.gameObject.layer};
-    art.transform.SetParent(mount.transform,false);
-    art.AddComponent<MeshFilter>().sharedMesh=profile.Model;
-    var render=art.AddComponent<MeshRenderer>();
-    render.sharedMaterials=profile.Materials;
-    render.shadowCastingMode=stock.shadowCastingMode;
-    render.receiveShadows=stock.receiveShadows;
-    render.sortingLayerID=stock.sortingLayerID;
-    render.sortingOrder=stock.sortingOrder;
-    if(_purpose==BlockShape.MeshPurpose.Hold)SeaxHeldMotion.Bind(_instance,art);
-    BladeTassel.Add(art,render,profile.Style,profile.Materials[0].shader,profile.Model.bounds,
-      _purpose==BlockShape.MeshPurpose.Hold);
-    mount.SetActive(true);
-    // MeshRenderer disabling can affect animator-controlled components; use
-    // only the drawing opt-out flag and leave all stock objects intact.
-    stock.forceRenderingOff=true;
-    if(profile.Seen.Add(_purpose))
-     Debug.Log("[MaryBladeForge] custom visual mounted item="+profile.Id+" purpose="+_purpose+
-       " materials="+profile.Materials.Length+" textures="+profile.Textures.Length+" shader="+profile.Materials[0].shader.name);
-
-   } catch(Exception e) {
-    if(mount) {
-     mount.SetActive(false);
-     UnityEngine.Object.Destroy(mount);
+    bool mobile=view.Purpose==BlockShape.MeshPurpose.Hold;
+    if(!view.Mount||!view.Filter||!view.Art) {
+     if(!Mount(view,p)) {
+      view.MountFailures=4;
+      Warn(p,"Native grip could not be fitted. Collider retained.");
+      return;
+     }
+     force=true;
     }
-    SuppressStockItemVisual(_instance);
-    Warn(profile,e.Message);
+    if(force||view.Revision!=p.Revision||!Bound(view,p))BindSurface(view,p);
+    if(mobile&&force)SeaxHeldMotion.Bind(view.gameObject,view.Art.gameObject);
+    if(force||!view.Tassel||!view.Tassel.Current(p.Style,p.Surface.Shader))
+     view.Tassel=BladeTassel.Add(view.Art.gameObject,view.Art,p.Style,p.Surface.Shader,p.Support,mobile);
+    if(!view.Mount.gameObject.activeSelf)view.Mount.gameObject.SetActive(true);
+    view.MountFailures=0;
+    if(p.Seen.Add(view.Purpose))Debug.Log("[MaryBladeForge] custom visual mounted item="+p.Id+" purpose="+view.Purpose+
+      " materials="+p.Surface.Materials.Length+" textures="+(p.Surface.Maps?.Length??0)+" shader="+p.Surface.Shader.name);
+   }catch(Exception e){
+    view.MountFailures++;
+    if(view.Mount)view.Mount.gameObject.SetActive(false);
+    Warn(p,e.Message);
    }
   }
-
-  static void SuppressStockItemVisual(GameObject privateItemClone)
-  {
-   // The native item clone owns these renderers; never touch its outer
-   // hands, animator, physics, or collider. In particular do not return
-   // a null item model: vanilla dropped-item code dereferences it.
-   foreach(var r in privateItemClone.GetComponentsInChildren<Renderer>(true))
-    if(r)r.forceRenderingOff=true;
+  static bool Bound(SeaxVisualBinding view,Profile p) {
+   if(view.Art.forceRenderingOff||view.Filter.sharedMesh!=p.Model)return false;
+   MaterialCheck.Clear();
+   view.Art.GetSharedMaterials(MaterialCheck);
+   bool ok=MaterialCheck.Count==SurfaceCount;
+   for(int i=0;ok&&i<SurfaceCount;i++)ok=MaterialCheck[i]==p.Surface.Materials[i];
+   MaterialCheck.Clear();
+   return ok;
   }
-
-  static bool FindStockVisual(GameObject root,Profile profile,out MeshRenderer stock,out Vector3 position,out Quaternion rotation,out float scale) {
-   stock=null;position=Vector3.zero;rotation=Quaternion.identity;scale=0;
+  static void BindSurface(SeaxVisualBinding view,Profile p) {
+   view.Filter.sharedMesh=p.Model;
+   view.Art.sharedMaterials=p.Surface.Materials;
+   view.Art.forceRenderingOff=false;
+   view.Revision=p.Revision;
+  }
+  static void Publish(Profile p,Skin next) {
+   var old=p.Surface;
+   p.Surface=next;p.Revision++;p.Healthy=true;
+   // Move all visible instances before releasing any resources shared by them.
+   // Disabled instances are rebound synchronously in OnEnable.
+   foreach(var view in Active)
+    if(view&&view.Style==p.Style&&view.Filter&&view.Art)BindSurface(view,p);
+   old?.Dispose();
+  }
+  static bool Mount(SeaxVisualBinding view,Profile p) {
+   var stock=view.Stock;
+   if(!Fit(view.gameObject,stock,p.Length,out var position,out var rotation,out var scale))return false;
+   var mount=stock.transform.Find(p.Mount);
+   if(!mount) {
+    mount=new GameObject(p.Mount){layer=stock.gameObject.layer}.transform;
+    mount.gameObject.SetActive(false);
+    mount.SetParent(stock.transform,false);
+   }
+   view.Mount=mount;
+   mount.SetLocalPositionAndRotation(position,rotation);
+   mount.localScale=Vector3.one*(scale*p.Size);
+   var art=mount.Find(p.Marker);
+   if(!art){art=new GameObject(p.Marker){layer=stock.gameObject.layer}.transform;art.SetParent(mount,false);}
+   view.Filter=art.GetComponent<MeshFilter>();
+   if(!view.Filter)view.Filter=art.gameObject.AddComponent<MeshFilter>();
+   var render=art.GetComponent<MeshRenderer>();
+   if(!render)render=art.gameObject.AddComponent<MeshRenderer>();
+   render.shadowCastingMode=stock.shadowCastingMode;
+   render.receiveShadows=stock.receiveShadows;
+   render.sortingLayerID=stock.sortingLayerID;
+   render.sortingOrder=stock.sortingOrder;
+   view.Art=render;
+   return true;
+  }
+  static void SuppressStockItemVisual(GameObject privateItemClone) {
+   foreach(var r in privateItemClone.GetComponentsInChildren<Renderer>(true))if(r)r.forceRenderingOff=true;
+  }
+  static bool FindStockVisual(GameObject root,out MeshRenderer stock) {
+   stock=null;
    if(root.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length!=0)return false;
-   Bounds bounds=default;
    foreach(var r in root.GetComponentsInChildren<MeshRenderer>(true)) {
     if(!r||!r.enabled||r.forceRenderingOff)continue;
-    // Only choose a single unambiguous native mesh. Do not turn off first-
-    // person arms, LOD variants, attachments, effects, or multi-part meshes.
     var mf=r.GetComponent<MeshFilter>();var m=mf?mf.sharedMesh:null;
     if(!m||m.vertexCount<3)continue;
     if(stock)return false;
-    stock=r;bounds=m.bounds;
+    stock=r;
    }
    if(!stock)return false;
    for(var n=stock.transform;n!=null;n=n.parent) {
     if(n.GetComponent<LODGroup>()!=null)return false;
     if(n==root.transform)break;
    }
+   return true;
+  }
+  static bool Fit(GameObject root,MeshRenderer stock,float assetLength,out Vector3 position,out Quaternion rotation,out float scale) {
+   position=Vector3.zero;rotation=Quaternion.identity;scale=0;
+   var mf=stock.GetComponent<MeshFilter>();
+   if(!mf||!mf.sharedMesh)return false;
+   var bounds=mf.sharedMesh.bounds;
    Vector3 native=stock.transform.InverseTransformPoint(root.transform.position);
    Vector3 sizes=bounds.size;
    int y=SeaxMountFit.LongestAxis(sizes.x,sizes.y,sizes.z);
    int x=SeaxMountFit.BroadAxis(y,sizes.x,sizes.y,sizes.z), z=3-x-y;
    float length=sizes[y], broad=sizes[x], depth=sizes[z];
    if(length<=0)return false;
-   if(Mathf.Abs(native[x]-bounds.center[x])>broad||Mathf.Abs(native[z]-bounds.center[z])>depth*2f)
-    return false;
+   if(Mathf.Abs(native[x]-bounds.center[x])>broad||Mathf.Abs(native[z]-bounds.center[z])>depth*2f)return false;
    var min=bounds.min;
    float pivot=(native[y]-min[y])/length;
-   if(!SeaxMountFit.Grip(length,broad,depth,pivot,profile.Asset.Length,out float fraction,out float direction,out scale))
-    return false;
-   position=bounds.center;
-   position[y]=min[y]+length*fraction;
+   if(!SeaxMountFit.Grip(length,broad,depth,pivot,assetLength,out float fraction,out float direction,out scale))return false;
+   position=bounds.center;position[y]=min[y]+length*fraction;
    Vector3 vertical=Vector3.zero,horizontal=Vector3.zero;
    vertical[y]=direction;horizontal[x]=1;
    rotation=Quaternion.LookRotation(Vector3.Cross(horizontal,vertical),vertical);
    return true;
   }
-
-  static bool EnsureAssets(Profile profile) {
-   if(profile.Model&&profile.Materials!=null&&profile.Textures!=null)return true;
-   if(profile.Failed)return false;
+  static void BuildMesh(Profile p) {
+   SeaxAsset asset;
+   using(var stream=File.OpenRead(Path.Combine(resourceDir,p.File)))asset=SeaxAsset.Read(stream);
+   var source=asset.Vertices;int count=source.Length/8;
+   var positions=new Vector3[count];var norms=new Vector3[count];var uv=new Vector2[count];
+   for(int i=0;i<count;i++) {
+    int j=i*8;
+    positions[i]=new Vector3(source[j],source[j+1],source[j+2]);
+    norms[i]=new Vector3(source[j+3],source[j+4],source[j+5]);
+    uv[i]=new Vector2(source[j+6],source[j+7]);
+   }
+   var model=new Mesh{name="Mary BladeForge – "+p.Id};
    try {
-    var shader=Shader.Find("Standard");
-    if(!shader||!shader.isSupported)shader=Shader.Find("Universal Render Pipeline/Lit");
-    if(!shader||!shader.isSupported)throw new InvalidOperationException("No compatible held-item shader.");
-    var source=profile.Asset.Vertices;int count=source.Length/8;
-    var p=new Vector3[count];var norms=new Vector3[count];var uv=new Vector2[count];
-    for(int i=0;i<count;i++) {
-     int j=i*8;
-     p[i]=new Vector3(source[j],source[j+1],source[j+2]);
-     norms[i]=new Vector3(source[j+3],source[j+4],source[j+5]);
-     uv[i]=new Vector2(source[j+6],source[j+7]);
+    model.vertices=positions;model.normals=norms;model.uv=uv;model.subMeshCount=SurfaceCount;
+    for(int i=0;i<SurfaceCount;i++) {
+     model.SetTriangles(asset.Surfaces[i].Indices,i,false);
+     asset.Surfaces[i].Indices=null;
     }
-    profile.Model=new Mesh{name="Mary BladeForge – "+profile.Id};
-    profile.Model.vertices=p;profile.Model.normals=norms;profile.Model.uv=uv;profile.Model.subMeshCount=profile.Asset.Surfaces.Length;
-    for(int i=0;i<profile.Asset.Surfaces.Length;i++)profile.Model.SetTriangles(profile.Asset.Surfaces[i].Indices,i,false);
-    profile.Model.RecalculateTangents();
-    profile.Model.RecalculateBounds();
-    profile.Model.UploadMeshData(true);
-    profile.Textures=new Texture2D[profile.Asset.Surfaces.Length];
-    profile.Materials=new Material[profile.Textures.Length];
-    profile.NormalTextures=new Texture2D[profile.Textures.Length];
-    profile.FinishTextures=new Texture2D[profile.Textures.Length];
-    for(int i=0;i<profile.Materials.Length;i++) {
-     var surface=profile.Asset.Surfaces[i];
-     var m=new Material(shader){name="Mary BladeForge surface "+i};
-     profile.Materials[i]=m;
-     bool urp=m.HasProperty("_BaseMap"), standard=m.HasProperty("_MainTex");
-     if(!urp&&!standard)throw new InvalidOperationException("Material has no supported base texture slot.");
-     var bytes=BladeSurfaceArt.Albedo(profile.Style,i,surface.Metal,surface.R,surface.G,surface.B);
-     var texture=new Texture2D(BladeSurfaceArt.Size,BladeSurfaceArt.Size,TextureFormat.RGBA32,true,false) {
-      name=profile.Id+" custom albedo "+i,wrapMode=TextureWrapMode.Repeat,filterMode=FilterMode.Trilinear,anisoLevel=4
-     };
-     profile.Textures[i]=texture;
-     texture.LoadRawTextureData(bytes);texture.Apply(true,true);
-     if(m.HasProperty("_Color"))m.SetColor("_Color",Color.white);
-     if(m.HasProperty("_BaseColor"))m.SetColor("_BaseColor",Color.white);
-     if(standard)m.SetTexture("_MainTex",texture);
-     if(urp)m.SetTexture("_BaseMap",texture);
-     if(m.GetTexture(urp?"_BaseMap":"_MainTex")!=texture)throw new InvalidOperationException("Custom base texture binding failed.");
-     if(m.HasProperty("_Metallic"))m.SetFloat("_Metallic",surface.Metal*.52f);
-     if(m.HasProperty("_Glossiness"))m.SetFloat("_Glossiness",1f-surface.Rough);
-     if(m.HasProperty("_Smoothness"))m.SetFloat("_Smoothness",1f-surface.Rough);
-     if(m.HasProperty("_BumpMap")) {
-      var n=MakeLinear(profile.Id+" intrinsic normal "+i,BladeSurfaceArt.Normal(profile.Style,i,surface.Metal));
-      profile.NormalTextures[i]=n;
-      m.SetTexture("_BumpMap",n);
+    model.RecalculateTangents();model.RecalculateBounds();
+    p.Support=BladeTassel.Support(positions,model.bounds.min.y);
+    model.UploadMeshData(true);
+    p.Finishes=asset.Surfaces;p.Length=asset.Length;p.Model=model;
+   }catch{Object.Destroy(model);throw;}
+  }
+  static void Retry(Profile p,Exception error,bool solid) {
+   int n=++p.Failures;
+   p.RetryAt=Time.realtimeSinceStartup+(n==1?2f:n==2?5f:15f);
+   if(n==1||n==4)Debug.LogWarning("[MaryBladeForge] "+p.Id+" attempt "+n+"/4: "+error.Message+
+    (solid?" Using solid custom surfaces.":" Custom model pending.")+(n==4?" Retry limit reached.":""));
+  }
+  static bool EnsureAssets(Profile p,bool force) {
+   float now=Time.realtimeSinceStartup;
+   bool valid=p.Healthy&&p.Model&&p.Surface!=null;
+   if(valid&&(force||now>=p.CheckAt)) {
+    valid=p.Surface.Valid();p.CheckAt=now+1.5f;
+   }
+   if(!valid&&p.Healthy) {
+    // A previously good Unity object was unloaded. Start one new retry cycle.
+    p.Healthy=false;p.Failures=0;p.RetryAt=0;
+   }
+   if(valid&&p.Surface.Maps!=null)return true;
+   if(p.Failures>=4||now<p.RetryAt)return valid;
+   try {
+    if(!p.Model)BuildMesh(p);
+    bool srp=UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline!=null;
+    var shader=Shader.Find(srp?"Universal Render Pipeline/Lit":"Standard");
+    Skin next;
+    try {
+     if(!shader||!shader.isSupported)throw new InvalidOperationException("Lit item shader unavailable.");
+     next=BuildSkin(p,shader,true);
+    }catch(Exception textureError){
+     if(!valid) {
+      if(!shader||!shader.isSupported)shader=Shader.Find(srp?"Universal Render Pipeline/Unlit":"Unlit/Color");
+      if(!shader||!shader.isSupported)throw new InvalidOperationException("No supported item shader.");
+      Publish(p,BuildSkin(p,shader,false));
+     }
+     Retry(p,textureError,true);
+     return true;
+    }
+    Publish(p,next);
+    if(p.Failures!=0)Debug.Log("[MaryBladeForge] Restored textured custom model "+p.Id);
+    p.Failures=0;p.RetryAt=0;p.CheckAt=now+1.5f;
+    return true;
+   }catch(Exception error){Retry(p,error,valid);return valid;}
+  }
+  static Skin BuildSkin(Profile p,Shader shader,bool textured) {
+   var skin=new Skin(shader,textured);
+   try {
+    using(var stream=textured?File.OpenRead(Path.Combine(resourceDir,Path.ChangeExtension(p.File,".rgba"))):null) {
+     if(stream!=null&&stream.Length!=TextureBytes)
+      throw new InvalidDataException("Expected "+TextureBytes+" RGBA bytes, got "+stream.Length+".");
+     for(int i=0;i<SurfaceCount;i++) {
+      var surface=p.Finishes[i];
+      var m=skin.Materials[i]=new Material(shader){name=p.Id+" surface "+i};
+      if(!m.HasProperty("_BaseColor")&&!m.HasProperty("_Color"))throw new InvalidOperationException("Missing blade tint slot.");
+      Color tint=textured?Color.white:(Color)new Color32(surface.R,surface.G,surface.B,255);
+      if(m.HasProperty("_Color"))m.SetColor("_Color",tint);
+      if(m.HasProperty("_BaseColor"))m.SetColor("_BaseColor",tint);
+      if(m.HasProperty("_Metallic"))m.SetFloat("_Metallic",surface.Metal*.52f);
+      if(m.HasProperty("_Glossiness"))m.SetFloat("_Glossiness",1f-surface.Rough);
+      if(m.HasProperty("_Smoothness"))m.SetFloat("_Smoothness",1f-surface.Rough);
+      if(stream==null)continue;
+      if(!m.HasProperty(skin.BaseSlot)||!m.HasProperty("_BumpMap")||!m.HasProperty("_MetallicGlossMap"))
+       throw new InvalidOperationException("Missing base, normal or finish texture slot.");
+      int size=i==0?512:256,detail=size/2,k=3*i;
+      skin.Maps[k]=ReadChannel(stream,size,false,p.Id+" albedo "+i);
+      skin.Maps[k+1]=ReadChannel(stream,detail,true,p.Id+" normal "+i);
+      skin.Maps[k+2]=ReadChannel(stream,detail,true,p.Id+" finish "+i);
+      m.SetTexture(skin.BaseSlot,skin.Maps[k]);
+      m.SetTexture("_BumpMap",skin.Maps[k+1]);
+      m.SetTexture("_MetallicGlossMap",skin.Maps[k+2]);
       if(m.HasProperty("_BumpScale"))m.SetFloat("_BumpScale",1f);
       m.EnableKeyword("_NORMALMAP");
-     }
-     if(m.HasProperty("_MetallicGlossMap")) {
-      var finish=MakeLinear(profile.Id+" intrinsic finish "+i,BladeSurfaceArt.Finish(profile.Style,i,surface.Metal,surface.Rough));
-      profile.FinishTextures[i]=finish;
-      m.SetTexture("_MetallicGlossMap",finish);
-      if(standard&&!urp) m.EnableKeyword("_METALLICGLOSSMAP");
-      if(urp) {
+      if(skin.BaseSlot=="_BaseMap") {
        if(m.HasProperty("_WorkflowMode"))m.SetFloat("_WorkflowMode",1f);
-       m.EnableKeyword("_METALLICSPECGLOSSMAP");
        if(m.HasProperty("_Smoothness"))m.SetFloat("_Smoothness",1f);
+       m.EnableKeyword("_METALLICSPECGLOSSMAP");
+      }else{
+       if(m.HasProperty("_GlossMapScale"))m.SetFloat("_GlossMapScale",1f);
+       m.EnableKeyword("_METALLICGLOSSMAP");
       }
      }
+     if(stream!=null&&stream.Position!=stream.Length)throw new InvalidDataException("Trailing blade texture data.");
     }
-    return true;
-   } catch(Exception e) {
-    profile.Failed=true;
-    if(profile.Model)UnityEngine.Object.Destroy(profile.Model);
-    DropTextures(profile.Textures);
-    DropTextures(profile.NormalTextures);
-    DropTextures(profile.FinishTextures);
-    if(profile.Materials!=null)foreach(var m in profile.Materials)if(m)UnityEngine.Object.Destroy(m);
-    profile.Model=null;profile.Textures=null;profile.Materials=null;profile.NormalTextures=null;profile.FinishTextures=null;
-    Warn(profile,e.Message);
-    return false;
+    if(!skin.Valid())throw new InvalidOperationException("Blade material validation failed.");
+    return skin;
+   }catch{skin.Dispose();throw;}
+  }
+  static Texture2D ReadChannel(Stream stream,int size,bool linear,string label) {
+   // Shared main-thread staging for a single map. Write into the end of the
+   // array so the bytes remaining after the source offset match mip zero.
+   var buffer=channelBuffer??=new byte[512*512*4];
+   int start=buffer.Length-size*size*4;
+   for(int pos=start;pos<buffer.Length;) {
+    int count=stream.Read(buffer,pos,buffer.Length-pos);
+    if(count<=0)throw new EndOfStreamException(label);
+    pos+=count;
    }
+   var tex=new Texture2D(size,size,TextureFormat.RGBA32,true,linear);
+   try {
+    tex.name=label;tex.wrapMode=TextureWrapMode.Repeat;tex.filterMode=FilterMode.Trilinear;tex.anisoLevel=4;
+    tex.SetPixelData<byte>(buffer,0,start);
+    tex.Apply(true,true);
+    return tex;
+   }catch{Object.Destroy(tex);throw;}
   }
-  static Texture2D MakeLinear(string name,byte[] bytes) {
-   var tex=new Texture2D(BladeSurfaceArt.DetailSize,BladeSurfaceArt.DetailSize,TextureFormat.RGBA32,true,true) {
-    name=name,wrapMode=TextureWrapMode.Repeat,filterMode=FilterMode.Trilinear,anisoLevel=4
-   };
-   tex.LoadRawTextureData(bytes);tex.Apply(true,true);
-   return tex;
-  }
-  static void DropTextures(Texture2D[] textures) {
-   if(textures!=null)foreach(var t in textures)if(t)UnityEngine.Object.Destroy(t);
-  }
-
  }
 }
