@@ -32,7 +32,7 @@ internal static class NativeMapContract {
       default:return (h.Kind.ToString(),"");
     }
   }
-  private static IEnumerable<(int pos,string type,string name)> Calls(MetadataReader r,byte[] body) {
+  private static IEnumerable<(int pos,string type,string name)> Calls(MetadataReader r,byte[] body,bool levelHints=false) {
     for(int i=0;i<body.Length;){
       int offset=i,opcode=body[i++];if(opcode==254)opcode=0xfe00|body[i++];
       var op=Ops[opcode];
@@ -44,8 +44,29 @@ internal static class NativeMapContract {
       if(k<0||i+k>body.Length)throw new InvalidDataException($"bad opcode/operand {opcode}");
       if(op==OpCodes.Call||op==OpCodes.Callvirt||op==OpCodes.Newobj){
         var (type,name)=MethodName(r,BitConverter.ToInt32(body,i));yield return(offset,type,name);
-      }
+      } else if(levelHints && (op==OpCodes.Ldfld||op==OpCodes.Ldsfld)) {
+        var h=MetadataTokens.EntityHandle(BitConverter.ToInt32(body,i));
+        var field=h.Kind==HandleKind.FieldDefinition?r.GetFieldDefinition((FieldDefinitionHandle)h).Name:r.GetMemberReference((MemberReferenceHandle)h).Name;
+        if(Match(r.GetString(field),"MaxLevel|LevelMax"))yield return(offset,"read",r.GetString(field));
+      } else if(levelHints && op.FlowControl==FlowControl.Cond_Branch)yield return(offset,"","branch");
       i+=k;
+    }
+  }
+  // Diagnostic only. A nearby comparison or maximum does not prove a stat cap.
+  static void LevelHints(PEReader pe,MetadataReader r) {
+    foreach(string type in new[]{"ProgressionValue","Progression","ProgressionClass"}) {
+      foreach(var t in r.TypeDefinitions.Select(r.GetTypeDefinition).Where(t=>r.GetString(t.Name)==type))
+      foreach(var m in t.GetMethods().Select(r.GetMethodDefinition)) {
+        string method=r.GetString(m.Name);
+        if(m.RelativeVirtualAddress==0||!Match(method,"^(get_|Get|Calc).*(Level|Attribute|Value)"))continue;
+        var hints=Calls(r,pe.GetMethodBody(m.RelativeVirtualAddress).GetILBytes(),true).ToArray();
+        int effect=Array.FindIndex(hints,h=>h.type=="EffectManager"&&h.name=="GetValue");
+        var cues=hints.Where(h=>Match(h.name,"Clamp|MaxLevel|LevelMax|^Min$|^Max$|AttributeLevel")||h.type=="EffectManager")
+            .Select(h=>h.type+"."+h.name).Distinct().Take(6).ToArray();
+        if(cues.Length==0&&type!="ProgressionValue")continue;
+        string after=effect<0?"n/a":string.Join(",",hints.Skip(effect+1).Where(h=>Match(h.name,"Clamp|MaxLevel|LevelMax|^Min$|^Max$|^branch$")).Select(h=>h.name).Distinct().Take(5));
+        Console.WriteLine($"[Level hints only] {type}.{method}: {string.Join(",",cues)}; branches={hints.Count(h=>h.name=="branch")}; after first EffectManager.GetValue=[{after}]");
+      }
     }
   }
   static void Check(bool condition,string name) {
@@ -113,5 +134,6 @@ internal static class NativeMapContract {
     Check(party.Any(c=>c=="GameManager.SharedKillServer")&&!party.Contains("EntityPlayer.AddKillXP"),
           "party shares XP through a separate untouched path");
     Console.WriteLine("Verified original V3.5.0 packet attribution and native map harvest call boundaries.");
+    try { LevelHints(pe,r); } catch(Exception e) { Console.WriteLine("[Level hints unavailable] "+e.GetType().Name); }
   }
 }

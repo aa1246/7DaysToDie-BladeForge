@@ -6,7 +6,7 @@ namespace BladeForgeButcherResearch
         {
             if (!eligible || stock <= 0f || stock >= 1f || float.IsNaN(stock))
                 return stock;
-            return System.Math.Min(1f, stock * 1.20f);
+            return System.Math.Min(1f, stock * 1.30f);
         }
     }
 }

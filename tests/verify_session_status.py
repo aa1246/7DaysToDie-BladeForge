@@ -19,6 +19,7 @@ assert 'ButcherMeal.HostEnablesRemote(ButcherCombo.RemoteRules)' in status
 assert 'GameUpdate' not in status and 'NetPackage' not in status
 loc = 'BladeForge/Config/Localization.csv'
 buffs = 'BladeForge/Config/buffs.xml'
+progression = 'BladeForge/Config/progression.xml'
 marker = 'buffMaryBladeButcherComboRemoteV2'
 dll = 'BladeForge/BladeForge.dll'
 source = (root / loc).read_bytes()
@@ -39,6 +40,14 @@ for side in ('client','server'):
     assert len(archives) == 1
     with zipfile.ZipFile(archives[0]) as archive:
         assert archive.read(loc) == source
+        assert archive.read(buffs) == (root / buffs).read_bytes(), side
+        assert archive.read(progression) == (root / progression).read_bytes(), side
+        perks = ElementTree.fromstring(archive.read(progression))
+        weights = [effect for patch in perks.findall('append')
+                   if patch.get('xpath') == "/progression/perks/book[@name='perkMaryBladeButcher04']"
+                   for effect in patch.findall("./effect_group/passive_effect[@name='LootProb']")]
+        assert [w.attrib for w in weights] == [dict(name='LootProb', operation='perc_add', level='1',
+                                                    value='.20', tags='maryButcherKnifeGuy')], side
         definitions = ElementTree.fromstring(archive.read(buffs)).findall(f".//buff[@name='{marker}']")
         assert len(definitions) == 1 and definitions[0].get('hidden') == 'true'
         assert [child.tag for child in definitions[0]] == ['stack_type','duration']
@@ -62,13 +71,17 @@ for side in ('client','server'):
         assert speed.find('stack_type').get('value')=='effect'
         retreat=effects.find(".//buff[@name='buffMaryBladeButcherRetreatActive']")
         assert retreat.get("hidden")=="false" and retreat.find("duration").get("value")=="3"
-        assert {p.get("name") for p in retreat.findall(".//passive_effect")}=={"RunSpeed","AttributeLevel"}
-        assert retreat.find(".//passive_effect[@name='AttributeLevel'][@tags='attStrength']").get("value")=="10"
+        assert retreat.find('stack_type').get('value') == 'replace'
+        assert [p.attrib for p in retreat.findall('./effect_group/passive_effect')] == [
+            dict(name='RunSpeed', operation='perc_add', value='.12'),
+            dict(name='AttributeLevel', operation='base_add', value='30', tags='attStrength'),
+        ], side
         if side=="client":
             module=ElementTree.fromstring(archive.read("BladeForge/MaryModule.xml"))
-            assert module.find("./Status[@id='buffMaryBladeButcherRetreatActive']") is not None
+            assert module.find("./Status[@id='buffMaryBladeButcherRetreatActive']").get('parameters') == '跑速 +12% · 力量 +30'
+            assert module.find("./Status[@id='buffMaryBladeButcherAttackSpeed']").get('parameters') == '近战攻速 +10%/层'
         assembly = archive.read(dll)
         assert b'NetPackageMaryBladeMapHarvest' in assembly
         assert assembly == (root / dll).read_bytes()
         assert tag.encode('utf-16le') in assembly, side
-print('Verified 63 localized book descriptions, the packaged build ID and identical dual-end DLLs.')
+print(f'Verified {len(book_keys)*3} localized descriptions, book effects, HUD values, build ID and identical dual-end DLLs.')

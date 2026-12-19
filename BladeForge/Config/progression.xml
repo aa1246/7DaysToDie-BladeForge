@@ -100,7 +100,7 @@
   </append>
   <append xpath="/progression/perks/book[@name='perkMaryBladeButcher04']">
     <effect_group name="Mary Butcher IV: Knife Guy magazine">
-      <passive_effect name="LootProb" operation="perc_add" level="1" value=".10" tags="maryButcherKnifeGuy" />
+      <passive_effect name="LootProb" operation="perc_add" level="1" value=".20" tags="maryButcherKnifeGuy" />
     </effect_group>
   </append>
 </configs>

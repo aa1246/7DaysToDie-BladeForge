@@ -44,7 +44,7 @@ namespace BladeForgeButcherResearch
                 Broken();target=new WeakReference<object>(candidate);weapon=held;
             }
             if(heavy&&first>=0&&second>=first&&second-first<=PairMs&&now>=second&&now-second<=FollowMs)
-                extra=(int)Math.Min((long)power*20/100,int.MaxValue-(long)power);
+                extra=(int)Math.Min((long)power*50/100,int.MaxValue-(long)power);
             return true;
         }
         internal void Finish(bool heavy,long now,bool sameNativeConfirmed)

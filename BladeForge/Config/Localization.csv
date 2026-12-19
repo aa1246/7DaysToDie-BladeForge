@@ -15,10 +15,10 @@ skillMaryBladeButcher,Butcher of Butchers,屠夫屠者,屠夫屠者
 skillMaryBladeButcherDesc,Melee weapons deal 10% more damage. Earn 20% more XP on direct melee weapon kills. Food fills you up 10% more.,用近战武器伤害 +10%，亲手直接击杀额外获得 20% 经验。食物多补 10% 饱食度。,用近戰武器傷害 +10%，親手直接擊殺額外獲得 20% 經驗。食物多補 10% 飽食度。
 skillMaryBladeButcherLongDesc,Melee weapons deal 10% more damage. Earn 20% more XP on direct melee weapon kills. Food fills you up 10% more.,用近战武器伤害 +10%，亲手直接击杀额外获得 20% 经验。食物多补 10% 饱食度。,用近戰武器傷害 +10%，親手直接擊殺額外獲得 20% 經驗。食物多補 10% 飽食度。
 maryBladeButcherRead04,A Blade in the Spoils,拾得利刃,拾得利刃
-maryBladeButcherRead04Desc,Zombies you kill are 20% more likely to leave a loot bag. You're also a little more likely to find Knife Guy where those magazines turn up.,亲手击杀的丧尸更容易留下战利品包，掉落几率相对提高 20%。去可能找到《刀剑客》的地方搜刮，也更容易翻到这本杂志。,親手擊殺的殭屍更容易留下戰利品包，掉落機率相對提高 20%。去可能找到《刀劍客》的地方搜刮，也更容易翻到這本雜誌。
+maryBladeButcherRead04Desc,Zombies you kill are 30% more likely to leave a loot bag. Knife Guy has 20% more weight in loot pools that already contain it.,亲手击杀丧尸时，战利品包掉落概率相对提高 30%。在原本能搜到《刀剑客》的地方，这本杂志的抽取权重 +20%。,親手擊殺殭屍時，戰利品包掉落機率相對提高 30%。在原本能搜到《刀劍客》的地方，這本雜誌的抽取權重 +20%。
 perkMaryBladeButcher04,A Blade in the Spoils,拾得利刃,拾得利刃
-perkMaryBladeButcher04Desc,Zombies you kill are 20% more likely to leave a loot bag. You're also a little more likely to find Knife Guy where those magazines turn up.,亲手击杀的丧尸更容易留下战利品包，掉落几率相对提高 20%。去可能找到《刀剑客》的地方搜刮，也更容易翻到这本杂志。,親手擊殺的殭屍更容易留下戰利品包，掉落機率相對提高 20%。去可能找到《刀劍客》的地方搜刮，也更容易翻到這本雜誌。
-perkMaryBladeButcher04LongDesc,Zombies you kill are 20% more likely to leave a loot bag. You're also a little more likely to find Knife Guy where those magazines turn up.,亲手击杀的丧尸更容易留下战利品包，掉落几率相对提高 20%。去可能找到《刀剑客》的地方搜刮，也更容易翻到这本杂志。,親手擊殺的殭屍更容易留下戰利品包，掉落機率相對提高 20%。去可能找到《刀劍客》的地方搜刮，也更容易翻到這本雜誌。
+perkMaryBladeButcher04Desc,Zombies you kill are 30% more likely to leave a loot bag. Knife Guy has 20% more weight in loot pools that already contain it.,亲手击杀丧尸时，战利品包掉落概率相对提高 30%。在原本能搜到《刀剑客》的地方，这本杂志的抽取权重 +20%。,親手擊殺殭屍時，戰利品包掉落機率相對提高 30%。在原本能搜到《刀劍客》的地方，這本雜誌的抽取權重 +20%。
+perkMaryBladeButcher04LongDesc,Zombies you kill are 30% more likely to leave a loot bag. Knife Guy has 20% more weight in loot pools that already contain it.,亲手击杀丧尸时，战利品包掉落概率相对提高 30%。在原本能搜到《刀剑客》的地方，这本杂志的抽取权重 +20%。,親手擊殺殭屍時，戰利品包掉落機率相對提高 30%。在原本能搜到《刀劍客》的地方，這本雜誌的抽取權重 +20%。
 maryBladeButcherRead03,Nothing Wasted,物尽其用,物盡其用
 maryBladeButcherRead03Desc,"Finish harvesting a fresh zombie, an animal or a set of remains to pick up 1–10 extra rotten flesh, animal fat and leather each. Butcher a wild animal on your own for 40% more raw meat (1–3 extra). Anything that won't fit in your pack drops nearby.",采完新鲜的丧尸尸体、动物或可采的遗骸，腐肉、动物脂肪和皮革各多得 1～10 份。独自采完遇到的野生动物，生肉额外多 40%，最少 1 份、最多 3 份。背包装不下的东西会落在脚边。,採完新鮮的殭屍屍體、動物或可採的遺骸，腐肉、動物脂肪和皮革各多得 1～10 份。獨自採完遇到的野生動物，生肉額外多 40%，最少 1 份、最多 3 份。背包裝不下的東西會落在腳邊。
 perkMaryBladeButcher03,Nothing Wasted,物尽其用,物盡其用
@@ -30,15 +30,15 @@ perkMaryBladeButcher05,A Breath Between Kills,血战换气,血戰換氣
 perkMaryBladeButcher05Desc,Finish off a zombie at close range with a melee blow to recover up to 12 stamina.,用近战直接击杀一只丧尸，回复最多 12 点体力。,用近戰直接擊殺一隻殭屍，回復最多 12 點體力。
 perkMaryBladeButcher05LongDesc,Finish off a zombie at close range with a melee blow to recover up to 12 stamina.,用近战直接击杀一只丧尸，回复最多 12 点体力。,用近戰直接擊殺一隻殭屍，回復最多 12 點體力。
 maryBladeButcherRead06,Blood Surge,血战爆发,血戰爆發
-maryBladeButcherRead06Desc,"After taking a hit that leaves you alive at 40% health or less, run 12% faster and gain 10 Strength for 3 seconds. Taking another hit renews the surge without stacking it.",挨打后还活着，但生命只剩 40% 或更少：跑速 +12%、力量 +10，持续 3 秒。再受伤会续时，不会叠层。,挨打後還活著，但生命只剩 40% 或更少：跑速 +12%、力量 +10，持續 3 秒。再受傷會續時，不會疊層。
+maryBladeButcherRead06Desc,"After taking a hit that leaves you alive at 40% health or less, run 12% faster and gain 30 Strength for 3 seconds. Taking another hit refreshes the duration without stacking the bonus.",受伤后仍存活且生命值不超过 40% 时，跑速 +12%、力量 +30，持续 3 秒。再次受伤只刷新时间，不叠加。,受傷後仍存活且生命值不超過 40% 時，跑速 +12%、力量 +30，持續 3 秒。再次受傷只刷新時間，不疊加。
 perkMaryBladeButcher06,Blood Surge,血战爆发,血戰爆發
-perkMaryBladeButcher06Desc,"After taking a hit that leaves you alive at 40% health or less, run 12% faster and gain 10 Strength for 3 seconds. Taking another hit renews the surge without stacking it.",挨打后还活着，但生命只剩 40% 或更少：跑速 +12%、力量 +10，持续 3 秒。再受伤会续时，不会叠层。,挨打後還活著，但生命只剩 40% 或更少：跑速 +12%、力量 +10，持續 3 秒。再受傷會續時，不會疊層。
-perkMaryBladeButcher06LongDesc,"After taking a hit that leaves you alive at 40% health or less, run 12% faster and gain 10 Strength for 3 seconds. Taking another hit renews the surge without stacking it.",挨打后还活着，但生命只剩 40% 或更少：跑速 +12%、力量 +10，持续 3 秒。再受伤会续时，不会叠层。,挨打後還活著，但生命只剩 40% 或更少：跑速 +12%、力量 +10，持續 3 秒。再受傷會續時，不會疊層。
+perkMaryBladeButcher06Desc,"After taking a hit that leaves you alive at 40% health or less, run 12% faster and gain 30 Strength for 3 seconds. Taking another hit refreshes the duration without stacking the bonus.",受伤后仍存活且生命值不超过 40% 时，跑速 +12%、力量 +30，持续 3 秒。再次受伤只刷新时间，不叠加。,受傷後仍存活且生命值不超過 40% 時，跑速 +12%、力量 +30，持續 3 秒。再次受傷只刷新時間，不疊加。
+perkMaryBladeButcher06LongDesc,"After taking a hit that leaves you alive at 40% health or less, run 12% faster and gain 30 Strength for 3 seconds. Taking another hit refreshes the duration without stacking the bonus.",受伤后仍存活且生命值不超过 40% 时，跑速 +12%、力量 +30，持续 3 秒。再次受伤只刷新时间，不叠加。,受傷後仍存活且生命值不超過 40% 時，跑速 +12%、力量 +30，持續 3 秒。再次受傷只刷新時間，不疊加。
 maryBladeButcherRead07,"Two Quick, One Heavy",两轻一重,兩輕一重
-maryBladeButcherRead07Desc,"Land two light hits on the same zombie with one knife within 2.5 seconds, then follow with a heavy hit within 2 seconds for 20% more damage.",用同一把刀在 2.5 秒内轻击同一只丧尸两次，然后在 2 秒内补一记重击。这记重击伤害 +20%。,用同一把刀在 2.5 秒內輕擊同一隻殭屍兩次，然後在 2 秒內補一記重擊。這記重擊傷害 +20%。
+maryBladeButcherRead07Desc,"Land two light hits on the same zombie with one knife within 2.5 seconds, then follow with a heavy hit within 2 seconds for 50% more damage.",用同一把刀在 2.5 秒内轻击同一只丧尸两次，然后在 2 秒内补一记重击。这记重击伤害 +50%。,用同一把刀在 2.5 秒內輕擊同一隻殭屍兩次，然後在 2 秒內補一記重擊。這記重擊傷害 +50%。
 perkMaryBladeButcher07,"Two Quick, One Heavy",两轻一重,兩輕一重
-perkMaryBladeButcher07Desc,"Land two light hits on the same zombie with one knife within 2.5 seconds, then follow with a heavy hit within 2 seconds for 20% more damage.",用同一把刀在 2.5 秒内轻击同一只丧尸两次，然后在 2 秒内补一记重击。这记重击伤害 +20%。,用同一把刀在 2.5 秒內輕擊同一隻殭屍兩次，然後在 2 秒內補一記重擊。這記重擊傷害 +20%。
-perkMaryBladeButcher07LongDesc,"Land two light hits on the same zombie with one knife within 2.5 seconds, then follow with a heavy hit within 2 seconds for 20% more damage.",用同一把刀在 2.5 秒内轻击同一只丧尸两次，然后在 2 秒内补一记重击。这记重击伤害 +20%。,用同一把刀在 2.5 秒內輕擊同一隻殭屍兩次，然後在 2 秒內補一記重擊。這記重擊傷害 +20%。
+perkMaryBladeButcher07Desc,"Land two light hits on the same zombie with one knife within 2.5 seconds, then follow with a heavy hit within 2 seconds for 50% more damage.",用同一把刀在 2.5 秒内轻击同一只丧尸两次，然后在 2 秒内补一记重击。这记重击伤害 +50%。,用同一把刀在 2.5 秒內輕擊同一隻殭屍兩次，然後在 2 秒內補一記重擊。這記重擊傷害 +50%。
+perkMaryBladeButcher07LongDesc,"Land two light hits on the same zombie with one knife within 2.5 seconds, then follow with a heavy hit within 2 seconds for 50% more damage.",用同一把刀在 2.5 秒内轻击同一只丧尸两次，然后在 2 秒内补一记重击。这记重击伤害 +50%。,用同一把刀在 2.5 秒內輕擊同一隻殭屍兩次，然後在 2 秒內補一記重擊。這記重擊傷害 +50%。
 maryBladeButcherRead01,Open Season,开猎,開獵
 maryBladeButcherRead01Desc,Land a melee weapon hit that draws blood to gain +10% melee attack speed. Each stack lasts 5 seconds on its own. Misses do not count.,用近战武器打伤活物，近战攻速 +10%。每次命中各持续 5 秒；挥空不算，后来叠的层也不会替前面的续时。,用近戰武器打傷活物，近戰攻速 +10%。每次命中各持續 5 秒；揮空不算，後來疊的層也不會替前面的續時。
 perkMaryBladeButcher01,Open Season,开猎,開獵
@@ -52,7 +52,7 @@ perkMaryBladeButcher02LongDesc,Cut the same zombie twice within 2.5 seconds whil
 maryBladeKillSpeedName,Hunting Momentum,开猎·乘势,開獵·乘勢
 maryBladeKillSpeedDesc,+10% melee attack speed per stack.,每层近战攻速+10%。,每層近戰攻速+10%。
 maryBladeRetreatStatusName,Blood Surge,血战爆发,血戰爆發
-maryBladeRetreatStatusDesc,+12% running speed; +10 Strength.,跑速+12%；力量+10。,跑速+12%；力量+10。
+maryBladeRetreatStatusDesc,+12% running speed and +30 Strength.,跑速 +12%、力量 +30。,跑速 +12%、力量 +30。
 maryBladeArcback,Arcback Hunting Blade,弧背猎刀,弧背獵刀
 maryBladeArcbackDesc,"Quick on the draw, with more bite when you catch a target off guard. Workbench Q1: Forge Ahead 55, Knife Guy 58.",轻击出手快，从暗处出手更狠。品质 1：《锻造指南》55、《刀剑客》58。,輕擊出手快，從暗處出手更狠。品質 1：《鍛造指南》55、《刀劍客》58。
 maryBladeSawback,Sawback Long Blade,锯背长刀,鋸背長刀
