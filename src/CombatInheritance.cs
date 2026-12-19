@@ -95,7 +95,19 @@ namespace MaryBladeForge.Gameplay
                        (!tags.Contains("primary",StringComparer.Ordinal)&&!tags.Contains("secondary",StringComparer.Ordinal));
             }
             var matching=rows.Where(x=>A(x,"name")==stat&&A(x,"operation")=="base_set"&&CanSupplyPhase(x)).ToArray();
-            return matching.Length==1&&A(matching[0],"tags")==phase&&IsPositive(matching[0]);
+            // The primary fallback must also match native stat queries that
+            // supply the item's tags without an explicit attack phase.
+            string expected=phase=="primary" ? stat switch {
+              "EntityDamage"=>"primary,perkDeepCuts,knife",
+              "AttacksPerMinute"=>"primary,perkDeepCuts,perkFlurryOfAgility",
+              _=>"primary"
+            } : "secondary";
+            if(matching.Length!=1||!TagSet(A(matching[0],"tags"),expected)||!IsPositive(matching[0]))return false;
+            if(phase!="secondary")return true;
+            int secondaryIndex=Array.IndexOf(rows,matching[0]);
+            // A full native heavy-attack query carries both phase and item tags:
+            // the explicit heavy default must win after the base item row.
+            return !rows.Skip(secondaryIndex+1).Any(x=>A(x,"name")==stat&&A(x,"operation")=="base_set");
         }
 
         private static bool Exact(XElement e,string stat,string modifier,string tags,string tier) =>

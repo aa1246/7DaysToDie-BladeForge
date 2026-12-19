@@ -33,8 +33,8 @@ static class NativeBladeDamageChecks
     {
         if(Attr(row,"name")!="EntityDamage" || row.Elements("requirement").Any()) return false;
         var tags=(Attr(row,"tags")??"").Split(',').Select(s=>s.Trim()).ToArray();
-        // Hunter's base row is tagged "perkDeepCuts,knife". Respect phase-specific rows separately.
-        return tags.Contains("primary") || tags.Contains("secondary") ? tags.Contains(phase) : tags.Contains("perkDeepCuts");
+        // Native item queries include item tags, and some do not add an action tag.
+        return tags.Any(t=>t==""||t=="perkDeepCuts"||t=="knife"||t==phase);
     }
     static float Damage(XElement item,int q,string phase,int roll)
     {
@@ -75,6 +75,16 @@ static class NativeBladeDamageChecks
                 throw new Exception(profile.Name+" does not share the machete damage roll table");
         }
 
+        foreach(var profile in Profiles)
+            {
+                for(int q=1;q<=6;q++)
+                {
+                    float generic=Damage(blades[profile.Name],q,"none",0);
+                    float light=Damage(blades[profile.Name],q,"primary",0);
+                    if(generic!=light||generic<=0)
+                        throw new Exception($"Phase-less {profile.Name} Q{q}: {generic}, expected {light}");
+                }
+            }
         int checks=0,unrolled=0,upper=0;
         for(int q=1;q<=6;q++)
         {

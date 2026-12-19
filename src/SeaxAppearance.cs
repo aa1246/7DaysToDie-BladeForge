@@ -11,11 +11,13 @@ namespace MaryBladeForge {
  public sealed class SeaxVisualBinding : MonoBehaviour {
   [SerializeField] internal int Style=-1;
   [SerializeField] internal BlockShape.MeshPurpose Purpose;
-  [SerializeField] internal MeshRenderer Stock, Art;
+  [SerializeField] internal Renderer Stock;
+  [SerializeField] internal MeshRenderer Art;
   [SerializeField] internal MeshFilter Filter;
   [SerializeField] internal Transform Mount;
   [SerializeField] internal BladeTassel Tassel;
   internal int Revision;
+  internal Material[] RenderMaterials;
   internal VisualRetry MountRetry, MotionRetry, TasselRetry;
   void OnEnable(){
    SeaxAppearance.Activate(this);
@@ -23,7 +25,7 @@ namespace MaryBladeForge {
   }
   void Check(){SeaxAppearance.Refresh(this,false);}
   void OnDisable(){CancelInvoke(nameof(Check));SeaxAppearance.Deactivate(this);}
-  void OnDestroy(){SeaxAppearance.Deactivate(this);}
+  void OnDestroy(){SeaxAppearance.Deactivate(this);SeaxAppearance.ReleaseRenderMaterials(this);}
  }
 
  // Decorate only the already-cloned visual. Leave the prefab, generated hand
@@ -169,7 +171,8 @@ namespace MaryBladeForge {
    try {
     var view=_instance.GetComponent<SeaxVisualBinding>();
     if(!view||!view.Stock) {
-     if(!FindStockVisual(_instance,out var stock)) {
+     if(!profile.Model)BuildMesh(profile);
+     if(!FindStockVisual(_instance,profile.Length,out var stock)) {
       SuppressStockItemVisual(_instance);
       Warn(profile,"No unambiguous item mount. Native item visuals suppressed, collider retained.");
       return;
@@ -180,6 +183,7 @@ namespace MaryBladeForge {
     if(view.Style!=id&&view.Mount) {
      view.Mount.gameObject.SetActive(false);
      Object.Destroy(view.Mount.gameObject);
+     ReleaseRenderMaterials(view);
      view.Mount=null;view.Art=null;view.Filter=null;view.Tassel=null;
     }
     if(view.Style!=id)view.MountRetry=view.MotionRetry=view.TasselRetry=default;
@@ -206,7 +210,7 @@ namespace MaryBladeForge {
      }
      force=true;
     }
-    if(force||view.Revision!=p.Revision||!Bound(view,p))BindSurface(view,p);
+    if(view.Revision!=p.Revision||!Bound(view,p))BindSurface(view,p);
     if(!view.Mount.gameObject.activeSelf)view.Mount.gameObject.SetActive(true);
     view.MountRetry=default;
     // Neither optional decoration can suppress the blade or block the other.
@@ -241,13 +245,27 @@ namespace MaryBladeForge {
    try {
     view.Art.GetSharedMaterials(MaterialCheck);
     if(MaterialCheck.Count!=SurfaceCount)return false;
-    for(int i=0;i<SurfaceCount;i++)if(MaterialCheck[i]!=p.Surface.Materials[i])return false;
+    if(view.RenderMaterials==null)return false;
+    for(int i=0;i<SurfaceCount;i++)if(!MaterialCheck[i]||MaterialCheck[i]!=view.RenderMaterials[i])return false;
     return true;
    }finally{MaterialCheck.Clear();}
   }
+  internal static void ReleaseRenderMaterials(SeaxVisualBinding view) {
+   if(view.RenderMaterials==null)return;
+   foreach(var material in view.RenderMaterials)if(material)Object.Destroy(material);
+   view.RenderMaterials=null;
+  }
   static void BindSurface(SeaxVisualBinding view,Profile p) {
-   view.Filter.sharedMesh=p.Model;
-   view.Art.sharedMaterials=p.Surface.Materials;
+   // The native pool may destroy the renderer's material instances. The
+   // profile owns untouched texture/material prototypes, never renderer members.
+   var next=new Material[SurfaceCount];
+   try {
+    for(int i=0;i<next.Length;i++)next[i]=new Material(p.Surface.Materials[i]);
+    view.Filter.sharedMesh=p.Model;
+    view.Art.sharedMaterials=next;
+   }catch{foreach(var material in next)if(material)Object.Destroy(material);throw;}
+   ReleaseRenderMaterials(view);
+   view.RenderMaterials=next;
    view.Art.forceRenderingOff=false;
    view.Revision=p.Revision;
   }
@@ -287,33 +305,39 @@ namespace MaryBladeForge {
    render.sortingLayerID=stock.sortingLayerID;
    render.sortingOrder=stock.sortingOrder;
    view.Art=render;
+   foreach(var native in view.GetComponentsInChildren<Renderer>(true))
+    if(native&&!native.transform.IsChildOf(view.Mount)&&(native is MeshRenderer||native is SkinnedMeshRenderer))native.forceRenderingOff=true;
    return true;
   }
   static void SuppressStockItemVisual(GameObject privateItemClone) {
    foreach(var r in privateItemClone.GetComponentsInChildren<Renderer>(true))if(r)r.forceRenderingOff=true;
   }
-  static bool FindStockVisual(GameObject root,out MeshRenderer stock) {
-   stock=null;
-   if(root.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length!=0)return false;
-   foreach(var r in root.GetComponentsInChildren<MeshRenderer>(true)) {
-    if(!r||!r.enabled||r.forceRenderingOff)continue;
-    var mf=r.GetComponent<MeshFilter>();var m=mf?mf.sharedMesh:null;
-    if(!m||m.vertexCount<3)continue;
-    if(stock)return false;
-    stock=r;
-   }
-   if(!stock)return false;
-   for(var n=stock.transform;n!=null;n=n.parent) {
-    if(n.GetComponent<LODGroup>()!=null)return false;
-    if(n==root.transform)break;
-   }
-   return true;
+  static Mesh NativeMesh(Renderer renderer) {
+   if(renderer is SkinnedMeshRenderer skin)return skin.sharedMesh;
+   if(!(renderer is MeshRenderer))return null;
+   var filter=renderer.GetComponent<MeshFilter>();
+   return filter?filter.sharedMesh:null;
   }
-  static bool Fit(GameObject root,MeshRenderer stock,float assetLength,out Vector3 position,out Quaternion rotation,out float scale) {
+  static bool FindStockVisual(GameObject root,float assetLength,out Renderer stock) {
+   stock=null;
+   float longest=0;
+   foreach(var r in root.GetComponentsInChildren<Renderer>(true)) {
+    if(!r||!r.enabled||r.forceRenderingOff)continue;
+    var mesh=NativeMesh(r);
+    if(!mesh||mesh.vertexCount<3||!Fit(root,r,assetLength,out _,out _,out _))continue;
+    // Prefer the largest grip-fit mesh: LOD/secondary renderers or
+    // a skinned item must not invalidate the whole native model.
+    var span=Vector3.Scale(mesh.bounds.size,r.transform.lossyScale);
+    float length=Mathf.Max(Mathf.Abs(span.x),Mathf.Abs(span.y),Mathf.Abs(span.z));
+    if(length>longest){longest=length;stock=r;}
+   }
+   return stock;
+  }
+  static bool Fit(GameObject root,Renderer stock,float assetLength,out Vector3 position,out Quaternion rotation,out float scale) {
    position=Vector3.zero;rotation=Quaternion.identity;scale=0;
-   var mf=stock.GetComponent<MeshFilter>();
-   if(!mf||!mf.sharedMesh)return false;
-   var bounds=mf.sharedMesh.bounds;
+   var mesh=NativeMesh(stock);
+   if(!mesh)return false;
+   var bounds=mesh.bounds;
    Vector3 native=stock.transform.InverseTransformPoint(root.transform.position);
    Vector3 sizes=bounds.size;
    int y=SeaxMountFit.LongestAxis(sizes.x,sizes.y,sizes.z);

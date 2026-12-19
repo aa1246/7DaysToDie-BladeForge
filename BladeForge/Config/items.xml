@@ -51,12 +51,12 @@
         <stat name="DegradationMax" value="6,20,.3,.5,.7" />
       </stats>
       <effect_group name="Mary Seax / attack profile">
-        <passive_effect name="EntityDamage" operation="base_set" value="15" tags="primary" />
+        <passive_effect name="EntityDamage" operation="base_set" value="15" tags="primary,perkDeepCuts,knife" />
         <passive_effect name="EntityDamage" operation="base_set" value="32" tags="secondary" />
         <passive_effect name="EntityDamage" operation="perc_add" value=".1,.5" tier="2,6" tags="perkDeepCuts" />
         <passive_effect name="BlockDamage" operation="base_set" value="9" tags="primary" />
         <passive_effect name="BlockDamage" operation="base_set" value="18" tags="secondary" />
-        <passive_effect name="AttacksPerMinute" operation="base_set" value="96" tags="primary" />
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="96" tags="primary,perkDeepCuts,perkFlurryOfAgility" />
         <passive_effect name="AttacksPerMinute" operation="base_set" value="58" tags="secondary" />
         <passive_effect name="StaminaLoss" operation="base_set" value="10" tags="primary" />
         <passive_effect name="StaminaLoss" operation="base_set" value="17" tags="secondary" />
@@ -116,13 +116,13 @@
         <stat name="DegradationMax" value="6,20,.3,.5,.7" />
       </stats>
       <effect_group name="Mary Tanto / attack profile">
-        <passive_effect name="EntityDamage" operation="base_set" value="14" tags="primary" />
+        <passive_effect name="EntityDamage" operation="base_set" value="14" tags="primary,perkDeepCuts,knife" />
         <passive_effect name="EntityDamage" operation="base_set" value="30" tags="secondary" />
         <passive_effect name="EntityDamage" operation="perc_add" value=".1,.5" tier="2,6" tags="perkDeepCuts" />
         <passive_effect name="BlockDamage" operation="base_set" value="7.5" tags="primary" />
         <passive_effect name="BlockDamage" operation="base_set" value="15" tags="secondary" />
         <passive_effect name="DamageModifier" operation="perc_add" value="0.525" tags="organic" />
-        <passive_effect name="AttacksPerMinute" operation="base_set" value="112" tags="primary" />
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="112" tags="primary,perkDeepCuts,perkFlurryOfAgility" />
         <passive_effect name="AttacksPerMinute" operation="base_set" value="68" tags="secondary" />
         <passive_effect name="StaminaLoss" operation="base_set" value="9" tags="primary" />
         <passive_effect name="StaminaLoss" operation="base_set" value="15" tags="secondary" />
@@ -181,13 +181,13 @@
         <stat name="DegradationMax" value="6,20,.3,.5,.7" />
       </stats>
       <effect_group name="Mary Clearing Machete / attack profile">
-        <passive_effect name="EntityDamage" operation="base_set" value="19" tags="primary" />
+        <passive_effect name="EntityDamage" operation="base_set" value="19" tags="primary,perkDeepCuts,knife" />
         <passive_effect name="EntityDamage" operation="base_set" value="37" tags="secondary" />
         <passive_effect name="EntityDamage" operation="perc_add" value=".1,.5" tier="2,6" tags="perkDeepCuts" />
         <passive_effect name="BlockDamage" operation="base_set" value="7.5" tags="primary" />
         <passive_effect name="BlockDamage" operation="base_set" value="15" tags="secondary" />
         <passive_effect name="DamageModifier" operation="perc_add" value="0.75" tags="organic" />
-        <passive_effect name="AttacksPerMinute" operation="base_set" value="78" tags="primary" />
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="78" tags="primary,perkDeepCuts,perkFlurryOfAgility" />
         <passive_effect name="AttacksPerMinute" operation="base_set" value="60" tags="secondary" />
         <passive_effect name="StaminaLoss" operation="base_set" value="13" tags="primary" />
         <passive_effect name="StaminaLoss" operation="base_set" value="22" tags="secondary" />
@@ -246,13 +246,13 @@
         <stat name="DegradationMax" value="6,20,.3,.5,.7" />
       </stats>
       <effect_group name="Mary Bowie / attack profile">
-        <passive_effect name="EntityDamage" operation="base_set" value="21" tags="primary" />
+        <passive_effect name="EntityDamage" operation="base_set" value="21" tags="primary,perkDeepCuts,knife" />
         <passive_effect name="EntityDamage" operation="base_set" value="40" tags="secondary" />
         <passive_effect name="EntityDamage" operation="perc_add" value=".1,.5" tier="2,6" tags="perkDeepCuts" />
         <passive_effect name="BlockDamage" operation="base_set" value="7.5" tags="primary" />
         <passive_effect name="BlockDamage" operation="base_set" value="15" tags="secondary" />
         <passive_effect name="DamageModifier" operation="perc_add" value="0.75" tags="organic" />
-        <passive_effect name="AttacksPerMinute" operation="base_set" value="75" tags="primary" />
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="75" tags="primary,perkDeepCuts,perkFlurryOfAgility" />
         <passive_effect name="AttacksPerMinute" operation="base_set" value="64" tags="secondary" />
         <passive_effect name="StaminaLoss" operation="base_set" value="14" tags="primary" />
         <passive_effect name="StaminaLoss" operation="base_set" value="24" tags="secondary" />
@@ -311,13 +311,13 @@
         <stat name="DegradationMax" value="6,20,.3,.5,.7" />
       </stats>
       <effect_group name="Mary Kukri / attack profile">
-        <passive_effect name="EntityDamage" operation="base_set" value="24" tags="primary" />
+        <passive_effect name="EntityDamage" operation="base_set" value="24" tags="primary,perkDeepCuts,knife" />
         <passive_effect name="EntityDamage" operation="base_set" value="48" tags="secondary" />
         <passive_effect name="EntityDamage" operation="perc_add" value=".1,.5" tier="2,6" tags="perkDeepCuts" />
         <passive_effect name="BlockDamage" operation="base_set" value="7.5" tags="primary" />
         <passive_effect name="BlockDamage" operation="base_set" value="15" tags="secondary" />
         <passive_effect name="DamageModifier" operation="perc_add" value="0.75" tags="organic" />
-        <passive_effect name="AttacksPerMinute" operation="base_set" value="68" tags="primary" />
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="68" tags="primary,perkDeepCuts,perkFlurryOfAgility" />
         <passive_effect name="AttacksPerMinute" operation="base_set" value="58" tags="secondary" />
         <passive_effect name="StaminaLoss" operation="base_set" value="15" tags="primary" />
         <passive_effect name="StaminaLoss" operation="base_set" value="30" tags="secondary" />
@@ -376,13 +376,13 @@
         <stat name="DegradationMax" value="6,20,.3,.5,.7" />
       </stats>
       <effect_group name="Mary Tang / attack profile">
-        <passive_effect name="EntityDamage" operation="base_set" value="28" tags="primary" />
+        <passive_effect name="EntityDamage" operation="base_set" value="28" tags="primary,perkDeepCuts,knife" />
         <passive_effect name="EntityDamage" operation="base_set" value="52" tags="secondary" />
         <passive_effect name="EntityDamage" operation="perc_add" value=".1,.5" tier="2,6" tags="perkDeepCuts" />
         <passive_effect name="BlockDamage" operation="base_set" value="7.5" tags="primary" />
         <passive_effect name="BlockDamage" operation="base_set" value="15" tags="secondary" />
         <passive_effect name="DamageModifier" operation="perc_add" value="0.75" tags="organic" />
-        <passive_effect name="AttacksPerMinute" operation="base_set" value="72" tags="primary" />
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="72" tags="primary,perkDeepCuts,perkFlurryOfAgility" />
         <passive_effect name="AttacksPerMinute" operation="base_set" value="64" tags="secondary" />
         <passive_effect name="StaminaLoss" operation="base_set" value="16" tags="primary" />
         <passive_effect name="StaminaLoss" operation="base_set" value="31" tags="secondary" />
@@ -441,13 +441,13 @@
         <stat name="DegradationMax" value="6,20,.3,.5,.7" />
       </stats>
       <effect_group name="Mary Tanto / attack profile">
-        <passive_effect name="EntityDamage" operation="base_set" value="26" tags="primary" />
+        <passive_effect name="EntityDamage" operation="base_set" value="26" tags="primary,perkDeepCuts,knife" />
         <passive_effect name="EntityDamage" operation="base_set" value="51" tags="secondary" />
         <passive_effect name="EntityDamage" operation="perc_add" value=".1,.5" tier="2,6" tags="perkDeepCuts" />
         <passive_effect name="BlockDamage" operation="base_set" value="8" tags="primary" />
         <passive_effect name="BlockDamage" operation="base_set" value="16" tags="secondary" />
         <passive_effect name="DamageModifier" operation="perc_add" value="0.525" tags="organic" />
-        <passive_effect name="AttacksPerMinute" operation="base_set" value="82" tags="primary" />
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="82" tags="primary,perkDeepCuts,perkFlurryOfAgility" />
         <passive_effect name="AttacksPerMinute" operation="base_set" value="68" tags="secondary" />
         <passive_effect name="StaminaLoss" operation="base_set" value="14" tags="primary" />
         <passive_effect name="StaminaLoss" operation="base_set" value="30" tags="secondary" />
@@ -511,13 +511,13 @@
         <stat name="DegradationMax" value="6,20,.3,.5,.7" />
       </stats>
       <effect_group name="Mary Tang / attack profile">
-        <passive_effect name="EntityDamage" operation="base_set" value="31" tags="primary" />
+        <passive_effect name="EntityDamage" operation="base_set" value="31" tags="primary,perkDeepCuts,knife" />
         <passive_effect name="EntityDamage" operation="base_set" value="56" tags="secondary" />
         <passive_effect name="EntityDamage" operation="perc_add" value=".1,.5" tier="2,6" tags="perkDeepCuts" />
         <passive_effect name="BlockDamage" operation="base_set" value="9" tags="primary" />
         <passive_effect name="BlockDamage" operation="base_set" value="18" tags="secondary" />
         <passive_effect name="DamageModifier" operation="perc_add" value="1.05" tags="organic" />
-        <passive_effect name="AttacksPerMinute" operation="base_set" value="70" tags="primary" />
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="70" tags="primary,perkDeepCuts,perkFlurryOfAgility" />
         <passive_effect name="AttacksPerMinute" operation="base_set" value="62" tags="secondary" />
         <passive_effect name="StaminaLoss" operation="base_set" value="17" tags="primary" />
         <passive_effect name="StaminaLoss" operation="base_set" value="34" tags="secondary" />
@@ -576,13 +576,13 @@
         <stat name="DegradationMax" value="6,20,.3,.5,.7" />
       </stats>
       <effect_group name="Mary Kukri / attack profile">
-        <passive_effect name="EntityDamage" operation="base_set" value="36" tags="primary" />
+        <passive_effect name="EntityDamage" operation="base_set" value="36" tags="primary,perkDeepCuts,knife" />
         <passive_effect name="EntityDamage" operation="base_set" value="66" tags="secondary" />
         <passive_effect name="EntityDamage" operation="perc_add" value=".1,.5" tier="2,6" tags="perkDeepCuts" />
         <passive_effect name="BlockDamage" operation="base_set" value="10" tags="primary" />
         <passive_effect name="BlockDamage" operation="base_set" value="20" tags="secondary" />
         <passive_effect name="DamageModifier" operation="perc_add" value="0.75" tags="organic" />
-        <passive_effect name="AttacksPerMinute" operation="base_set" value="62" tags="primary" />
+        <passive_effect name="AttacksPerMinute" operation="base_set" value="62" tags="primary,perkDeepCuts,perkFlurryOfAgility" />
         <passive_effect name="AttacksPerMinute" operation="base_set" value="56" tags="secondary" />
         <passive_effect name="StaminaLoss" operation="base_set" value="20" tags="primary" />
         <passive_effect name="StaminaLoss" operation="base_set" value="39" tags="secondary" />

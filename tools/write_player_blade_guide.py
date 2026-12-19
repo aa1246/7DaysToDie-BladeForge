@@ -49,7 +49,9 @@ L+=['','原版砍刀品质 1 消耗刀系零件×1、锻钢×10、木头×10、�
 for key in weapons:
  g=items[key].find('effect_group')
  def val(stat,tag,op='base_set'):
-  return g.find(f"passive_effect[@name='{stat}'][@tags='{tag}'][@operation='{op}']").get('value')
+  values=[p.get('value') for p in g.findall('passive_effect') if p.get('name')==stat and p.get('operation')==op and tag in p.get('tags','').split(',')]
+  assert len(values)==1, (key,stat,tag,values)
+  return values[0]
  def lh(stat):
   v=[val(stat,phase) for phase in ('primary','secondary')]
   return '／'.join(v)
