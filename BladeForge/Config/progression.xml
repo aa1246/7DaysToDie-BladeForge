@@ -1,64 +1,64 @@
 <?xml version='1.0' encoding='utf-8'?>
 <configs>
   <append xpath="/progression/crafting_skills/crafting_skill[@name='craftingBlades']">
-    <display_entry item="maryBladeSeax" unlock_level="40,47,54,61,68,75" />
+    <display_entry item="maryBladeSeax" unlock_level="14,19,24,29,34,39" />
     <effect_group name="maryBladeSeax magazine requirements">
-      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="25" />
-      <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="maryBladeSeax" level="40,75" />
-      <passive_effect name="CraftingTier" operation="base_add" value="1,2,3,4,5" tags="maryBladeSeax" level="47,54,61,68,75" />
+      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="10" />
+      <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="maryBladeSeax" level="14,75" />
+      <passive_effect name="CraftingTier" operation="base_add" value="1,2,3,4,5,5" tags="maryBladeSeax" level="19,24,29,34,39,75" />
     </effect_group>
-    <display_entry item="maryBladeTanto" unlock_level="43,49,55,62,69,75" />
+    <display_entry item="maryBladeTanto" unlock_level="20,25,30,36,42,48" />
     <effect_group name="maryBladeTanto magazine requirements">
-      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="30" />
-      <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="maryBladeTanto" level="43,75" />
-      <passive_effect name="CraftingTier" operation="base_add" value="1,2,3,4,5" tags="maryBladeTanto" level="49,55,62,69,75" />
+      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="12" />
+      <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="maryBladeTanto" level="20,75" />
+      <passive_effect name="CraftingTier" operation="base_add" value="1,2,3,4,5,5" tags="maryBladeTanto" level="25,30,36,42,48,75" />
     </effect_group>
-    <display_entry item="maryBladeClearingMachete" unlock_level="46,51,57,63,69,75" />
+    <display_entry item="maryBladeClearingMachete" unlock_level="26,32,38,44,50,56" />
     <effect_group name="maryBladeClearingMachete magazine requirements">
-      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="35" />
-      <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="maryBladeClearingMachete" level="46,75" />
-      <passive_effect name="CraftingTier" operation="base_add" value="1,2,3,4,5" tags="maryBladeClearingMachete" level="51,57,63,69,75" />
+      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="16" />
+      <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="maryBladeClearingMachete" level="26,75" />
+      <passive_effect name="CraftingTier" operation="base_add" value="1,2,3,4,5,5" tags="maryBladeClearingMachete" level="32,38,44,50,56,75" />
     </effect_group>
-    <display_entry item="maryBladeBowie" unlock_level="49,54,59,64,70,75" />
+    <display_entry item="maryBladeBowie" unlock_level="31,37,44,51,58,65" />
     <effect_group name="maryBladeBowie magazine requirements">
-      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="40" />
-      <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="maryBladeBowie" level="49,75" />
-      <passive_effect name="CraftingTier" operation="base_add" value="1,2,3,4,5" tags="maryBladeBowie" level="54,59,64,70,75" />
+      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="20" />
+      <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="maryBladeBowie" level="31,75" />
+      <passive_effect name="CraftingTier" operation="base_add" value="1,2,3,4,5,5" tags="maryBladeBowie" level="37,44,51,58,65,75" />
     </effect_group>
-    <display_entry item="maryBladeKukri" unlock_level="52,56,61,66,71,75" />
+    <display_entry item="maryBladeKukri" unlock_level="36,43,51,59,67,75" />
     <effect_group name="maryBladeKukri magazine requirements">
-      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="45" />
-      <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="maryBladeKukri" level="52,75" />
-      <passive_effect name="CraftingTier" operation="base_add" value="1,2,3,4,5" tags="maryBladeKukri" level="56,61,66,71,75" />
+      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="25" />
+      <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="maryBladeKukri" level="36,75" />
+      <passive_effect name="CraftingTier" operation="base_add" value="1,2,3,4,5" tags="maryBladeKukri" level="43,51,59,67,75" />
     </effect_group>
-    <display_entry item="maryBladeTang" unlock_level="55,59,63,67,71,75" />
+    <display_entry item="maryBladeTang" unlock_level="44,50,56,62,69,75" />
     <effect_group name="maryBladeTang magazine requirements">
-      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="50" />
-      <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="maryBladeTang" level="55,75" />
-      <passive_effect name="CraftingTier" operation="base_add" value="1,2,3,4,5" tags="maryBladeTang" level="59,63,67,71,75" />
+      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="32" />
+      <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="maryBladeTang" level="44,75" />
+      <passive_effect name="CraftingTier" operation="base_add" value="1,2,3,4,5" tags="maryBladeTang" level="50,56,62,69,75" />
     </effect_group>
-    <display_entry item="maryBladeArcback" unlock_level="58,61,64,68,72,75" />
+    <display_entry item="maryBladeArcback" unlock_level="51,56,61,66,71,75" />
     <effect_group name="maryBladeArcback magazine requirements">
-      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="55" />
-      <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="maryBladeArcback" level="58,75" />
-      <passive_effect name="CraftingTier" operation="base_add" value="1,2,3,4,5" tags="maryBladeArcback" level="61,64,68,72,75" />
+      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="40" />
+      <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="maryBladeArcback" level="51,75" />
+      <passive_effect name="CraftingTier" operation="base_add" value="1,2,3,4,5" tags="maryBladeArcback" level="56,61,66,71,75" />
     </effect_group>
-    <display_entry item="maryBladeSawback" unlock_level="61,64,67,70,73,75" />
+    <display_entry item="maryBladeSawback" unlock_level="58,62,66,70,73,75" />
     <effect_group name="maryBladeSawback magazine requirements">
-      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="60" />
-      <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="maryBladeSawback" level="61,75" />
-      <passive_effect name="CraftingTier" operation="base_add" value="1,2,3,4,5" tags="maryBladeSawback" level="64,67,70,73,75" />
+      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="50" />
+      <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="maryBladeSawback" level="58,75" />
+      <passive_effect name="CraftingTier" operation="base_add" value="1,2,3,4,5" tags="maryBladeSawback" level="62,66,70,73,75" />
     </effect_group>
     <display_entry item="maryBladeBroadcleaver" unlock_level="64,67,69,71,73,75" />
     <effect_group name="maryBladeBroadcleaver magazine requirements">
-      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="65" />
+      <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="60" />
       <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="maryBladeBroadcleaver" level="64,75" />
       <passive_effect name="CraftingTier" operation="base_add" value="1,2,3,4,5" tags="maryBladeBroadcleaver" level="67,69,71,73,75" />
     </effect_group>
-    <display_entry item="meleeWpnBladeT3MacheteParts" unlock_level="40" has_quality="false" />
+    <display_entry item="meleeWpnBladeT3MacheteParts" unlock_level="36" has_quality="false" />
     <effect_group name="meleeWpnBladeT3MacheteParts magazine requirements">
       <requirement name="ProgressionLevel" progression_name="craftingWorkstations" operation="GTE" value="25" />
-      <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="meleeWpnBladeT3MacheteParts" level="40,75" />
+      <passive_effect name="RecipeTagUnlocked" operation="base_set" value="1" tags="meleeWpnBladeT3MacheteParts" level="36,75" />
     </effect_group>
   </append>
   <append xpath="/progression/skills">

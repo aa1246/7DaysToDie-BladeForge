@@ -78,16 +78,22 @@ def validate(stock, mod):
 
         tiers = group.findall("passive_effect[@name='CraftingTier']")
         if item == PARTS:
-            check(not tiers and display.get("has_quality") == "false" and (forge, levels) == (25, [40]),
-                  f"{item} expected a single ungraded recipe at forge 25 and blades 40")
+            check(not tiers and display.get("has_quality") == "false" and (forge, levels) == (25, [36]),
+                  f"{item} expected a single ungraded recipe at forge 25 and blades 36")
         else:
             check(display.get("has_quality", "true") == "true" and len(levels) == 6,
                   f"{item} expected six quality thresholds")
             tier = one(tiers, f"{item} CraftingTier")
+            expected_tiers = levels[1:]
+            expected_values = [1, 2, 3, 4, 5]
+            if levels[-1] < blade_max:
+                # Keep the same +5 quality bonus after reaching Q6 early.
+                expected_tiers.append(blade_max)
+                expected_values.append(5)
             check(tier.get("tags") == item and tier.get("operation") == "base_add"
-                  and tier.get("value") == "1,2,3,4,5"
-                  and tier.get("level") == ",".join(map(str, levels[1:]))
-                  and levels[-1] == blade_max, f"{item} Q2-Q6 must match display and reach cap")
+                  and tier.get("value") == ",".join(map(str, expected_values))
+                  and tier.get("level") == ",".join(map(str, expected_tiers)),
+                  f"{item} Q2-Q6 must match display and hold Q6 through {blade_max}")
         print(f"{item} craftingWorkstations={forge} craftingBlades={display.get('unlock_level')}")
     print("Verified 54 blade quality thresholds and the parts recipe, including both magazine caps.")
 
