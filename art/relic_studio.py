@@ -49,7 +49,7 @@ def render(m,maps,w,h,angle=.047,yaw=.222,aa=2,icon=False):
         sweep=.5+.5*np.cos(uv[:,1]*11+.65+uv[:,0]*1.3)
         gain=.53+key*.52+rim*.36+metal*(sweep*.26-.12)
         col=base*gain[:,None]+((19+smooth*106)*spec*(.61+.39*sweep)+fresnel*58*metal)[:,None]*np.array([1.05,.994,.91])
-        col=col*ao[mask,None];col*=1.17 if icon else 1
+        col=col*ao[mask,None];col=col if i!=1 else 244*np.tanh(col/253);col*=1.17 if icon else 1
         out[mask,:3]=np.clip(col,0,255).astype('uint8');out[mask,3]=255
     return Image.fromarray(out).resize((w//aa,h//aa),Image.Resampling.LANCZOS)
 

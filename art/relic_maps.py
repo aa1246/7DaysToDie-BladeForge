@@ -112,8 +112,21 @@ def materials(k,i):
             p.line((a,b,a+dx,b+dy),fill=int(rng.uniform(25,169)))
         scars=np.array(marks)/255
         rgb=mix(rgb,(208,208,196),scars*.76);relief-=scars*.36
-        oxide=sat((grit+detail*.19-1.12)*2)*(.48+.27*np.sin(v*17))
+        oxide=sat((grit+detail*.19-1.12)*2)*(.52+.28*np.sin(v*17))
         rgb=mix(rgb,(77,29,19),oxide*(.77 if i!=1 else .36))
+        # Oxide blooms follow the blade heel and spine. Scattered old impact stains stay matte.
+        stress=(1.14 if k in (0,2,4,7,8) else .68)
+        dirt=sat((.54*mottle+.33*detail+.19*grain+.28*stain+.32*np.cos(u*18+v*4)-.52)*1.9)*stress
+        grime=dirt*(.34+.46*sat(1.4-v*5)+.37*sat((u-.8)*4))
+        rgb=mix(rgb,(106,43,21),grime);smooth*=1-.57*sat(grime);metal*=1-.48*sat(grime)
+        if i==1:
+            edge=sat((u-.012)*10);rgb*=.89
+            flecks=sat((.26*grain+.53*detail+.32*stain+.43*mottle-.64)*2.7)*edge*stress
+            rgb=mix(rgb,(73,29,20),flecks*.93);smooth*=1-.74*sat(flecks);relief-=flecks*.22
+        if i==0 and k in (2,7,8):
+            paint=sat((v-.038)*240)*sat((.33-v)*85)*sat((u-.82)*90)*sat((.919-u)*106)
+            stripes=paint*sat(np.sin(v*207+u*12)*12+.5)*sat(.83+detail*.46+grain*.5)
+            rgb=mix(rgb,(231,145,38) if k!=8 else (186,46,25),stripes);smooth*=1-.51*stripes
     elif i==3:
         if k in (0,3,8):
             wood=np.sin(u*148+grit*.84+np.cos(v*13+u*3)*1.2+stain*1.4)
@@ -128,6 +141,7 @@ def materials(k,i):
     elif i==4:
         w=np.cos(u*tau*70)+np.sin(v*tau*74);rgb*=(1+.11*w+.14*stain)[...,None];relief+=w*.19
         rgb=mix(rgb,pat[6],sat((np.cos(u*tau*4)-.89)*10)*.58)
+        rgb=mix(rgb,(175,147,99),sat((mottle*.44+grain*.37+detail*.51-.72)*1.3)*.55)
     elif i in (5,6):
         trim=np.sin(u*tau*16+np.sin(v*tau*3)*1.5)
         relief+=.055*trim+.043*polish
